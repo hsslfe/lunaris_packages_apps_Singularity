@@ -134,10 +134,111 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                         changed(editor.put(key to it, "${part}_palette_$suffix" to 6))
                     }
                 }
+                buildSurfaceEffects(group, part, suffix)
             }
             option(theme, LunarisBarOption("outline_$suffix", default = if (night) 1 else 0))
             option(theme, LunarisBarOption("shadow_$suffix", default = if (night) 0 else 1))
         }
+    }
+
+    private fun buildSurfaceEffects(parent: PreferenceGroup, part: String, suffix: String) {
+        fun key(name: String) = "${part}_fx_${name}_$suffix"
+        fun choice(name: String, choices: List<String>) {
+            option(parent, LunarisBarOption(key(name), "choice", 0, choices = choices))
+                .title = label("fx_$name")
+        }
+        fun slider(name: String, fallback: Int, max: Int) {
+            option(parent, LunarisBarOption(key(name), "slider", fallback, 0, max))
+                .title = label("fx_$name")
+        }
+        fun toggle(name: String, fallback: Boolean = false) {
+            option(parent, LunarisBarOption(key(name), default = if (fallback) 1 else 0))
+                .title = label("fx_$name")
+        }
+        fun tint(name: String, fallback: Int) {
+            val value = editor.config.integer(key(name), 0, Int.MIN_VALUE, Int.MAX_VALUE)
+            color(parent, key(name), "fx_$name", if (value == 0) fallback else value, fallback) {
+                changed(editor.put(key(name) to it))
+            }
+        }
+        fun selected(name: String, max: Int) = editor.config.integer(key(name), 0, 0, max)
+        val background = selected("background_style", 6)
+        val outline = selected("outline_style", 6)
+        val accent = 0xFF9B79FF.toInt()
+        category(parent, key("surface_heading"), "fx_surface_heading")
+        choice("background_style", listOf(
+            "fx_inherit", "fx_solid", "fx_black_glass", "fx_artwork_gradient",
+            "fx_custom_gradient", "fx_frosted_glass", "fx_titanium",
+        ))
+        if (background == 4) {
+            tint("background_start", 0xFF375C73.toInt())
+            tint("background_end", 0xFF43335F.toInt())
+        }
+        if (background in listOf(4, 6)) slider("background_angle", 135, 360)
+        if (background in 2..4) slider("gradient_strength", 65, 100)
+        if (background in listOf(2, 3, 4, 6)) slider("reflection", 50, 100)
+        if (background == 5) slider("frost_strength", 65, 100)
+
+        category(parent, key("outline_heading"), "fx_outline_heading")
+        choice("outline_style", listOf(
+            "fx_inherit", "fx_none", "fx_solid", "fx_gradient", "fx_titanium",
+            "fx_glass_reflection", "fx_activity_progress",
+        ))
+        if (outline in 2..6) {
+            slider("outline_width", (editor.config.outlineWidth * 10).toInt(), 30)
+            slider("outline_opacity", 100, 100)
+        }
+        if (outline in 2..5) {
+            toggle("outline_auto")
+            if (!editor.config.enabled(key("outline_auto"), false)) {
+                tint("outline_start", editor.config.outlineColor.takeIf { it != 0 } ?: Color.GRAY)
+                if (outline >= 3) tint("outline_end", 0xFF8A83C7.toInt())
+            }
+            if (outline >= 3) slider("outline_angle", 135, 360)
+        }
+        if (outline == 6) {
+            tint("progress_color", accent)
+            tint("track_color", 0xFF404040.toInt())
+            toggle("progress_reverse")
+            toggle("progress_animate", true)
+            toggle("call_pulse", true)
+        }
+
+        category(parent, key("glow_heading"), "fx_glow_heading")
+        toggle("inner_glow")
+        toggle("outer_glow")
+        if (editor.config.enabled(key("inner_glow"), false) ||
+            editor.config.enabled(key("outer_glow"), false)
+        ) {
+            toggle("glow_auto")
+            if (!editor.config.enabled(key("glow_auto"), false)) tint("glow_color", accent)
+            slider("glow_strength", 45, 100)
+            slider("glow_radius", 8, 24)
+        }
+
+        template(parent, "action", key("reset_effects"), "fx_reset_effects")
+            .setOnPreferenceClickListener {
+                showDialog(AlertDialog.Builder(requireContext())
+                    .setTitle(label("fx_reset_effects"))
+                    .setMessage(label("fx_reset_effects_message"))
+                    .setPositiveButton(R.string.lunaris_bar_reset) { _, _ ->
+                        val defaults = mapOf<String, Any>(
+                            "background_style" to 0, "background_start" to 0,
+                            "background_end" to 0, "background_angle" to 135,
+                            "gradient_strength" to 65, "reflection" to 50, "frost_strength" to 65,
+                            "outline_style" to 0, "outline_start" to 0, "outline_end" to 0,
+                            "outline_width" to (editor.config.outlineWidth * 10).toInt(),
+                            "outline_opacity" to 100, "outline_angle" to 135, "outline_auto" to false,
+                            "inner_glow" to false, "outer_glow" to false, "glow_auto" to false,
+                            "glow_color" to 0, "glow_strength" to 45, "glow_radius" to 8,
+                            "progress_color" to 0, "track_color" to 0, "progress_reverse" to false,
+                            "progress_animate" to true, "call_pulse" to true,
+                        )
+                        changed(editor.put(*defaults.map { key(it.key) to it.value }.toTypedArray()))
+                    }
+                    .setNegativeButton(R.string.lunaris_bar_cancel, null))
+                true
+            }
     }
 
     private fun buildMediaColors() {

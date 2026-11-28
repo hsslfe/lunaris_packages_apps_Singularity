@@ -174,7 +174,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             tint("background_start", 0xFF375C73.toInt())
             tint("background_end", 0xFF43335F.toInt())
         }
-        if (background in listOf(4, 6)) slider("background_angle", 135, 360)
+        if (background in listOf(2, 3, 4, 6)) slider("background_angle", 135, 360)
         if (background in 2..4) slider("gradient_strength", 65, 100)
         if (background in listOf(2, 3, 4, 6)) slider("reflection", 50, 100)
         if (background == 5) slider("frost_strength", 65, 100)
@@ -197,7 +197,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             if (outline >= 3) slider("outline_angle", 135, 360)
         }
         if (outline == 6) {
-            tint("progress_color", accent)
+            toggle("outline_auto")
+            if (!editor.config.enabled(key("outline_auto"), false)) tint("progress_color", accent)
             tint("track_color", 0xFF404040.toInt())
             toggle("progress_reverse")
             toggle("progress_animate", true)

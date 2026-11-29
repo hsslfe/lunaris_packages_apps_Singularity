@@ -158,6 +158,23 @@
             android:summary="@string/now_bar_cos_tile_bg_summary"
             android:defaultValue="false" />
 
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_expanded_wallpaper_dim"
+            android:title="@string/now_bar_expanded_wallpaper_dim_title"
+            android:summary="@string/now_bar_expanded_wallpaper_dim_summary"
+            android:defaultValue="false" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_expanded_wallpaper_dim_amount"
+            android:title="@string/now_bar_expanded_wallpaper_dim_amount"
+            android:defaultValue="75"
+            android:max="100"
+            android:dependency="now_bar_expanded_wallpaper_dim"
+            app:min="0"
+            app:interval="1"
+            app:units="%"
+            app:updatesContinuously="true" />
+
         <Preference
             android:key="now_bar_fx_music_page"
             android:title="@string/now_bar_fx_music_page"

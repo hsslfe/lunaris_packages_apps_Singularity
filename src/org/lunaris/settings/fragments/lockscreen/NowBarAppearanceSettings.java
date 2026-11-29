@@ -73,7 +73,7 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
         boolean progress = progressStyle != 0;
         visible(progress, "progress_width", "progress_offset", "progress_opacity", "progress_custom", "progress_glow");
         visible(progress && read("progress_custom") != 0, "progress_color");
-        visible(progressStyle == 2 || progressStyle == 5, "progress_animate");
+        visible(progressStyle == 2 || progressStyle == 4 || progressStyle == 5, "progress_animate");
     }
 
     @Override public int getMetricsCategory() { return MetricsEvent.VIEW_UNKNOWN; }

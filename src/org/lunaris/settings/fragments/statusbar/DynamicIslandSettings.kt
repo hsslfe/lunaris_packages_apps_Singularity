@@ -208,12 +208,30 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                 changed(applyProfile(part, suffix, profileValues(sourcePart, sourceSuffix)))
             }
         }.summary = label("fx_copy_profile_description")
-        action(actions, "save_preset", "fx_save_preset") {
-            changed(editor.put("fx_saved_appearance" to JSONObject(profileValues(part, suffix)).toString()))
+        val slots = listOf("fx_saved_appearance", "fx_saved_appearance_2", "fx_saved_appearance_3")
+        fun slotTitle(index: Int): String {
+            val id = if (editor.config.text(slots[index], "").isEmpty()) R.string.lunaris_bar_fx_preset_empty
+                else R.string.lunaris_bar_fx_preset_saved
+            return getString(id, index + 1)
         }
+        action(actions, "save_preset", "fx_save_preset") {
+            choose(label("fx_save_preset"), slots.indices.map(::slotTitle)) { index ->
+                val save = {
+                    changed(editor.put(slots[index] to JSONObject(profileValues(part, suffix)).toString()))
+                }
+                if (editor.config.text(slots[index], "").isEmpty()) save()
+                else showDialog(AlertDialog.Builder(requireContext())
+                    .setTitle(label("fx_save_preset")).setMessage(label("fx_overwrite_preset"))
+                    .setPositiveButton(android.R.string.ok) { _, _ -> save() }
+                    .setNegativeButton(R.string.lunaris_bar_cancel, null))
+            }
+        }
+        val filledSlots = slots.indices.filter { editor.config.text(slots[it], "").isNotEmpty() }
         action(actions, "restore_preset", "fx_restore_preset") {
-            confirmImport(part, suffix, editor.config.text("fx_saved_appearance", ""))
-        }.isEnabled = editor.config.text("fx_saved_appearance", "").isNotEmpty()
+            choose(label("fx_restore_preset"), filledSlots.map(::slotTitle)) { index ->
+                confirmImport(part, suffix, editor.config.text(slots[filledSlots[index]], ""))
+            }
+        }.isEnabled = filledSlots.isNotEmpty()
         action(actions, "export_profile", "fx_export_profile") {
             requireContext().getSystemService(android.content.ClipboardManager::class.java)
                 ?.setPrimaryClip(android.content.ClipData.newPlainText(
@@ -302,7 +320,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             val dy = kotlin.math.sin(rad).toFloat()
             val span = (kotlin.math.abs(dx) * bounds.width() + kotlin.math.abs(dy) * bounds.height()) / 2
             return when (type) {
-                1 -> RadialGradient(cx, cy, bounds.width() / 2, colors, null, Shader.TileMode.CLAMP)
+                1 -> RadialGradient(cx + dx * bounds.width() * 0.2f, cy + dy * bounds.height() * 0.2f,
+                    bounds.width() * 0.65f, colors, null, Shader.TileMode.CLAMP)
                 2 -> SweepGradient(cx, cy, colors + colors.first(), null).apply {
                     setLocalMatrix(android.graphics.Matrix().apply { setRotate(angle.toFloat(), cx, cy) })
                 }
@@ -336,21 +355,41 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             paint.style = Paint.Style.FILL
         }
         if (flag("outer_glow")) drawGlow()
+        val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
+        fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
         val colors = when (style) {
-            2 -> intArrayOf(0xFF55555A.toInt(), 0xFF08080A.toInt(), 0xFF24242A.toInt())
-            3 -> intArrayOf(0xFFAB5A40.toInt(), 0xFF101016.toInt(), 0xFF424E88.toInt())
-            4 -> intArrayOf(tint("background_start", 0xFF375C73.toInt()),
-                if (flag("background_three_colors")) tint("background_middle", 0xFF705080.toInt()) else base,
-                tint("background_end", 0xFF43335F.toInt()))
+            2 -> intArrayOf(mix(0xFF171719.toInt(), 0xFF777777.toInt()), 0xFF08080A.toInt(),
+                mix(0xFF111113.toInt(), 0xFF555555.toInt()))
+            3 -> intArrayOf(mix(0xFF171719.toInt(), 0xFFAB5A40.toInt()), 0xFF101016.toInt(),
+                mix(0xFF111113.toInt(), 0xFF424E88.toInt()))
+            4 -> intArrayOf(mix(base, tint("background_start", 0xFF375C73.toInt())),
+                if (flag("background_three_colors")) mix(base, tint("background_middle", 0xFF705080.toInt())) else base,
+                mix(base, tint("background_end", 0xFF43335F.toInt())))
             6 -> intArrayOf(0xFF626267.toInt(), 0xFF101012.toInt(), 0xFF38383D.toInt())
             else -> intArrayOf(base, base)
         }
         paint.shader = shader(colors, number("fx_background_angle", 135),
             if (style == 4) number("fx_background_gradient_type", 0) else 0)
-        paint.alpha = number("opacity", 100).coerceIn(10, 100) * 255 / 100
+        val opacity = number("opacity", 100).coerceIn(10, 100) / 100f
+        val frost = if (style == 5) 0.80f - number("fx_frost_strength", 65).coerceIn(0, 100) * 0.0062f else 1f
+        paint.alpha = (opacity * frost * 255).toInt()
         canvas.drawRoundRect(bounds, radius, radius, paint)
         paint.shader = null
         paint.alpha = 255
+        if (style in listOf(2, 3, 4, 6)) {
+            val reflection = number("fx_reflection", 50).coerceIn(0, 100) / 100f
+            val position = number("fx_reflection_position", 0)
+            val top = if (position == 2) 0 else (reflection * 64 * opacity).toInt()
+            val bottom = if (position == 1) 0 else (reflection * 25 * opacity).toInt()
+            paint.shader = LinearGradient(
+                if (position == 3) bounds.left else cx, if (position == 3) cy else bounds.top,
+                if (position == 3) bounds.right else cx, if (position == 3) cy else bounds.bottom,
+                intArrayOf(Color.argb(top, 255, 255, 255), Color.TRANSPARENT,
+                    Color.TRANSPARENT, Color.argb(bottom, 255, 255, 255)),
+                floatArrayOf(0f, 0.20f, 0.82f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(bounds, radius, radius, paint)
+            paint.shader = null
+        }
         if (flag("inner_glow")) {
             canvas.save()
             canvas.clipPath(android.graphics.Path().apply { addRoundRect(bounds, radius, radius, android.graphics.Path.Direction.CW) })

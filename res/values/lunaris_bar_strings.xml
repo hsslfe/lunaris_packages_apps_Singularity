@@ -442,7 +442,7 @@
     <string name="lunaris_bar_fx_reflection">Reflection strength</string>
     <string name="lunaris_bar_fx_frost_strength">Frosted glass transparency</string>
     <string name="lunaris_bar_fx_outline_style">Outline style</string>
-    <string name="lunaris_bar_fx_outline_width">Outline width (0.1 dp)</string>
+    <string name="lunaris_bar_fx_outline_width">Outline width</string>
     <string name="lunaris_bar_fx_outline_opacity">Outline opacity</string>
     <string name="lunaris_bar_fx_outline_auto">Use album art colors</string>
     <string name="lunaris_bar_fx_outline_start">Outline start color</string>
@@ -508,4 +508,7 @@
     <string name="lunaris_bar_fx_side_edges">Side edges</string>
     <string name="lunaris_bar_fx_outline_activity_colors">Automatic activity outline colors</string>
     <string name="lunaris_bar_fx_glow_activity_colors">Adaptive activity glow color</string>
+    <string name="lunaris_bar_fx_preset_empty">Preset %1$d (empty)</string>
+    <string name="lunaris_bar_fx_preset_saved">Preset %1$d (saved)</string>
+    <string name="lunaris_bar_fx_overwrite_preset">Replace the saved appearance in this slot?</string>
 </resources>

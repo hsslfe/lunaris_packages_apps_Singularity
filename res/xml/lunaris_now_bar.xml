@@ -152,6 +152,12 @@
         android:key="now_bar_fx_category"
         android:title="@string/now_bar_fx_category"
         android:dependency="now_bar">
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_expanded_cos_tile_bg"
+            android:title="@string/now_bar_cos_tile_bg_title"
+            android:summary="@string/now_bar_cos_tile_bg_summary"
+            android:defaultValue="false" />
+
         <Preference
             android:key="now_bar_fx_music_page"
             android:title="@string/now_bar_fx_music_page"

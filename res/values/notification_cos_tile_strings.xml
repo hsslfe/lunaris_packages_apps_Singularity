@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="heads_up_cos_tile_bg_title">COS tile bg</string>
+    <string name="heads_up_cos_tile_bg_summary">Use the existing COS background and fine gradient border on heads-up notifications</string>
+    <string name="now_bar_cos_tile_bg_title">COS tile bg</string>
+    <string name="now_bar_cos_tile_bg_summary">Use the existing COS background and gradient border on expanded activities and ColorOS notification cards, excluding music players</string>
+</resources>

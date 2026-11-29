@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:padding="16dp">
+    android:orientation="vertical" android:padding="8dp">
     <ImageView android:id="@+id/lunaris_bar_preview_image"
-        android:layout_width="match_parent" android:layout_height="140dp"
+        android:layout_width="match_parent" android:layout_height="86dp"
         android:scaleType="fitCenter" android:contentDescription="@string/lunaris_bar_fx_profile_preview" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:text="@string/lunaris_bar_fx_preview_description"
+        android:layout_marginTop="4dp" android:text="@string/lunaris_bar_fx_preview_description"
         android:textAppearance="?android:attr/textAppearanceSmall" />
 </LinearLayout>

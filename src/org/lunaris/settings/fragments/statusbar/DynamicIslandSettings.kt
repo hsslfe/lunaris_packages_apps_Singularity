@@ -316,6 +316,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "fx_outline_width" -> value.coerceIn(0, 30)
         "fx_outline_speed" -> value.coerceIn(1, 10)
         "fx_glow_radius" -> value.coerceIn(0, 24)
+        "fx_outer_glow_target" -> value.coerceIn(0, 3)
         "fx_background_angle", "fx_outline_angle" -> value.coerceIn(0, 360)
         "fx_gradient_strength",
         "fx_outline_opacity", "fx_glow_strength" -> value.coerceIn(0, 100)
@@ -412,7 +413,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             paint.style = Paint.Style.FILL
             canvas.restore()
         }
-        if (flag("outer_glow")) drawGlow(false)
+        if (flag("outer_glow") &&
+            (part != "mini" || (number("fx_outer_glow_target", 3) and 1) != 0)) drawGlow(false)
         val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
         fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
         val colors = when (style) {
@@ -622,6 +624,11 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         parent = profileGroup("profile_glow")
         toggle("inner_glow")
         toggle("outer_glow")
+        if (part == "mini" && editor.config.enabled(key("outer_glow"), false)) {
+            option(parent, LunarisBarOption(key("outer_glow_target"), "choice", default = 3,
+                choices = listOf("off", "fx_glow_main_chip", "fx_glow_side_chip", "fx_glow_both_chips")))
+                .title = label("fx_outer_glow_target")
+        }
         if (editor.config.enabled(key("inner_glow"), false) ||
             editor.config.enabled(key("outer_glow"), false)
         ) {
@@ -658,7 +665,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "outline_style" to 0, "outline_start" to 0, "outline_end" to 0,
         "outline_width" to (editor.config.outlineWidth * 10).toInt(),
         "outline_opacity" to 100, "outline_angle" to 135, "outline_auto" to false,
-        "inner_glow" to false, "outer_glow" to false, "glow_auto" to false,
+        "inner_glow" to false, "outer_glow" to false, "outer_glow_target" to 3,
+        "glow_auto" to false,
         "glow_color" to 0, "glow_strength" to 45, "glow_radius" to 8,
         "progress_color" to 0, "track_color" to 0, "progress_reverse" to false,
         "progress_animate" to true, "call_pulse" to true,

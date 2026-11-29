@@ -450,6 +450,10 @@
     <string name="lunaris_bar_fx_call_pulse">Pulse outline during calls</string>
     <string name="lunaris_bar_fx_inner_glow">Inner glow</string>
     <string name="lunaris_bar_fx_outer_glow">Outer glow</string>
+    <string name="lunaris_bar_fx_outer_glow_target">Outer glow target</string>
+    <string name="lunaris_bar_fx_glow_main_chip">Main chip only</string>
+    <string name="lunaris_bar_fx_glow_side_chip">Side chip only</string>
+    <string name="lunaris_bar_fx_glow_both_chips">Both chips</string>
     <string name="lunaris_bar_fx_glow_auto">Use album art glow color</string>
     <string name="lunaris_bar_fx_glow_color">Glow color</string>
     <string name="lunaris_bar_fx_glow_strength">Glow intensity</string>

@@ -61,7 +61,6 @@ public class LockScreen extends SettingsPreferenceFragment
     private static final String KEY_NOW_BAR = LockscreenBarSettings.NOW_BAR;
     private static final String KEY_MUSIC_PILL = LockscreenBarSettings.MUSIC_PILL;
     private static final String KEY_DYNAMIC_BAR = LockscreenBarSettings.DYNAMIC_BAR;
-    private static final String KEY_MEDIA_STYLE = "lockscreen_media_player_style";
     private static final String KEY_MEDIA_ARTWORK_GRADIENT = "lockscreen_media_artwork_gradient";
     private static final String KEY_COLOROS_DIM = "ax_dynamic_bar_keyguard_coloros_dim";
     private static final String KEY_COLOROS_DIM_AMOUNT = "ax_dynamic_bar_keyguard_coloros_dim_amount";
@@ -82,7 +81,6 @@ public class LockScreen extends SettingsPreferenceFragment
     private SwitchPreferenceCompat mMusicPill;
     private SystemSettingPrimarySwitchPreference mNowBar;
     private SecureSettingPrimarySwitchPreference mDynamicBar;
-    private Preference mMediaStyle;
     private SwitchPreferenceCompat mMediaArtworkGradient;
     private SwitchPreferenceCompat mColorOsDim;
     private SecureSettingSeekBarPreference mColorOsDimAmount;
@@ -144,13 +142,7 @@ public class LockScreen extends SettingsPreferenceFragment
             mMusicPill.setOnPreferenceChangeListener(this);
         }
 
-        mMediaStyle = findPreference(KEY_MEDIA_STYLE);
         mMediaArtworkGradient = findPreference(KEY_MEDIA_ARTWORK_GRADIENT);
-        if (mMediaStyle != null) {
-            mMediaStyle.setOnPreferenceChangeListener(this);
-        }
-        updateMediaGradientVisibility(Settings.System.getIntForUser(getContentResolver(),
-                KEY_MEDIA_STYLE, 0, UserHandle.USER_CURRENT));
 
         mColorOsDim = findPreference(KEY_COLOROS_DIM);
         mColorOsDimAmount = findPreference(KEY_COLOROS_DIM_AMOUNT);
@@ -172,14 +164,7 @@ public class LockScreen extends SettingsPreferenceFragment
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
-        if (preference == mMediaStyle) {
-            try {
-                updateMediaGradientVisibility(Integer.parseInt(newValue.toString()));
-                return true;
-            } catch (NumberFormatException e) {
-                return false;
-            }
-        } else if (preference == mColorOsDim) {
+        if (preference == mColorOsDim) {
             if (mColorOsDimAmount != null) {
                 mColorOsDimAmount.setVisible(Boolean.TRUE.equals(newValue));
             }
@@ -224,13 +209,6 @@ public class LockScreen extends SettingsPreferenceFragment
         return false;
     }
 
-    private void updateMediaGradientVisibility(int style) {
-        if (mMediaArtworkGradient != null) {
-            // Album Art (1) and COS (3) are the glass media styles.
-            mMediaArtworkGradient.setVisible(style == 1 || style == 3);
-        }
-    }
-
     private void updateWeatherSettings() {
         if (mWeather == null || mSmartspace == null) return;
 
@@ -244,8 +222,6 @@ public class LockScreen extends SettingsPreferenceFragment
     @Override
     public void onResume() {
         super.onResume();
-        updateMediaGradientVisibility(Settings.System.getIntForUser(getContentResolver(),
-                KEY_MEDIA_STYLE, 0, UserHandle.USER_CURRENT));
         if (mMediaArtworkGradient != null) {
             mMediaArtworkGradient.setChecked(Settings.System.getIntForUser(getContentResolver(),
                     KEY_MEDIA_ARTWORK_GRADIENT, 0, UserHandle.USER_CURRENT) != 0);

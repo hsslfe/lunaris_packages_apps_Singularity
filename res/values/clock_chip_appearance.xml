@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="clock_chip_appearance_preview_title">Live preview</string>
+    <string name="clock_chip_appearance_preset_title">Background chip appearance</string>
+    <string name="clock_chip_appearance_custom_title">Custom gradient appearance</string>
+    <string name="clock_chip_appearance_reset_title">Reset appearance</string>
+    <string name="clock_chip_appearance_reset_summary">Restore original shape, colors, outline, padding and position for this profile.</string>
+    <string name="clock_chip_appearance_default">Original style</string>
+    <string name="clock_chip_appearance_sample">09:46</string>
+    <string name="clock_chip_appearance_shape_title">Chip shape</string>
+    <string name="clock_chip_appearance_background_mode_title">Background color</string>
+    <string name="clock_chip_appearance_background_color_title">Custom background color</string>
+    <string name="clock_chip_appearance_fill_start_title">Background gradient start</string>
+    <string name="clock_chip_appearance_fill_end_title">Background gradient end</string>
+    <string name="clock_chip_appearance_fill_angle_title">Background gradient direction</string>
+    <string name="clock_chip_appearance_background_opacity_title">Background opacity</string>
+    <string name="clock_chip_appearance_radius_title">Corner radius</string>
+    <string name="clock_chip_appearance_outline_enabled_title">Custom outline</string>
+    <string name="clock_chip_appearance_outline_mode_title">Outline color mode</string>
+    <string name="clock_chip_appearance_outline_color_title">Custom outline color</string>
+    <string name="clock_chip_appearance_outline_start_title">Outline gradient start</string>
+    <string name="clock_chip_appearance_outline_end_title">Outline gradient end</string>
+    <string name="clock_chip_appearance_outline_angle_title">Outline gradient direction</string>
+    <string name="clock_chip_appearance_outline_width_title">Outline thickness</string>
+    <string name="clock_chip_appearance_outline_opacity_title">Outline opacity</string>
+    <string name="clock_chip_appearance_outline_pattern_title">Outline pattern</string>
+    <string name="clock_chip_appearance_padding_x_title">Horizontal padding</string>
+    <string name="clock_chip_appearance_padding_y_title">Vertical padding</string>
+    <string name="clock_chip_appearance_offset_x_title">Horizontal offset</string>
+    <string name="clock_chip_appearance_offset_y_title">Vertical offset</string>
+    <string-array name="clock_chip_appearance_shape_entries">
+        <item>Original style</item>
+        <item>Capsule</item>
+        <item>Rounded rectangle</item>
+        <item>Squircle</item>
+        <item>Chamfered</item>
+        <item>Sharp asymmetric</item>
+        <item>Hexagon</item>
+        <item>Octagon</item>
+        <item>Asymmetric</item>
+        <item>Ticket</item>
+        <item>Leaf</item>
+    </string-array>
+    <string-array name="clock_chip_appearance_shape_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+    </string-array>
+    <string-array name="clock_chip_appearance_background_entries">
+        <item>Original style</item>
+        <item>Accent</item>
+        <item>Custom color</item>
+        <item>Custom gradient</item>
+    </string-array>
+    <string-array name="clock_chip_appearance_background_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="clock_chip_appearance_outline_entries">
+        <item>Accent</item>
+        <item>Custom color</item>
+        <item>Gradient</item>
+    </string-array>
+    <string-array name="clock_chip_appearance_outline_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="clock_chip_appearance_pattern_entries">
+        <item>Solid</item>
+        <item>Dashed</item>
+        <item>Dotted</item>
+    </string-array>
+    <string-array name="clock_chip_appearance_pattern_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+</resources>

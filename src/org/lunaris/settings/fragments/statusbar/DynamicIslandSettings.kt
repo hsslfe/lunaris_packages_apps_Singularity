@@ -180,6 +180,26 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         }
         buildSurfaceEffects(part, suffix)
         val actions = requireNotNull(findPreference<PreferenceGroup>("profile_actions"))
+        val linkKey = "fx_link_$suffix"
+        option(actions, LunarisBarOption(linkKey), if (editor.config.enabled(linkKey, false)) 1 else 0) { value ->
+            if (value == 0) changed(editor.put(linkKey to false))
+            else {
+                val other = if (part == "mini") "capsule" else "mini"
+                showDialog(AlertDialog.Builder(requireContext())
+                    .setTitle(label("fx_link"))
+                    .setMessage(label("fx_link_confirm"))
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        val values = profileValues(part, suffix)
+                        changed(editor.put(linkKey to true, *values.map {
+                            "${other}_${it.key}_$suffix" to it.value
+                        }.toTypedArray()))
+                    }.setNegativeButton(R.string.lunaris_bar_cancel, null))
+                false
+            }
+        }.apply {
+            title = label("fx_link")
+            summary = label("fx_link_description")
+        }
         action(actions, "copy_profile", "fx_copy_profile") {
             val profiles = listOf("mini" to "day", "capsule" to "day", "mini" to "night", "capsule" to "night")
                 .filter { it != (part to suffix) }
@@ -234,7 +254,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             require(json.has("palette") && json.has("fx_background_style"))
             expected.mapNotNull { (name, value) ->
                 if (!json.has(name)) null else name to if (value is Boolean) json.getBoolean(name)
-                    else json.getInt(name)
+                    else validateProfileNumber(name, json.getInt(name))
             }.toMap()
         }.getOrElse {
             android.widget.Toast.makeText(requireContext(), label("fx_invalid_profile"), android.widget.Toast.LENGTH_SHORT).show()
@@ -244,6 +264,21 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             .setMessage(profileTitle(part, suffix))
             .setPositiveButton(android.R.string.ok) { _, _ -> changed(applyProfile(part, suffix, values)) }
             .setNegativeButton(R.string.lunaris_bar_cancel, null))
+    }
+
+    private fun validateProfileNumber(name: String, value: Int): Int = when (name) {
+        "palette" -> value.coerceIn(0, 20)
+        "opacity" -> value.coerceIn(10, 100)
+        "fx_background_style", "fx_outline_style" -> value.coerceIn(0, 6)
+        "fx_background_gradient_type", "fx_outline_gradient_type" -> value.coerceIn(0, 2)
+        "fx_reflection_position" -> value.coerceIn(0, 3)
+        "fx_outline_width" -> value.coerceIn(0, 30)
+        "fx_outline_speed" -> value.coerceIn(1, 10)
+        "fx_glow_radius" -> value.coerceIn(0, 24)
+        "fx_background_angle", "fx_outline_angle" -> value.coerceIn(0, 360)
+        "fx_gradient_strength", "fx_reflection", "fx_frost_strength",
+        "fx_outline_opacity", "fx_glow_strength" -> value.coerceIn(0, 100)
+        else -> value // ARGB color
     }
 
     // Local sample updated by the same settings observer; never starts media polling.
@@ -386,7 +421,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         }
         if (background in listOf(2, 3, 4, 6)) slider("background_angle", 135, 360)
         if (background in 2..4) slider("gradient_strength", 65, 100)
-        if (background in listOf(2, 3, 4, 6)) slider("reflection", 50, 100)
+        if (background in listOf(2, 3, 4, 6)) {
+            slider("reflection", 50, 100)
+            choice("reflection_position", listOf("fx_both_edges", "fx_top_edge", "fx_bottom_edge", "fx_side_edges"))
+        }
         if (background == 5) slider("frost_strength", 65, 100)
 
         parent = profileGroup("profile_outline")
@@ -399,8 +437,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             slider("outline_opacity", 100, 100)
         }
         if (outline in 2..5) {
-            toggle("outline_auto")
-            if (!editor.config.enabled(key("outline_auto"), false)) {
+            toggle("outline_activity_colors")
+            if (!editor.config.enabled(key("outline_activity_colors"), false)) toggle("outline_auto")
+            if (!editor.config.enabled(key("outline_activity_colors"), false) &&
+                !editor.config.enabled(key("outline_auto"), false)) {
                 tint("outline_start", editor.config.outlineColor.takeIf { it != 0 } ?: Color.GRAY)
                 if (outline >= 3) tint("outline_end", 0xFF8A83C7.toInt())
                 if (outline == 3) {
@@ -420,8 +460,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         parent = profileGroup("profile_progress")
         parent.isVisible = outline == 6
         if (outline == 6) {
-            toggle("outline_auto")
-            if (!editor.config.enabled(key("outline_auto"), false)) tint("progress_color", accent)
+            toggle("outline_activity_colors")
+            if (!editor.config.enabled(key("outline_activity_colors"), false)) toggle("outline_auto")
+            if (!editor.config.enabled(key("outline_activity_colors"), false) &&
+                !editor.config.enabled(key("outline_auto"), false)) tint("progress_color", accent)
             tint("track_color", 0xFF404040.toInt())
             toggle("progress_reverse")
             toggle("progress_animate", true)
@@ -436,8 +478,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         ) {
             toggle("glow_follows_outline")
             if (!editor.config.enabled(key("glow_follows_outline"), false)) {
-                toggle("glow_auto")
-                if (!editor.config.enabled(key("glow_auto"), false)) tint("glow_color", accent)
+                toggle("glow_activity_colors")
+                if (!editor.config.enabled(key("glow_activity_colors"), false)) toggle("glow_auto")
+                if (!editor.config.enabled(key("glow_activity_colors"), false) &&
+                    !editor.config.enabled(key("glow_auto"), false)) tint("glow_color", accent)
             }
             slider("glow_strength", 45, 100)
             slider("glow_radius", 8, 24)
@@ -473,6 +517,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "background_gradient_type" to 0, "outline_three_colors" to false,
         "outline_middle" to 0, "outline_gradient_type" to 0, "outline_animated" to false,
         "outline_speed" to 5, "glow_follows_outline" to false,
+        "reflection_position" to 0, "outline_activity_colors" to false,
+        "glow_activity_colors" to false,
     )
 
     private fun buildMediaColors() {

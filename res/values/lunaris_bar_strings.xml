@@ -498,4 +498,14 @@
     <string name="lunaris_bar_fx_invalid_profile">Invalid appearance data</string>
     <string name="lunaris_bar_fx_preview_activity">Now playing</string>
     <string name="lunaris_bar_fx_preview_subtitle">Sample activity</string>
+    <string name="lunaris_bar_fx_link">Link collapsed and expanded appearance</string>
+    <string name="lunaris_bar_fx_link_description">Synchronize this theme’s two appearance profiles. Changes and resets affect both while linked.</string>
+    <string name="lunaris_bar_fx_link_confirm">Copy this profile to the other island size and keep their appearance settings synchronized?</string>
+    <string name="lunaris_bar_fx_reflection_position">Reflection position</string>
+    <string name="lunaris_bar_fx_both_edges">Top and bottom</string>
+    <string name="lunaris_bar_fx_top_edge">Top edge</string>
+    <string name="lunaris_bar_fx_bottom_edge">Bottom edge</string>
+    <string name="lunaris_bar_fx_side_edges">Side edges</string>
+    <string name="lunaris_bar_fx_outline_activity_colors">Automatic activity outline colors</string>
+    <string name="lunaris_bar_fx_glow_activity_colors">Adaptive activity glow color</string>
 </resources>

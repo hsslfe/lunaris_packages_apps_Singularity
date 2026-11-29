@@ -258,7 +258,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         for ((name, default) in effectDefaults()) {
             val key = "${part}_fx_${name}_$suffix"
             put("fx_$name", if (default is Boolean) editor.config.enabled(key, default)
-                else editor.config.integer(key, default as Int, Int.MIN_VALUE, Int.MAX_VALUE))
+                else validateProfileNumber("fx_$name",
+                    editor.config.integer(key, default as Int, Int.MIN_VALUE, Int.MAX_VALUE)))
         }
     }
 
@@ -288,14 +289,22 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
     private fun validateProfileNumber(name: String, value: Int): Int = when (name) {
         "palette" -> value.coerceIn(0, 20)
         "opacity" -> value.coerceIn(10, 100)
-        "fx_background_style", "fx_outline_style" -> value.coerceIn(0, 6)
+        "fx_background_style" -> when (value) {
+            0, 1, 3, 4, 6 -> value
+            2, 5 -> 1
+            else -> 0
+        }
+        "fx_outline_style" -> when (value) {
+            0, 1, 2, 3, 4, 6 -> value
+            5 -> 3
+            else -> 0
+        }
         "fx_background_gradient_type", "fx_outline_gradient_type" -> value.coerceIn(0, 2)
-        "fx_reflection_position" -> value.coerceIn(0, 3)
         "fx_outline_width" -> value.coerceIn(0, 30)
         "fx_outline_speed" -> value.coerceIn(1, 10)
         "fx_glow_radius" -> value.coerceIn(0, 24)
         "fx_background_angle", "fx_outline_angle" -> value.coerceIn(0, 360)
-        "fx_gradient_strength", "fx_reflection", "fx_frost_strength",
+        "fx_gradient_strength",
         "fx_outline_opacity", "fx_glow_strength" -> value.coerceIn(0, 100)
         else -> value // ARGB color
     }
@@ -336,7 +345,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val style = number("fx_background_style", 0)
         val palette = number("palette", 4)
         val base = if (palette == 6) number("background", Color.BLACK) else paletteColor(palette, false)
-        val foreground = if (style in listOf(2, 3, 6)) Color.WHITE
+        val foreground = if (style == 3 || style == 6) Color.WHITE
             else if (palette == 6) number("foreground", Color.WHITE) else paletteColor(palette, true)
         val start = tint("outline_start", 0xFFB5B5C0.toInt())
         val end = tint("outline_end", 0xFF8A83C7.toInt())
@@ -362,8 +371,6 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
         fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
         val colors = when (style) {
-            2 -> intArrayOf(mix(0xFF171719.toInt(), 0xFF777777.toInt()), 0xFF08080A.toInt(),
-                mix(0xFF111113.toInt(), 0xFF555555.toInt()))
             3 -> intArrayOf(mix(0xFF171719.toInt(), 0xFFAB5A40.toInt()), 0xFF101016.toInt(),
                 mix(0xFF111113.toInt(), 0xFF424E88.toInt()))
             4 -> intArrayOf(mix(base, tint("background_start", 0xFF375C73.toInt())),
@@ -375,25 +382,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         paint.shader = shader(colors, number("fx_background_angle", 135),
             if (style == 4) number("fx_background_gradient_type", 0) else 0)
         val opacity = number("opacity", 100).coerceIn(10, 100) / 100f
-        val frost = if (style == 5) 0.80f - number("fx_frost_strength", 65).coerceIn(0, 100) * 0.0062f else 1f
-        paint.alpha = (opacity * frost * 255).toInt()
+        paint.alpha = (opacity * 255).toInt()
         canvas.drawRoundRect(bounds, radius, radius, paint)
         paint.shader = null
         paint.alpha = 255
-        if (style in listOf(2, 3, 4, 6)) {
-            val reflection = number("fx_reflection", 50).coerceIn(0, 100) / 100f
-            val position = number("fx_reflection_position", 0)
-            val top = if (position == 2) 0 else (reflection * 64 * opacity).toInt()
-            val bottom = if (position == 1) 0 else (reflection * 25 * opacity).toInt()
-            paint.shader = LinearGradient(
-                if (position == 3) bounds.left else cx, if (position == 3) cy else bounds.top,
-                if (position == 3) bounds.right else cx, if (position == 3) cy else bounds.bottom,
-                intArrayOf(Color.argb(top, 255, 255, 255), Color.TRANSPARENT,
-                    Color.TRANSPARENT, Color.argb(bottom, 255, 255, 255)),
-                floatArrayOf(0f, 0.20f, 0.82f, 1f), Shader.TileMode.CLAMP)
-            canvas.drawRoundRect(bounds, radius, radius, paint)
-            paint.shader = null
-        }
         if (flag("inner_glow")) {
             canvas.save()
             canvas.clipPath(android.graphics.Path().apply { addRoundRect(bounds, radius, radius, android.graphics.Path.Direction.CW) })
@@ -429,9 +421,13 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
     private fun buildSurfaceEffects(part: String, suffix: String) {
         var parent = profileGroup("profile_background")
         fun key(name: String) = "${part}_fx_${name}_$suffix"
-        fun choice(name: String, choices: List<String>) {
-            option(parent, LunarisBarOption(key(name), "choice", 0, choices = choices))
-                .title = label("fx_$name")
+        fun choice(name: String, choices: List<String>, ids: List<Int> = emptyList()) {
+            val spec = LunarisBarOption(key(name), "choice", 0, choices = choices, values = ids)
+            val index = if (ids.isEmpty()) editor.read(spec) else {
+                val saved = editor.config.integer(key(name), 0, 0, 6)
+                ids.indexOf(validateProfileNumber("fx_$name", saved)).coerceAtLeast(0)
+            }
+            option(parent, spec, index).title = label("fx_$name")
         }
         fun slider(name: String, fallback: Int, max: Int) {
             option(parent, LunarisBarOption(key(name), "slider", fallback, 0, max))
@@ -447,14 +443,15 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                 changed(editor.put(key(name) to it))
             }
         }
-        fun selected(name: String, max: Int) = editor.config.integer(key(name), 0, 0, max)
+        fun selected(name: String, max: Int) =
+            validateProfileNumber("fx_$name", editor.config.integer(key(name), 0, 0, max))
         val background = selected("background_style", 6)
         val outline = selected("outline_style", 6)
         val accent = 0xFF9B79FF.toInt()
         choice("background_style", listOf(
-            "fx_inherit", "fx_solid", "fx_black_glass", "fx_artwork_gradient",
-            "fx_custom_gradient", "fx_frosted_glass", "fx_titanium",
-        ))
+            "fx_inherit", "fx_solid", "fx_artwork_gradient",
+            "fx_custom_gradient", "fx_titanium",
+        ), listOf(0, 1, 3, 4, 6))
         if (background == 4) {
             tint("background_start", 0xFF375C73.toInt())
             tint("background_end", 0xFF43335F.toInt())
@@ -462,24 +459,19 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             if (editor.config.enabled(key("background_three_colors"), false)) tint("background_middle", 0xFF705080.toInt())
             choice("background_gradient_type", listOf("fx_linear", "fx_radial", "fx_sweep"))
         }
-        if (background in listOf(2, 3, 4, 6)) slider("background_angle", 135, 360)
-        if (background in 2..4) slider("gradient_strength", 65, 100)
-        if (background in listOf(2, 3, 4, 6)) {
-            slider("reflection", 50, 100)
-            choice("reflection_position", listOf("fx_both_edges", "fx_top_edge", "fx_bottom_edge", "fx_side_edges"))
-        }
-        if (background == 5) slider("frost_strength", 65, 100)
+        if (background in listOf(3, 4, 6)) slider("background_angle", 135, 360)
+        if (background in 3..4) slider("gradient_strength", 65, 100)
 
         parent = profileGroup("profile_outline")
         choice("outline_style", listOf(
             "fx_inherit", "fx_none", "fx_solid", "fx_gradient", "fx_titanium",
-            "fx_glass_reflection", "fx_activity_progress",
-        ))
+            "fx_activity_progress",
+        ), listOf(0, 1, 2, 3, 4, 6))
         if (outline in 2..6) {
             slider("outline_width", (editor.config.outlineWidth * 10).toInt(), 30)
             slider("outline_opacity", 100, 100)
         }
-        if (outline in 2..5) {
+        if (outline in 2..4) {
             toggle("outline_activity_colors")
             if (!editor.config.enabled(key("outline_activity_colors"), false)) toggle("outline_auto")
             if (!editor.config.enabled(key("outline_activity_colors"), false) &&
@@ -548,7 +540,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
     private fun effectDefaults(): Map<String, Any> = linkedMapOf(
         "background_style" to 0, "background_start" to 0,
         "background_end" to 0, "background_angle" to 135,
-        "gradient_strength" to 65, "reflection" to 50, "frost_strength" to 65,
+        "gradient_strength" to 65,
         "outline_style" to 0, "outline_start" to 0, "outline_end" to 0,
         "outline_width" to (editor.config.outlineWidth * 10).toInt(),
         "outline_opacity" to 100, "outline_angle" to 135, "outline_auto" to false,
@@ -560,7 +552,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "background_gradient_type" to 0, "outline_three_colors" to false,
         "outline_middle" to 0, "outline_gradient_type" to 0, "outline_animated" to false,
         "outline_speed" to 5, "glow_follows_outline" to false,
-        "reflection_position" to 0, "outline_activity_colors" to false,
+        "outline_activity_colors" to false,
         "glow_activity_colors" to false,
     )
 

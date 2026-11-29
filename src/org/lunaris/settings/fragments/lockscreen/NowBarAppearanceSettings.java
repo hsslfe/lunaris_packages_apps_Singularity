@@ -14,7 +14,7 @@ import androidx.preference.Preference;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.settings.SettingsPreferenceFragment;
 
-/** Shared visibility rules for the two independent Now Bar appearance pages. */
+/** Visibility rules for Now Bar music appearance controls. */
 public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragment {
     private static final String PREFIX = "now_bar_fx_";
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -23,7 +23,6 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
     };
     private boolean observing;
     protected abstract int xmlResource();
-    protected abstract boolean music();
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -33,10 +32,8 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
 
     @Override public void onResume() {
         super.onResume();
-        String[] keys = music()
-                ? new String[]{"music_glass", "edge_gradient", "edge_blur", "edge_custom",
-                        "media_progress", "progress_custom"}
-                : new String[]{"other_glass"};
+        String[] keys = {"edge_gradient", "edge_blur", "edge_custom",
+                "media_progress", "progress_custom"};
         for (String key : keys) {
             getContentResolver().registerContentObserver(Settings.System.getUriFor(PREFIX + key),
                     false, observer, UserHandle.USER_ALL);
@@ -67,9 +64,6 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
 
     private void refreshVisibility() {
         if (!isAdded()) return;
-        String glass = music() ? "music_glass" : "other_glass";
-        visible(read(glass) != 0, glass + "_transparency", glass + "_reflection");
-        if (!music()) return;
         boolean edge = read("edge_gradient") != 0;
         visible(edge, "edge_blur", "edge_intensity", "edge_width", "edge_angle",
                 "edge_custom", "edge_transition");

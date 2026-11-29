@@ -31,6 +31,8 @@
     <string name="now_bar_fx_dual">Dual-tone gradient</string>
     <string name="now_bar_fx_spectrum">Spectrum pulse</string>
     <string name="now_bar_fx_progress_width">Progress thickness</string>
+    <string name="now_bar_fx_progress_offset">Progress vertical position</string>
+    <string name="now_bar_fx_progress_offset_summary">Raise the progress indicator inside the Now Bar</string>
     <string name="now_bar_fx_progress_opacity">Progress opacity</string>
     <string name="now_bar_fx_progress_color">Custom progress color</string>
     <string name="now_bar_fx_progress_glow">Progress glow</string>

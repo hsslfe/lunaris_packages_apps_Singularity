@@ -77,7 +77,7 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
         visible(edge && read("edge_custom") != 0, "edge_start", "edge_end");
         int progressStyle = read("media_progress");
         boolean progress = progressStyle != 0;
-        visible(progress, "progress_width", "progress_opacity", "progress_custom", "progress_glow");
+        visible(progress, "progress_width", "progress_offset", "progress_opacity", "progress_custom", "progress_glow");
         visible(progress && read("progress_custom") != 0, "progress_color");
         visible(progressStyle == 2 || progressStyle == 5, "progress_animate");
     }

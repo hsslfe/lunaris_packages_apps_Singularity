@@ -2,6 +2,8 @@
 <resources>
     <string name="heads_up_cos_tile_bg_title">COS tile bg</string>
     <string name="heads_up_cos_tile_bg_summary">Use the existing COS background and fine gradient border on heads-up notifications</string>
-    <string name="now_bar_cos_tile_bg_title">COS tile bg</string>
-    <string name="now_bar_cos_tile_bg_summary">Use the existing COS background and gradient border on expanded activities and ColorOS notification cards, excluding music players</string>
+    <string name="now_bar_cos_tile_bg_title">Expanded panel COS tile bg</string>
+    <string name="now_bar_cos_tile_bg_summary">Use the COS background and gradient border on expanded Now Bar activities, excluding music players</string>
+    <string name="lockscreen_cos_tile_bg_title">Lockscreen notification COS tile bg</string>
+    <string name="lockscreen_cos_tile_bg_summary">Use the COS background and gradient border on lockscreen notifications, including ColorOS reveals, excluding music players</string>
 </resources>

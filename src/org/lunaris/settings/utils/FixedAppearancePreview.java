@@ -5,36 +5,24 @@
 package org.lunaris.settings.utils;
 
 import android.content.Context;
-import android.content.res.Configuration;
-import android.content.res.TypedArray;
-import android.graphics.Rect;
-import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import com.android.settings.R;
 import java.util.function.Consumer;
 
-/** Bottom-docked, view-lifecycle-owned appearance preview outside the preference list. */
+/** Top-docked, view-lifecycle-owned appearance preview outside the preference list. */
 public final class FixedAppearancePreview {
     private LinearLayout root;
+    private ViewGroup listContainer;
+    private boolean originalClipChildren;
+    private boolean originalClipToPadding;
     private FrameLayout dock;
     private View content;
     private int layout;
     private Consumer<View> renderer;
-    private ViewTreeObserver observer;
-    private final Rect visible = new Rect();
-    private final ViewTreeObserver.OnPreDrawListener position = () -> {
-        if (root != null && dock != null && root.getLocalVisibleRect(visible)) {
-            // The expanded collapsing toolbar can extend the list beyond the viewport.
-            float y = -Math.max(0, root.getHeight() - visible.bottom);
-            if (dock.getTranslationY() != y) dock.setTranslationY(y);
-        }
-        return true;
-    };
 
     public void attach(View fragmentView) {
         detach();
@@ -42,9 +30,15 @@ public final class FixedAppearancePreview {
         if (!(container instanceof LinearLayout)) return;
         LinearLayout parent = (LinearLayout) container;
         View list = parent.findViewById(android.R.id.list_container);
-        if (list == null || list.getParent() != parent
+        if (!(list instanceof ViewGroup) || list.getParent() != parent
                 || parent.getOrientation() != LinearLayout.VERTICAL) return;
         root = parent;
+        listContainer = (ViewGroup) list;
+        originalClipChildren = listContainer.getClipChildren();
+        originalClipToPadding = listContainer.getClipToPadding();
+        // Keep scrolling preferences inside their own viewport below the preview.
+        listContainer.setClipChildren(true);
+        listContainer.setClipToPadding(true);
         mount();
     }
 
@@ -67,31 +61,16 @@ public final class FixedAppearancePreview {
     }
 
     private void mount() {
-        if (root == null || layout == 0 || renderer == null) return;
+        if (root == null || listContainer == null || layout == 0 || renderer == null) return;
         if (dock == null) {
             Context context = root.getContext();
             dock = new FrameLayout(context);
-            dock.setElevation(dp(context, 3));
-            TypedArray a = context.obtainStyledAttributes(new int[]{android.R.attr.colorBackground});
-            int base;
-            try {
-                boolean night = (context.getResources().getConfiguration().uiMode
-                        & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-                base = a.getColor(0, night ? 0xff101014 : 0xfff5f5f8);
-            } finally {
-                a.recycle();
-            }
-            GradientDrawable background = new GradientDrawable();
-            background.setColor(base | 0xff000000);
-            background.setCornerRadius(dp(context, 20));
-            dock.setBackground(background);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMargins(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 8));
-            View list = root.findViewById(android.R.id.list_container);
-            root.addView(dock, root.indexOfChild(list) + 1, lp);
-            observer = root.getViewTreeObserver();
-            observer.addOnPreDrawListener(position);
+            // A normal sibling before the list reserves space in layout. No
+            // translation, elevated overlay or per-frame positioning is needed.
+            root.addView(dock, root.indexOfChild(listContainer), lp);
         }
         if (content == null) {
             content = LayoutInflater.from(dock.getContext()).inflate(layout, dock, false);
@@ -101,13 +80,16 @@ public final class FixedAppearancePreview {
     }
 
     public void detach() {
-        if (observer != null && observer.isAlive()) observer.removeOnPreDrawListener(position);
-        observer = null;
         if (dock != null && dock.getParent() instanceof ViewGroup) {
             ((ViewGroup) dock.getParent()).removeView(dock);
         }
+        if (listContainer != null) {
+            listContainer.setClipChildren(originalClipChildren);
+            listContainer.setClipToPadding(originalClipToPadding);
+        }
         dock = null;
         content = null;
+        listContainer = null;
         root = null;
     }
 }

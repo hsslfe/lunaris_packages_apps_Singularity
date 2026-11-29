@@ -160,8 +160,14 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val suffix = profileSuffix()
         val night = suffix == "night"
         fixedPreview.set(R.layout.lunaris_bar_color_preview) { view ->
-            view.findViewById<ImageView>(R.id.lunaris_bar_preview_image)
-                ?.setImageBitmap(createProfilePreview(part, suffix))
+            view.findViewById<ImageView>(R.id.lunaris_bar_preview_image)?.apply {
+                val height = ((if (part == "mini") 80 else 112) *
+                    resources.displayMetrics.density).toInt()
+                if (layoutParams.height != height) {
+                    layoutParams = layoutParams.apply { this.height = height }
+                }
+                setImageBitmap(createProfilePreview(part, suffix))
+            }
         }
         val palette = profileGroup("profile_palette")
         option(palette, LunarisBarOption("${part}_palette_$suffix", "choice", 4, choices = lunarisBarPalettes))
@@ -303,7 +309,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val bitmap = Bitmap.createBitmap(600, 280, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        canvas.drawColor(if (suffix == "night") 0xFF17171C.toInt() else 0xFFE5E5EB.toInt())
+        // Keep a neutral, rounded sample surface for the selected theme,
+        // even when editing light mode from a dark Settings screen.
+        paint.color = if (suffix == "night") 0xFF17171C.toInt() else 0xFFE5E5EB.toInt()
+        canvas.drawRoundRect(RectF(0f, 0f, 600f, 280f), 28f, 28f, paint)
         val mini = part == "mini"
         val bounds = if (mini) RectF(100f, 92f, 500f, 188f) else RectF(45f, 40f, 555f, 240f)
         val radius = if (mini) 48f else 44f

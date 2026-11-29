@@ -2,7 +2,7 @@
 <resources>
     <string name="now_bar_fx_category">Pill appearance</string>
     <string name="now_bar_fx_music_page">Music pill appearance</string>
-    <string name="now_bar_fx_music_summary">Independent size and shape, album art edge gradient and playback progress</string>
+    <string name="now_bar_fx_music_summary">Album art edge gradient and playback progress</string>
     <string name="now_bar_fx_edge_category">Album art edge gradient</string>
     <string name="now_bar_fx_edge_gradient">Edge gradient</string>
     <string name="now_bar_fx_edge_blur">Soften gradient edges</string>

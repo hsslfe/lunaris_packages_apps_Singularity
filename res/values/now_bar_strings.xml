@@ -133,4 +133,5 @@
     <string name="now_bar_expanded_wallpaper_dim_title">Dim wallpaper on expansion</string>
     <string name="now_bar_expanded_wallpaper_dim_summary">Darken only the wallpaper behind an expanded Now Bar activity, independently of the ColorOS reveal</string>
     <string name="now_bar_expanded_wallpaper_dim_amount">Wallpaper dimness</string>
+    <string name="now_bar_other_size">Size and shape (other activities)</string>
 </resources>

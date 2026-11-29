@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
 import androidx.preference.Preference;
+import org.lunaris.settings.preferences.SystemSettingSeekBarPreference;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.settings.SettingsPreferenceFragment;
 
@@ -27,6 +28,14 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         addPreferencesFromResource(xmlResource());
+        // Match the continuous width slider in the main Now Bar screen.
+        final SystemSettingSeekBarPreference width = findPreference("now_bar_music_width");
+        if (width != null) {
+            width.setInterval(1);
+            width.setMin(120);
+            width.setMax(420);
+            width.setUpdatesContinuously(true);
+        }
         refreshVisibility();
     }
 

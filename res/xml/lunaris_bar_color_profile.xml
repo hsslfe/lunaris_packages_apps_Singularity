@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/lunaris_bar_colors">
+    <PreferenceCategory android:key="profile_preview" android:title="@string/lunaris_bar_fx_profile_preview" />
     <PreferenceCategory android:key="profile_palette" android:title="@string/lunaris_bar_fx_profile_palette" />
     <PreferenceCategory android:key="profile_background" android:title="@string/lunaris_bar_fx_surface_heading" />
     <PreferenceCategory android:key="profile_outline" android:title="@string/lunaris_bar_fx_outline_heading" />

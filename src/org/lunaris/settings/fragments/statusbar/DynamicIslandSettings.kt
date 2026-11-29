@@ -8,6 +8,18 @@ package org.lunaris.settings.fragments.statusbar
 import android.app.AlertDialog
 import android.content.ComponentName
 import android.graphics.Color
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.RadialGradient
+import android.graphics.SweepGradient
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.drawable.BitmapDrawable
+import android.widget.ImageView
+import androidx.preference.PreferenceViewHolder
+import org.json.JSONObject
 import android.os.Bundle
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -142,6 +154,20 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val part = profilePart()
         val suffix = profileSuffix()
         val night = suffix == "night"
+        val sample = createProfilePreview(part, suffix)
+        profileGroup("profile_preview").addPreference(object : Preference(requireContext()) {
+            init {
+                key = "appearance_preview"
+                layoutResource = R.layout.lunaris_bar_color_preview
+                isSelectable = false
+                isPersistent = false
+            }
+            override fun onBindViewHolder(holder: PreferenceViewHolder) {
+                super.onBindViewHolder(holder)
+                (holder.findViewById(R.id.lunaris_bar_preview_image) as ImageView)
+                    .setImageDrawable(BitmapDrawable(requireContext().resources, sample))
+            }
+        })
         val palette = profileGroup("profile_palette")
         option(palette, LunarisBarOption("${part}_palette_$suffix", "choice", 4, choices = lunarisBarPalettes))
         option(palette, LunarisBarOption("${part}_opacity_$suffix", "slider", 100, 10, 100))
@@ -153,6 +179,173 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             }
         }
         buildSurfaceEffects(part, suffix)
+        val actions = requireNotNull(findPreference<PreferenceGroup>("profile_actions"))
+        action(actions, "copy_profile", "fx_copy_profile") {
+            val profiles = listOf("mini" to "day", "capsule" to "day", "mini" to "night", "capsule" to "night")
+                .filter { it != (part to suffix) }
+            choose(label("fx_copy_profile"), profiles.map { profileTitle(it.first, it.second) }) { index ->
+                val (sourcePart, sourceSuffix) = profiles[index]
+                changed(applyProfile(part, suffix, profileValues(sourcePart, sourceSuffix)))
+            }
+        }.summary = label("fx_copy_profile_description")
+        action(actions, "save_preset", "fx_save_preset") {
+            changed(editor.put("fx_saved_appearance" to JSONObject(profileValues(part, suffix)).toString()))
+        }
+        action(actions, "restore_preset", "fx_restore_preset") {
+            confirmImport(part, suffix, editor.config.text("fx_saved_appearance", ""))
+        }.isEnabled = editor.config.text("fx_saved_appearance", "").isNotEmpty()
+        action(actions, "export_profile", "fx_export_profile") {
+            requireContext().getSystemService(android.content.ClipboardManager::class.java)
+                ?.setPrimaryClip(android.content.ClipData.newPlainText(
+                    label("fx_export_profile"), JSONObject(profileValues(part, suffix)).toString()))
+        }
+        action(actions, "import_profile", "fx_import_profile") {
+            val input = android.widget.EditText(requireContext()).apply {
+                hint = label("fx_import_profile_hint")
+                filters = arrayOf(android.text.InputFilter.LengthFilter(8192))
+            }
+            showDialog(AlertDialog.Builder(requireContext()).setTitle(label("fx_import_profile"))
+                .setView(input).setPositiveButton(android.R.string.ok) { _, _ ->
+                    confirmImport(part, suffix, input.text.toString())
+                }.setNegativeButton(R.string.lunaris_bar_cancel, null))
+        }
+    }
+
+    private fun profileValues(part: String, suffix: String): Map<String, Any> = buildMap {
+        put("palette", editor.config.integer("${part}_palette_$suffix", 4, 0, 20))
+        put("opacity", editor.config.integer("${part}_opacity_$suffix", 100, 10, 100))
+        put("background", editor.config.color(part == "mini", suffix == "night", false))
+        put("foreground", editor.config.color(part == "mini", suffix == "night", true))
+        for ((name, default) in effectDefaults()) {
+            val key = "${part}_fx_${name}_$suffix"
+            put("fx_$name", if (default is Boolean) editor.config.enabled(key, default)
+                else editor.config.integer(key, default as Int, Int.MIN_VALUE, Int.MAX_VALUE))
+        }
+    }
+
+    private fun applyProfile(part: String, suffix: String, values: Map<String, Any>): Boolean =
+        editor.put(*values.map { "${part}_${it.key}_$suffix" to it.value }.toTypedArray())
+
+    private fun confirmImport(part: String, suffix: String, raw: String) {
+        val values = runCatching {
+            require(raw.length <= 8192)
+            val json = JSONObject(raw)
+            val expected = profileValues(part, suffix)
+            require(json.has("palette") && json.has("fx_background_style"))
+            expected.mapNotNull { (name, value) ->
+                if (!json.has(name)) null else name to if (value is Boolean) json.getBoolean(name)
+                    else json.getInt(name)
+            }.toMap()
+        }.getOrElse {
+            android.widget.Toast.makeText(requireContext(), label("fx_invalid_profile"), android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        showDialog(AlertDialog.Builder(requireContext()).setTitle(label("fx_import_profile"))
+            .setMessage(profileTitle(part, suffix))
+            .setPositiveButton(android.R.string.ok) { _, _ -> changed(applyProfile(part, suffix, values)) }
+            .setNegativeButton(R.string.lunaris_bar_cancel, null))
+    }
+
+    // Local sample updated by the same settings observer; never starts media polling.
+    private fun createProfilePreview(part: String, suffix: String): Bitmap {
+        val values = profileValues(part, suffix)
+        fun number(key: String, fallback: Int) = (values[key] as? Int) ?: fallback
+        fun flag(key: String) = values["fx_$key"] == true
+        fun tint(key: String, fallback: Int) = number("fx_$key", 0).takeIf { it != 0 } ?: fallback
+        val bitmap = Bitmap.createBitmap(600, 280, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.drawColor(if (suffix == "night") 0xFF17171C.toInt() else 0xFFE5E5EB.toInt())
+        val mini = part == "mini"
+        val bounds = if (mini) RectF(100f, 92f, 500f, 188f) else RectF(45f, 40f, 555f, 240f)
+        val radius = if (mini) 48f else 44f
+        val cx = bounds.centerX()
+        val cy = bounds.centerY()
+        fun shader(colors: IntArray, angle: Int, type: Int): Shader {
+            val rad = Math.toRadians(angle.toDouble())
+            val dx = kotlin.math.cos(rad).toFloat()
+            val dy = kotlin.math.sin(rad).toFloat()
+            val span = (kotlin.math.abs(dx) * bounds.width() + kotlin.math.abs(dy) * bounds.height()) / 2
+            return when (type) {
+                1 -> RadialGradient(cx, cy, bounds.width() / 2, colors, null, Shader.TileMode.CLAMP)
+                2 -> SweepGradient(cx, cy, colors + colors.first(), null).apply {
+                    setLocalMatrix(android.graphics.Matrix().apply { setRotate(angle.toFloat(), cx, cy) })
+                }
+                else -> LinearGradient(cx - dx * span, cy - dy * span,
+                    cx + dx * span, cy + dy * span, colors, null, Shader.TileMode.CLAMP)
+            }
+        }
+        val style = number("fx_background_style", 0)
+        val palette = number("palette", 4)
+        val base = if (palette == 6) number("background", Color.BLACK) else paletteColor(palette, false)
+        val foreground = if (style in listOf(2, 3, 6)) Color.WHITE
+            else if (palette == 6) number("foreground", Color.WHITE) else paletteColor(palette, true)
+        val start = tint("outline_start", 0xFFB5B5C0.toInt())
+        val end = tint("outline_end", 0xFF8A83C7.toInt())
+        val outline = number("fx_outline_style", 0)
+        val outlineColors = if (outline == 2) intArrayOf(start, start)
+            else if (flag("outline_three_colors")) intArrayOf(start, tint("outline_middle", 0xFFC4A5F5.toInt()), end)
+            else intArrayOf(start, end)
+        fun drawGlow() {
+            paint.style = Paint.Style.STROKE
+            paint.color = tint("glow_color", 0xFF9B79FF.toInt())
+            if (flag("glow_follows_outline")) paint.shader = shader(outlineColors,
+                number("fx_outline_angle", 135), number("fx_outline_gradient_type", 0))
+            for (i in 12 downTo 1) {
+                paint.strokeWidth = number("fx_glow_radius", 8).coerceIn(0, 24) * i / 6f
+                paint.alpha = (number("fx_glow_strength", 45).coerceIn(0, 100) * (1f - i / 16f) * 0.5f).toInt()
+                if (paint.strokeWidth > 0f) canvas.drawRoundRect(bounds, radius, radius, paint)
+            }
+            paint.shader = null
+            paint.alpha = 255
+            paint.style = Paint.Style.FILL
+        }
+        if (flag("outer_glow")) drawGlow()
+        val colors = when (style) {
+            2 -> intArrayOf(0xFF55555A.toInt(), 0xFF08080A.toInt(), 0xFF24242A.toInt())
+            3 -> intArrayOf(0xFFAB5A40.toInt(), 0xFF101016.toInt(), 0xFF424E88.toInt())
+            4 -> intArrayOf(tint("background_start", 0xFF375C73.toInt()),
+                if (flag("background_three_colors")) tint("background_middle", 0xFF705080.toInt()) else base,
+                tint("background_end", 0xFF43335F.toInt()))
+            6 -> intArrayOf(0xFF626267.toInt(), 0xFF101012.toInt(), 0xFF38383D.toInt())
+            else -> intArrayOf(base, base)
+        }
+        paint.shader = shader(colors, number("fx_background_angle", 135),
+            if (style == 4) number("fx_background_gradient_type", 0) else 0)
+        paint.alpha = number("opacity", 100).coerceIn(10, 100) * 255 / 100
+        canvas.drawRoundRect(bounds, radius, radius, paint)
+        paint.shader = null
+        paint.alpha = 255
+        if (flag("inner_glow")) {
+            canvas.save()
+            canvas.clipPath(android.graphics.Path().apply { addRoundRect(bounds, radius, radius, android.graphics.Path.Direction.CW) })
+            drawGlow()
+            canvas.restore()
+        }
+        if (outline in 2..6) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = number("fx_outline_width", 10).coerceIn(0, 30) / 5f
+            paint.shader = shader(outlineColors, number("fx_outline_angle", 135), number("fx_outline_gradient_type", 0))
+            paint.alpha = number("fx_outline_opacity", 100).coerceIn(0, 100) * 255 / 100
+            if (paint.strokeWidth > 0) canvas.drawRoundRect(bounds, radius, radius, paint)
+            paint.shader = null
+            paint.alpha = 255
+            paint.style = Paint.Style.FILL
+        }
+        paint.color = 0xFF8176A8.toInt()
+        canvas.drawRoundRect(RectF(bounds.left + 22, bounds.top + 20, bounds.left + 78, bounds.top + 76), 16f, 16f, paint)
+        paint.color = foreground
+        paint.textSize = 23f
+        canvas.drawText(label("fx_preview_activity"), bounds.left + 97, bounds.top + 44, paint)
+        paint.alpha = 180
+        paint.textSize = 17f
+        canvas.drawText(label("fx_preview_subtitle"), bounds.left + 97, bounds.top + 67, paint)
+        paint.alpha = 255
+        if (!mini) {
+            canvas.drawRoundRect(RectF(bounds.left + 25, bounds.bottom - 75, bounds.right - 25, bounds.bottom - 68), 4f, 4f, paint)
+            canvas.drawCircle(cx, bounds.bottom - 35, 18f, paint)
+        }
+        return bitmap
     }
 
     private fun buildSurfaceEffects(part: String, suffix: String) {
@@ -276,10 +469,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "glow_color" to 0, "glow_strength" to 45, "glow_radius" to 8,
         "progress_color" to 0, "track_color" to 0, "progress_reverse" to false,
         "progress_animate" to true, "call_pulse" to true,
-    "background_three_colors" to false, "background_middle" to 0,
-    "background_gradient_type" to 0, "outline_three_colors" to false,
-    "outline_middle" to 0, "outline_gradient_type" to 0, "outline_animated" to false,
-    "outline_speed" to 5, "glow_follows_outline" to false,
+        "background_three_colors" to false, "background_middle" to 0,
+        "background_gradient_type" to 0, "outline_three_colors" to false,
+        "outline_middle" to 0, "outline_gradient_type" to 0, "outline_animated" to false,
+        "outline_speed" to 5, "glow_follows_outline" to false,
     )
 
     private fun buildMediaColors() {

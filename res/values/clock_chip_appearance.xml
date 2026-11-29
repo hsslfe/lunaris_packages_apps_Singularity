@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <string name="clock_chip_appearance_preview_title">Live preview</string>
     <string name="clock_chip_appearance_preset_title">Background chip appearance</string>
     <string name="clock_chip_appearance_custom_title">Custom gradient appearance</string>
     <string name="clock_chip_appearance_reset_title">Reset appearance</string>
     <string name="clock_chip_appearance_reset_summary">Restore original shape, colors, outline, padding and position for this profile.</string>
     <string name="clock_chip_appearance_default">Original style</string>
-    <string name="clock_chip_appearance_sample">09:46</string>
     <string name="clock_chip_appearance_shape_title">Chip shape</string>
     <string name="clock_chip_appearance_background_mode_title">Background color</string>
     <string name="clock_chip_appearance_background_color_title">Custom background color</string>
@@ -41,6 +39,7 @@
         <item>Asymmetric</item>
         <item>Ticket</item>
         <item>Leaf</item>
+        <item>Sharp gradient corners (original)</item>
     </string-array>
     <string-array name="clock_chip_appearance_shape_values" translatable="false">
         <item>0</item>
@@ -54,6 +53,7 @@
         <item>8</item>
         <item>9</item>
         <item>10</item>
+        <item>11</item>
     </string-array>
     <string-array name="clock_chip_appearance_background_entries">
         <item>Original style</item>

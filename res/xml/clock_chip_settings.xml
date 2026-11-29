@@ -19,12 +19,6 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/statusbar_clock_chip_title">
 
-    <org.lunaris.settings.preferences.ClockChipAppearancePreview
-        android:key="clock_chip_appearance_preview"
-        android:title="@string/clock_chip_appearance_preview_title"
-        android:selectable="false"
-        android:persistent="false" />
-
     <org.lunaris.settings.preferences.ClockBackgroundChipPreference
         android:key="statusbar_clock_chip"
         android:title="@string/statusbar_clock_chip_title"

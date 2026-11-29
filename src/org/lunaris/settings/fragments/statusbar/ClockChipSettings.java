@@ -24,7 +24,6 @@ import android.os.Looper;
 import androidx.preference.ListPreference;
 import androidx.preference.TwoStatePreference;
 import org.lunaris.settings.preferences.ClockChipAppearance;
-import org.lunaris.settings.preferences.ClockChipAppearancePreview;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.UserHandle;
@@ -60,7 +59,6 @@ public class ClockChipSettings extends SettingsPreferenceFragment
     private SystemSettingColorPickerPreference mGradientEndColor;
     private SystemSettingSeekBarPreference mGradientAngle;
     private Preference mGradientMaskText;
-    private ClockChipAppearancePreview mPreview;
     private boolean mObserving;
     private final ContentObserver mObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
         @Override public void onChange(boolean selfChange, Uri uri) { refreshAppearance(); }
@@ -110,7 +108,6 @@ public class ClockChipSettings extends SettingsPreferenceFragment
                 Settings.System.STATUSBAR_CLOCK_CHIP,
                 0,
                 UserHandle.USER_CURRENT);
-        mPreview = findPreference("clock_chip_appearance_preview");
         for (String profile : new String[]{"preset", "custom"}) {
             Preference reset = findPreference("clock_chip_reset_" + profile);
             if (reset != null) reset.setOnPreferenceClickListener(preference -> {
@@ -175,11 +172,8 @@ public class ClockChipSettings extends SettingsPreferenceFragment
         for (Uri uri : ClockChipAppearance.uris()) {
             resolver.registerContentObserver(uri, false, mObserver, UserHandle.USER_CURRENT);
         }
-        for (String key : new String[]{KEY_CHIP_STYLE, KEY_GRADIENT_START_COLOR,
-                KEY_GRADIENT_END_COLOR, KEY_GRADIENT_ANGLE, KEY_GRADIENT_MASK_TEXT}) {
-            resolver.registerContentObserver(Settings.System.getUriFor(key), false,
-                    mObserver, UserHandle.USER_CURRENT);
-        }
+        resolver.registerContentObserver(Settings.System.getUriFor(KEY_CHIP_STYLE), false,
+                mObserver, UserHandle.USER_CURRENT);
         mObserving = true;
         refreshAppearance();
     }
@@ -198,7 +192,6 @@ public class ClockChipSettings extends SettingsPreferenceFragment
         int style = Settings.System.getIntForUser(requireActivity().getContentResolver(),
                 KEY_CHIP_STYLE, 0, UserHandle.USER_CURRENT);
         updateGradientPrefsVisibility(style);
-        if (mPreview != null) mPreview.refreshPreview();
     }
 
     private void resetAppearance(int style) {

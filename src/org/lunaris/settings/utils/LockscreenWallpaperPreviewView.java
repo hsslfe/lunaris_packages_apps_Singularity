@@ -127,10 +127,20 @@ public class LockscreenWallpaperPreviewView extends ImageView {
         final int generation = mGeneration;
         mLoad = mExecutor.submit(() -> {
             Bitmap preview = null;
+            boolean builtInFallback = false;
             try {
                 Drawable source = loadWallpaper(WallpaperManager.FLAG_LOCK);
                 if (source == null) {
                     source = loadWallpaper(WallpaperManager.FLAG_SYSTEM);
+                }
+                if (source == null) {
+                    // After a clean flash the current wallpaper can be the ROM's
+                    // built-in image, with no wallpaper file or live thumbnail yet.
+                    source = loadBuiltInWallpaper(WallpaperManager.FLAG_LOCK, width, height);
+                    if (source == null) {
+                        source = loadBuiltInWallpaper(WallpaperManager.FLAG_SYSTEM, width, height);
+                    }
+                    builtInFallback = source != null;
                 }
                 if (source != null) {
                     preview = WallpaperPreviewBlur.create(source, width, height, density);
@@ -142,13 +152,16 @@ public class LockscreenWallpaperPreviewView extends ImageView {
             }
             // Cache the completed pixels before posting to the view. A new view
             // can then reuse them before its first draw, without decoding again.
-            WallpaperPreviewCache.put(key, preview);
+            // Do not cache a default under a real wallpaper ID: the file may
+            // still be getting created and a subsequent colour event must reload it.
+            if (!builtInFallback) WallpaperPreviewCache.put(key, preview);
+            final boolean fallback = builtInFallback;
             final Bitmap result = preview;
             mHandler.post(() -> {
                 if (isAttachedToWindow() && generation == mGeneration) {
                     mPendingKey = null;
                     mLoad = null;
-                    mReadyKey = result == null ? null : key;
+                    mReadyKey = result == null || fallback ? null : key;
                     // Null clears any previous user's/wallpaper's image; the card
                     // background remains a readable fallback when access is denied.
                     if (result == null) {
@@ -203,10 +216,31 @@ public class LockscreenWallpaperPreviewView extends ImageView {
                     return new BitmapDrawable(getResources(), bitmap);
                 }
             }
+        } catch (IOException | RuntimeException e) {
+            Log.w(TAG, "Wallpaper file unavailable for flag " + which, e);
+        }
+        // File access and live-wallpaper metadata can fail independently.
+        try {
             WallpaperInfo info = mWallpaperManager.getWallpaperInfo(which);
             return info == null ? null : info.loadThumbnail(getContext().getPackageManager());
-        } catch (IOException | RuntimeException e) {
-            Log.w(TAG, "Wallpaper preview unavailable for flag " + which, e);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Wallpaper thumbnail unavailable for flag " + which, e);
+            return null;
+        }
+    }
+
+    protected Drawable loadBuiltInWallpaper(int which, int width, int height) {
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+        try {
+            // Use WallpaperManager's actual product default, including OEM/ROM
+            // overlays and system wallpaper properties, not a hardcoded resource.
+            float scale = Math.min(1f, MAX_PREVIEW_SIZE / (float) Math.max(width, height));
+            return mWallpaperManager.getBuiltInDrawable(
+                    Math.max(1, Math.round(width * scale)),
+                    Math.max(1, Math.round(height * scale)),
+                    true, 0.5f, 0.5f, which);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Built-in wallpaper unavailable for flag " + which, e);
             return null;
         }
     }

@@ -531,7 +531,9 @@
     <string name="lunaris_bar_equalizer_offset_x">Indicator horizontal offset (dp)</string>
     <string name="lunaris_bar_equalizer_offset_x_description">Negative moves left, positive moves right. Automatically constrained to the available space.</string>
     <string name="lunaris_bar_equalizer_height">Indicator height (dp)</string>
-    <string name="lunaris_bar_equalizer_height_description">Adjust the vertical size within the compact pill.</string>
+    <string name="lunaris_bar_equalizer_height_description">Adjust the vertical size within the compact pill without resizing it.</string>
+    <string name="lunaris_bar_equalizer_scale">Music equalizer size</string>
+    <string name="lunaris_bar_equalizer_scale_description">Scale the indicator within the original compact pill. Does not change pill width or height.</string>
     <string name="lunaris_bar_eq_rounded">Rounded</string>
     <string name="lunaris_bar_eq_spectrum">Spectrum</string>
     <string name="lunaris_bar_eq_dots">Dots</string>

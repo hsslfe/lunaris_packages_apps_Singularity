@@ -232,6 +232,7 @@ internal val lunarisBarMediaOptions =
         )),
         LunarisBarOption("equalizer_offset_x", "slider", 0, -6, 6),
         LunarisBarOption("equalizer_height", "slider", 18, 8, 24),
+        LunarisBarOption("equalizer_scale", "slider", 100, 50, 150),
         LunarisBarOption("media_slider", default = 1),
         LunarisBarOption("media_thin_border", default = 1),
         LunarisBarOption("media_hide_paused"),

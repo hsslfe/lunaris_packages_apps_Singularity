@@ -550,6 +550,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
     }
 
     private fun buildSurfaceEffects(part: String, suffix: String) {
+        // Both outline groups reuse the activity-color rows. Clear both before
+        // binding either, so a style change cannot depend on the refresh order.
+        val outlineGroup = profileGroup("profile_outline")
+        val progressGroup = profileGroup("profile_progress")
         var parent = profileGroup("profile_background")
         fun key(name: String) = "${part}_fx_${name}_$suffix"
         fun choice(name: String, choices: List<String>, ids: List<Int> = emptyList()) {
@@ -593,7 +597,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         if (background in listOf(3, 4, 6)) slider("background_angle", 135, 360)
         if (background in 3..4) slider("gradient_strength", 65, 100)
 
-        parent = profileGroup("profile_outline")
+        parent = outlineGroup
         choice("outline_style", listOf(
             "fx_inherit", "fx_none", "fx_solid", "fx_gradient", "fx_titanium",
             "fx_activity_progress",
@@ -623,7 +627,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                 }
             }
         }
-        parent = profileGroup("profile_progress")
+        parent = progressGroup
         parent.isVisible = outline == 6
         if (outline == 6) {
             toggle("outline_activity_colors")

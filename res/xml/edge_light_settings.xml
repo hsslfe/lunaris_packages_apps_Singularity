@@ -63,6 +63,13 @@
         android:dependency="edge_light_trigger_call" />
 
     <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        android:key="edge_light_call_pulse_while_ringing"
+        android:title="@string/edge_light_call_pulse_while_ringing_title"
+        android:summary="@string/edge_light_call_pulse_while_ringing_summary"
+        android:defaultValue="false"
+        android:dependency="edge_light_trigger_call" />
+
+    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
         android:key="edge_light_trigger_notification"
         android:title="@string/edge_light_trigger_notification_title"
         android:summary="@string/edge_light_trigger_notification_summary"

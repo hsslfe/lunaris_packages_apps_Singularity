@@ -513,7 +513,15 @@
     <string name="lunaris_bar_equalizer_style">Music indicator style</string>
     <string name="lunaris_bar_equalizer_count">Number of indicator bars</string>
     <string name="lunaris_bar_equalizer_glow">Music indicator glow</string>
-    <string name="lunaris_bar_equalizer_glow_description">Add an album art tinted halo to any indicator style</string>
+    <string name="lunaris_bar_equalizer_glow_description">Add a soft halo to any indicator style</string>
+    <string name="lunaris_bar_equalizer_bar_height">Equalizer height</string>
+    <string name="lunaris_bar_equalizer_bar_height_description">Adjust bar height without resizing the pill</string>
+    <string name="lunaris_bar_equalizer_bar_offset_x">Equalizer horizontal offset</string>
+    <string name="lunaris_bar_equalizer_bar_offset_x_description">Move the bars left or right</string>
+    <string name="lunaris_bar_equalizer_bar_color_mode">Equalizer color</string>
+    <string name="lunaris_bar_equalizer_bar_color">Custom equalizer color</string>
+    <string name="lunaris_bar_eq_bar_color_default">Default</string>
+    <string name="lunaris_bar_eq_bar_color_custom">Custom</string>
     <string name="lunaris_bar_eq_classic">Classic</string>
     <string name="lunaris_bar_eq_rounded">Rounded</string>
     <string name="lunaris_bar_eq_pulsing">Pulsing</string>

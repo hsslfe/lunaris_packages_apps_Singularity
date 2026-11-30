@@ -225,6 +225,11 @@ internal val lunarisBarMediaOptions =
             choices = listOf("eq_two", "eq_three", "eq_four", "eq_five", "eq_six"),
             values = listOf(2, 3, 4, 5, 6)),
         LunarisBarOption("equalizer_glow"),
+        LunarisBarOption("equalizer_bar_height", "slider", 13, 6, 20),
+        LunarisBarOption("equalizer_bar_offset_x", "slider", 0, -2, 2),
+        LunarisBarOption("equalizer_bar_color_mode", "choice", choices = listOf(
+            "eq_bar_color_default", "eq_bar_color_custom",
+        )),
         LunarisBarOption("media_slider", default = 1),
         LunarisBarOption("media_thin_border", default = 1),
         LunarisBarOption("media_hide_paused"),

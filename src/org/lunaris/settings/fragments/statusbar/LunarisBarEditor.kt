@@ -110,9 +110,7 @@ internal class LunarisBarEditor(val context: Context) {
         )
             return false
         if (key == "media_hide_delay" && !config.enabled("media_hide_paused", false)) return false
-        if (key in listOf("equalizer_style", "equalizer_count", "equalizer_glow",
-                "equalizer_color_mode", "equalizer_offset_x", "equalizer_height", "equalizer_scale",
-                "equalizer_color") &&
+        if (key in listOf("equalizer_style", "equalizer_count", "equalizer_glow") &&
             (!config.enabled("media_mini", true) || !config.enabled("equalizer", true) ||
                 config.integer("media_mini_right", 1, 0, 1) != 1)) return false
         if (

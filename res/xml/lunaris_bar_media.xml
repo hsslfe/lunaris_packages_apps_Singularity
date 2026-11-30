@@ -62,48 +62,6 @@
         android:summary="@string/lunaris_bar_equalizer_glow_description"
         android:persistent="false" />
 
-    <ListPreference
-        android:key="equalizer_color_mode"
-        android:title="@string/lunaris_bar_equalizer_color_mode"
-        android:persistent="false" />
-
-    <org.lunaris.settings.preferences.colorpicker.LunarisBarColorPickerPreference
-        android:key="equalizer_color"
-        android:title="@string/lunaris_bar_equalizer_color"
-        android:persistent="false"
-        android:defaultValue="-1"
-        opaqueDialog="true" />
-
-    <org.lunaris.settings.preferences.LunarisBarSeekBarPreference
-        android:key="equalizer_offset_x"
-        android:title="@string/lunaris_bar_equalizer_offset_x"
-        android:summary="@string/lunaris_bar_equalizer_offset_x_description"
-        android:persistent="false"
-        android:defaultValue="0"
-        settings:min="-6"
-        android:max="6"
-        settings:interval="1" />
-
-    <org.lunaris.settings.preferences.LunarisBarSeekBarPreference
-        android:key="equalizer_scale"
-        android:title="@string/lunaris_bar_equalizer_scale"
-        android:summary="@string/lunaris_bar_equalizer_scale_description"
-        android:persistent="false"
-        android:defaultValue="100"
-        settings:min="50"
-        android:max="150"
-        settings:interval="1" />
-
-    <org.lunaris.settings.preferences.LunarisBarSeekBarPreference
-        android:key="equalizer_height"
-        android:title="@string/lunaris_bar_equalizer_height"
-        android:summary="@string/lunaris_bar_equalizer_height_description"
-        android:persistent="false"
-        android:defaultValue="18"
-        settings:min="8"
-        android:max="24"
-        settings:interval="1" />
-
     <org.lunaris.settings.preferences.SystemSettingListPreference
         android:key="lunaris_island_media_seekbar_style"
         android:title="@string/media_seekbar_style_title"

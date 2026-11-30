@@ -29,22 +29,55 @@
         android:dependency="edge_light_enabled" />
 
     <org.lunaris.settings.preferences.SystemSettingSwitchPreference
-        android:key="edge_light_trigger_unlock_only"
-        android:title="@string/edge_light_trigger_unlock_only_title"
-        android:summary="@string/edge_light_trigger_unlock_only_description"
-        android:defaultValue="false"
+        android:key="edge_light_trigger_unlock"
+        android:title="@string/edge_light_trigger_unlock_title"
+        android:summary="@string/edge_light_trigger_unlock_summary"
+        android:defaultValue="true"
         android:dependency="edge_light_enabled" />
 
     <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
-        android:key="edge_light_pulse_count"
-        android:title="@string/edge_light_pulse_count_title"
-        android:summary="@string/edge_light_pulse_count_summary"
+        android:key="edge_light_unlock_pulse_count"
+        android:title="@string/edge_light_unlock_pulse_count_title"
         android:defaultValue="3"
         android:max="5"
         settings:min="1"
         settings:interval="1"
         settings:units=""
+        android:dependency="edge_light_trigger_unlock" />
+
+    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        android:key="edge_light_trigger_call"
+        android:title="@string/edge_light_trigger_call_title"
+        android:summary="@string/edge_light_trigger_call_summary"
+        android:defaultValue="false"
         android:dependency="edge_light_enabled" />
+
+    <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+        android:key="edge_light_call_pulse_count"
+        android:title="@string/edge_light_call_pulse_count_title"
+        android:defaultValue="3"
+        android:max="5"
+        settings:min="1"
+        settings:interval="1"
+        settings:units=""
+        android:dependency="edge_light_trigger_call" />
+
+    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        android:key="edge_light_trigger_notification"
+        android:title="@string/edge_light_trigger_notification_title"
+        android:summary="@string/edge_light_trigger_notification_summary"
+        android:defaultValue="true"
+        android:dependency="edge_light_enabled" />
+
+    <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+        android:key="edge_light_notification_pulse_count"
+        android:title="@string/edge_light_notification_pulse_count_title"
+        android:defaultValue="3"
+        android:max="5"
+        settings:min="1"
+        settings:interval="1"
+        settings:units=""
+        android:dependency="edge_light_trigger_notification" />
 
     <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
         android:key="edge_light_stroke_width"

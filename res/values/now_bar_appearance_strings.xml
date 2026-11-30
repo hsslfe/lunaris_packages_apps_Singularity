@@ -2,7 +2,9 @@
 <resources>
     <string name="now_bar_fx_category">Pill appearance</string>
     <string name="now_bar_fx_music_page">Music pill appearance</string>
-    <string name="now_bar_fx_music_summary">Album art edge gradient and playback progress</string>
+    <string name="now_bar_fx_music_summary">Outline, glow and media effects</string>
+    <string name="now_bar_fx_other_page">Other pill appearance</string>
+    <string name="now_bar_fx_other_summary">Outline and glow for other activities</string>
     <string name="now_bar_fx_edge_category">Album art edge gradient</string>
     <string name="now_bar_fx_edge_gradient">Edge gradient</string>
     <string name="now_bar_fx_edge_blur">Soften gradient edges</string>
@@ -54,5 +56,60 @@
         <item>3</item>
         <item>4</item>
         <item>5</item>
+    </string-array>
+    <string name="now_bar_fx_contour_outline_heading">Outline</string>
+    <string name="now_bar_fx_contour_outline_style">Outline style</string>
+    <string name="now_bar_fx_contour_outline_width">Outline width</string>
+    <string name="now_bar_fx_contour_outline_opacity">Outline opacity</string>
+    <string name="now_bar_fx_contour_outline_angle">Gradient direction</string>
+    <string name="now_bar_fx_contour_outline_gradient_type">Gradient type</string>
+    <string name="now_bar_fx_contour_outline_speed">Rotation duration</string>
+    <string name="now_bar_fx_contour_outline_start">Outline color</string>
+    <string name="now_bar_fx_contour_outline_end">Gradient end color</string>
+    <string name="now_bar_fx_contour_outline_auto">Activity color</string>
+    <string name="now_bar_fx_contour_outline_animated">Animate outline</string>
+    <string name="now_bar_fx_contour_inherit">Default</string>
+    <string name="now_bar_fx_contour_none">None</string>
+    <string name="now_bar_fx_contour_solid">Solid</string>
+    <string name="now_bar_fx_contour_gradient">Gradient</string>
+    <string name="now_bar_fx_contour_titanium">Titanium</string>
+    <string name="now_bar_fx_contour_linear">Linear</string>
+    <string name="now_bar_fx_contour_radial">Radial</string>
+    <string name="now_bar_fx_contour_sweep">Sweep</string>
+    <string name="now_bar_fx_contour_inner_glow">Inner glow</string>
+    <string name="now_bar_fx_contour_inner_glow_follows_outline">Follow outline</string>
+    <string name="now_bar_fx_contour_inner_glow_auto">Activity color</string>
+    <string name="now_bar_fx_contour_inner_glow_color">Glow color</string>
+    <string name="now_bar_fx_contour_inner_glow_strength">Glow intensity</string>
+    <string name="now_bar_fx_contour_inner_glow_radius">Glow radius</string>
+    <string name="now_bar_fx_contour_outer_glow">Outer glow</string>
+    <string name="now_bar_fx_contour_outer_glow_follows_outline">Follow outline</string>
+    <string name="now_bar_fx_contour_outer_glow_auto">Activity color</string>
+    <string name="now_bar_fx_contour_outer_glow_color">Glow color</string>
+    <string name="now_bar_fx_contour_outer_glow_strength">Glow intensity</string>
+    <string name="now_bar_fx_contour_outer_glow_radius">Glow radius</string>
+    <string-array name="now_bar_fx_contour_outline_entries">
+        <item>@string/now_bar_fx_contour_inherit</item>
+        <item>@string/now_bar_fx_contour_none</item>
+        <item>@string/now_bar_fx_contour_solid</item>
+        <item>@string/now_bar_fx_contour_gradient</item>
+        <item>@string/now_bar_fx_contour_titanium</item>
+    </string-array>
+    <string-array name="now_bar_fx_contour_outline_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="now_bar_fx_contour_gradient_entries">
+        <item>@string/now_bar_fx_contour_linear</item>
+        <item>@string/now_bar_fx_contour_radial</item>
+        <item>@string/now_bar_fx_contour_sweep</item>
+    </string-array>
+    <string-array name="now_bar_fx_contour_gradient_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
     </string-array>
 </resources>

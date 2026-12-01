@@ -98,7 +98,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             "colors" -> buildColors()
             "color_profile" -> buildColorProfile()
             "media" -> {
-                bindIndicatorColor()
+                bindEqualizerColor()
                 buildMediaColors()
             }
             "gestures" -> bindGestures()
@@ -106,18 +106,18 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         }
     }
 
-    private fun bindIndicatorColor() {
-        val preference = findPreference<LunarisBarColorPickerPreference>("equalizer_color") ?: return
-        val value = editor.config.integer("equalizer_color", Color.WHITE, Int.MIN_VALUE, Int.MAX_VALUE)
+    private fun bindEqualizerColor() {
+        val preference = findPreference<LunarisBarColorPickerPreference>("equalizer_bar_color") ?: return
+        val value = editor.config.integer("equalizer_bar_color", Color.WHITE, Int.MIN_VALUE, Int.MAX_VALUE)
         preference.onPreferenceChangeListener = null
-        preference.isVisible = editor.available(LunarisBarOption("equalizer_color")) &&
-            editor.config.integer("equalizer_color_mode", 0, 0, 3) == 1
+        preference.isVisible = editor.available(LunarisBarOption("equalizer_bar_color")) &&
+            editor.config.integer("equalizer_bar_color_mode", 0, 0, 1) == 1
         preference.setAutoSummaryEnabled(false)
         preference.setDefaultValue(Color.WHITE)
         preference.setNewPreviewColor(value)
         preference.summary = ColorPickerPreference.convertToRGB(value)
         preference.setOnPreferenceChangeListener { _, next ->
-            changed(editor.put("equalizer_color" to (next as Int)))
+            changed(editor.put("equalizer_bar_color" to (next as Int)))
         }
     }
 
@@ -145,13 +145,13 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
     override fun onDestroyView() {
         fixedPreview.detach()
         findPreference<LunarisBarColorPickerPreference>("outline_color")?.dismissDialog()
-        findPreference<LunarisBarColorPickerPreference>("equalizer_color")?.dismissDialog()
+        findPreference<LunarisBarColorPickerPreference>("equalizer_bar_color")?.dismissDialog()
         super.onDestroyView()
     }
 
     override fun onUserChanged() {
         findPreference<LunarisBarColorPickerPreference>("outline_color")?.dismissDialog()
-        findPreference<LunarisBarColorPickerPreference>("equalizer_color")?.dismissDialog()
+        findPreference<LunarisBarColorPickerPreference>("equalizer_bar_color")?.dismissDialog()
         super.onUserChanged()
     }
 

@@ -204,7 +204,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                     .setMessage(label("fx_link_confirm"))
                     .setPositiveButton(android.R.string.ok) { _, _ ->
                         val values = profileValues(part, suffix)
-                        changed(editor.put(linkKey to true, *values.map {
+                        changed(editor.put(linkKey to true, *values.filterKeys { !isExpandedMusicGlowKey(it) }.map {
                             "${other}_${it.key}_$suffix" to it.value
                         }.toTypedArray()))
                     }.setNegativeButton(R.string.lunaris_bar_cancel, null))
@@ -268,7 +268,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         put("opacity", editor.config.integer("${part}_opacity_$suffix", 100, 10, 100))
         put("background", editor.config.color(part == "mini", suffix == "night", false))
         put("foreground", editor.config.color(part == "mini", suffix == "night", true))
-        for ((name, default) in effectDefaults()) {
+        for ((name, default) in effectDefaults(part)) {
             val key = "${part}_fx_${name}_$suffix"
             val legacy = sharedGlowKey(name)?.let { "${part}_fx_${it}_$suffix" }
             put("fx_$name", if (default is Boolean) editor.config.enabled(key,
@@ -287,8 +287,12 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         ) }
     }
 
+    private fun isExpandedMusicGlowKey(key: String): Boolean =
+        key == "fx_inner_glow_disable_music" || key == "fx_outer_glow_disable_music"
+
     private fun applyProfile(part: String, suffix: String, values: Map<String, Any>): Boolean =
-        editor.put(*values.map { "${part}_${it.key}_$suffix" to it.value }.toTypedArray())
+        editor.put(*values.filterKeys { part == "capsule" || !isExpandedMusicGlowKey(it) }
+            .map { "${part}_${it.key}_$suffix" to it.value }.toTypedArray())
 
     private fun confirmImport(part: String, suffix: String, raw: String) {
         val values = runCatching {
@@ -428,7 +432,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             paint.style = Paint.Style.FILL
             canvas.restore()
         }
-        if (flag("outer_glow") &&
+        // This preview depicts a media activity. Respect only the expanded media exclusions.
+        if (flag("outer_glow") && (mini || !flag("outer_glow_disable_music")) &&
             (part != "mini" || (number("fx_outer_glow_target", 3) and 1) != 0)) drawGlow(false)
         val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
         fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
@@ -449,7 +454,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         canvas.drawPath(path, paint)
         paint.shader = null
         paint.alpha = 255
-        if (flag("inner_glow")) drawGlow(true)
+        if (flag("inner_glow") && (mini || !flag("inner_glow_disable_music"))) drawGlow(true)
         val inheritedBorder = editor.config.outline(night)
         val width = if (outline == 0 && inheritedBorder) editor.config.outlineWidth
             else if (outline in 2..6) number("fx_outline_width", 10).coerceIn(0, 30) / 10f else 0f
@@ -645,6 +650,9 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             val prefix = "${layer}_glow"
             toggle(prefix)
             if (!editor.config.enabled(key(prefix), false)) continue
+            if (part == "capsule") {
+                toggle("${prefix}_disable_music")
+            }
             if (layer == "outer" && part == "mini") {
                 option(parent, LunarisBarOption(key("outer_glow_target"), "choice", default = 3,
                     choices = listOf("off", "fx_glow_main_chip", "fx_glow_side_chip", "fx_glow_both_chips")))
@@ -677,7 +685,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                     .setTitle(label("fx_reset_effects"))
                     .setMessage(label("fx_reset_effects_message"))
                     .setPositiveButton(R.string.lunaris_bar_reset) { _, _ ->
-                        val defaults = effectDefaults()
+                        val defaults = effectDefaults(part)
                         changed(editor.put(*defaults.map { key(it.key) to it.value }.toTypedArray()))
                     }
                     .setNegativeButton(R.string.lunaris_bar_cancel, null))
@@ -685,7 +693,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             }
     }
 
-    private fun effectDefaults(): Map<String, Any> = linkedMapOf(
+    private fun effectDefaults(part: String): Map<String, Any> = linkedMapOf<String, Any>(
         "background_style" to 0, "background_start" to 0,
         "background_end" to 0, "background_angle" to 135,
         "gradient_strength" to 65,
@@ -709,7 +717,12 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "outer_glow_auto" to false, "outer_glow_activity_colors" to false,
         "outer_glow_follows_outline" to false, "outer_glow_color" to 0,
         "outer_glow_strength" to 45, "outer_glow_radius" to 8,
-    )
+    ).apply {
+        if (part == "capsule") {
+            put("inner_glow_disable_music", false)
+            put("outer_glow_disable_music", false)
+        }
+    }
 
     private fun buildMediaColors() {
         val parent = colorGroup()

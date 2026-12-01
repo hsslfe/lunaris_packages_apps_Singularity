@@ -548,6 +548,8 @@
     <string name="lunaris_bar_fx_outer_glow_color">Outer glow color</string>
     <string name="lunaris_bar_fx_outer_glow_strength">Outer glow intensity</string>
     <string name="lunaris_bar_fx_outer_glow_radius">Outer glow radius</string>
+    <string name="lunaris_bar_fx_inner_glow_disable_music">Disable on expanded music panel</string>
+    <string name="lunaris_bar_fx_outer_glow_disable_music">Disable on expanded music panel</string>
     <string name="lunaris_bar_fx_inner_glow_heading">Inner glow</string>
     <string name="lunaris_bar_fx_outer_glow_heading">Outer glow</string>
 </resources>

@@ -204,7 +204,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                     .setMessage(label("fx_link_confirm"))
                     .setPositiveButton(android.R.string.ok) { _, _ ->
                         val values = profileValues(part, suffix)
-                        changed(editor.put(linkKey to true, *values.map {
+                        changed(editor.put(linkKey to true, *values.filterKeys { !isExpandedMusicGlowKey(it) }.map {
                             "${other}_${it.key}_$suffix" to it.value
                         }.toTypedArray()))
                     }.setNegativeButton(R.string.lunaris_bar_cancel, null))
@@ -268,16 +268,31 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         put("opacity", editor.config.integer("${part}_opacity_$suffix", 100, 10, 100))
         put("background", editor.config.color(part == "mini", suffix == "night", false))
         put("foreground", editor.config.color(part == "mini", suffix == "night", true))
-        for ((name, default) in effectDefaults()) {
+        for ((name, default) in effectDefaults(part)) {
             val key = "${part}_fx_${name}_$suffix"
-            put("fx_$name", if (default is Boolean) editor.config.enabled(key, default)
-                else validateProfileNumber("fx_$name",
-                    editor.config.integer(key, default as Int, Int.MIN_VALUE, Int.MAX_VALUE)))
+            val legacy = sharedGlowKey(name)?.let { "${part}_fx_${it}_$suffix" }
+            put("fx_$name", if (default is Boolean) editor.config.enabled(key,
+                legacy?.let { editor.config.enabled(it, default) } ?: default)
+                else validateProfileNumber("fx_$name", editor.config.integer(key,
+                    legacy?.let { editor.config.integer(it, default as Int, Int.MIN_VALUE, Int.MAX_VALUE) }
+                        ?: default as Int, Int.MIN_VALUE, Int.MAX_VALUE)))
         }
     }
 
+    private fun sharedGlowKey(name: String): String? {
+        val base = name.removePrefix("inner_").removePrefix("outer_")
+        return base.takeIf { it != name && it in setOf(
+            "glow_color", "glow_strength", "glow_radius", "glow_auto",
+            "glow_activity_colors", "glow_follows_outline",
+        ) }
+    }
+
+    private fun isExpandedMusicGlowKey(key: String): Boolean =
+        key == "fx_inner_glow_disable_music" || key == "fx_outer_glow_disable_music"
+
     private fun applyProfile(part: String, suffix: String, values: Map<String, Any>): Boolean =
-        editor.put(*values.map { "${part}_${it.key}_$suffix" to it.value }.toTypedArray())
+        editor.put(*values.filterKeys { part == "capsule" || !isExpandedMusicGlowKey(it) }
+            .map { "${part}_${it.key}_$suffix" to it.value }.toTypedArray())
 
     private fun confirmImport(part: String, suffix: String, raw: String) {
         val values = runCatching {
@@ -286,8 +301,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             val expected = profileValues(part, suffix)
             require(json.has("palette") && json.has("fx_background_style"))
             expected.mapNotNull { (name, value) ->
-                if (!json.has(name)) null else name to if (value is Boolean) json.getBoolean(name)
-                    else validateProfileNumber(name, json.getInt(name))
+                val legacy = sharedGlowKey(name.removePrefix("fx_"))?.let { "fx_$it" }
+                val source = if (json.has(name)) name else legacy?.takeIf { json.has(it) }
+                if (source == null) null else name to if (value is Boolean) json.getBoolean(source)
+                    else validateProfileNumber(name, json.getInt(source))
             }.toMap()
         }.getOrElse {
             android.widget.Toast.makeText(requireContext(), label("fx_invalid_profile"), android.widget.Toast.LENGTH_SHORT).show()
@@ -315,11 +332,12 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "fx_background_gradient_type", "fx_outline_gradient_type" -> value.coerceIn(0, 2)
         "fx_outline_width" -> value.coerceIn(0, 30)
         "fx_outline_speed" -> value.coerceIn(1, 10)
-        "fx_glow_radius" -> value.coerceIn(0, 24)
+        "fx_glow_radius", "fx_inner_glow_radius", "fx_outer_glow_radius" -> value.coerceIn(0, 24)
         "fx_outer_glow_target" -> value.coerceIn(0, 3)
         "fx_background_angle", "fx_outline_angle" -> value.coerceIn(0, 360)
         "fx_gradient_strength",
-        "fx_outline_opacity", "fx_glow_strength" -> value.coerceIn(0, 100)
+        "fx_outline_opacity", "fx_glow_strength", "fx_inner_glow_strength",
+        "fx_outer_glow_strength" -> value.coerceIn(0, 100)
         else -> value // ARGB color
     }
 
@@ -389,18 +407,19 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val outlineShader = shader(outlineColors, number("fx_outline_angle", 135),
             if (outline == 3) number("fx_outline_gradient_type", 0) else 0)
         fun drawGlow(inner: Boolean) {
-            val glowRadius = number("fx_glow_radius", 8).coerceIn(0, 24)
-            val strength = number("fx_glow_strength", 45).coerceIn(0, 100) / 100f
+            val layer = if (inner) "inner" else "outer"
+            val glowRadius = number("fx_${layer}_glow_radius", 8).coerceIn(0, 24)
+            val strength = number("fx_${layer}_glow_strength", 45).coerceIn(0, 100) / 100f
             if (glowRadius == 0 || strength == 0f) return
             canvas.save()
             if (inner) canvas.clipPath(path) else canvas.clipOutPath(path)
             paint.style = Paint.Style.STROKE
             paint.color = when {
-                flag("glow_activity_colors") -> 0xFF6AAEFF.toInt()
-                flag("glow_auto") -> accent
-                else -> tint("glow_color", accent)
+                flag("${layer}_glow_activity_colors") -> 0xFF6AAEFF.toInt()
+                flag("${layer}_glow_auto") -> accent
+                else -> tint("${layer}_glow_color", accent)
             }
-            if (flag("glow_follows_outline") && outline in 2..6) paint.shader = outlineShader
+            if (flag("${layer}_glow_follows_outline") && outline in 2..6) paint.shader = outlineShader
             for (i in 12 downTo 1) {
                 val fraction = i / 12f
                 paint.strokeWidth = glowRadius * 2f * fraction
@@ -413,7 +432,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             paint.style = Paint.Style.FILL
             canvas.restore()
         }
-        if (flag("outer_glow") &&
+        // This preview depicts a media activity. Respect only the expanded media exclusions.
+        if (flag("outer_glow") && (mini || !flag("outer_glow_disable_music")) &&
             (part != "mini" || (number("fx_outer_glow_target", 3) and 1) != 0)) drawGlow(false)
         val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
         fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
@@ -434,7 +454,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         canvas.drawPath(path, paint)
         paint.shader = null
         paint.alpha = 255
-        if (flag("inner_glow")) drawGlow(true)
+        if (flag("inner_glow") && (mini || !flag("inner_glow_disable_music"))) drawGlow(true)
         val inheritedBorder = editor.config.outline(night)
         val width = if (outline == 0 && inheritedBorder) editor.config.outlineWidth
             else if (outline in 2..6) number("fx_outline_width", 10).coerceIn(0, 30) / 10f else 0f
@@ -535,6 +555,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
     }
 
     private fun buildSurfaceEffects(part: String, suffix: String) {
+        // Both outline groups reuse the activity-color rows. Clear both before
+        // binding either, so a style change cannot depend on the refresh order.
+        val outlineGroup = profileGroup("profile_outline")
+        val progressGroup = profileGroup("profile_progress")
         var parent = profileGroup("profile_background")
         fun key(name: String) = "${part}_fx_${name}_$suffix"
         fun choice(name: String, choices: List<String>, ids: List<Int> = emptyList()) {
@@ -578,7 +602,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         if (background in listOf(3, 4, 6)) slider("background_angle", 135, 360)
         if (background in 3..4) slider("gradient_strength", 65, 100)
 
-        parent = profileGroup("profile_outline")
+        parent = outlineGroup
         choice("outline_style", listOf(
             "fx_inherit", "fx_none", "fx_solid", "fx_gradient", "fx_titanium",
             "fx_activity_progress",
@@ -608,7 +632,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                 }
             }
         }
-        parent = profileGroup("profile_progress")
+        parent = progressGroup
         parent.isVisible = outline == 6
         if (outline == 6) {
             toggle("outline_activity_colors")
@@ -621,26 +645,37 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             toggle("call_pulse", true)
         }
 
-        parent = profileGroup("profile_glow")
-        toggle("inner_glow")
-        toggle("outer_glow")
-        if (part == "mini" && editor.config.enabled(key("outer_glow"), false)) {
-            option(parent, LunarisBarOption(key("outer_glow_target"), "choice", default = 3,
-                choices = listOf("off", "fx_glow_main_chip", "fx_glow_side_chip", "fx_glow_both_chips")))
-                .title = label("fx_outer_glow_target")
-        }
-        if (editor.config.enabled(key("inner_glow"), false) ||
-            editor.config.enabled(key("outer_glow"), false)
-        ) {
-            toggle("glow_follows_outline")
-            if (!editor.config.enabled(key("glow_follows_outline"), false)) {
-                toggle("glow_activity_colors")
-                if (!editor.config.enabled(key("glow_activity_colors"), false)) toggle("glow_auto")
-                if (!editor.config.enabled(key("glow_activity_colors"), false) &&
-                    !editor.config.enabled(key("glow_auto"), false)) tint("glow_color", accent)
+        for (layer in listOf("inner", "outer")) {
+            parent = profileGroup("profile_${layer}_glow")
+            val prefix = "${layer}_glow"
+            toggle(prefix)
+            if (!editor.config.enabled(key(prefix), false)) continue
+            if (part == "capsule") {
+                toggle("${prefix}_disable_music")
             }
-            slider("glow_strength", 45, 100)
-            slider("glow_radius", 8, 24)
+            if (layer == "outer" && part == "mini") {
+                option(parent, LunarisBarOption(key("outer_glow_target"), "choice", default = 3,
+                    choices = listOf("off", "fx_glow_main_chip", "fx_glow_side_chip", "fx_glow_both_chips")))
+                    .title = label("fx_outer_glow_target")
+            }
+            fun oldFlag(name: String) = editor.config.enabled(key("glow_$name"), false)
+            fun layerFlag(name: String) = editor.config.enabled(key("${prefix}_$name"), oldFlag(name))
+            fun layerToggle(name: String) = toggle("${prefix}_$name", oldFlag(name))
+            layerToggle("follows_outline")
+            if (!layerFlag("follows_outline")) {
+                layerToggle("activity_colors")
+                if (!layerFlag("activity_colors")) layerToggle("auto")
+                if (!layerFlag("activity_colors") && !layerFlag("auto")) {
+                    val inherited = editor.config.integer(key("glow_color"), 0, Int.MIN_VALUE, Int.MAX_VALUE)
+                    val current = editor.config.integer(key("${prefix}_color"), inherited, Int.MIN_VALUE, Int.MAX_VALUE)
+                    color(parent, key("${prefix}_color"), "fx_${prefix}_color",
+                        current.takeIf { it != 0 } ?: accent, inherited.takeIf { it != 0 } ?: accent) {
+                        changed(editor.put(key("${prefix}_color") to it))
+                    }
+                }
+            }
+            slider("${prefix}_strength", editor.config.integer(key("glow_strength"), 45, 0, 100), 100)
+            slider("${prefix}_radius", editor.config.integer(key("glow_radius"), 8, 0, 24), 24)
         }
 
         parent = profileGroup("profile_actions")
@@ -650,7 +685,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                     .setTitle(label("fx_reset_effects"))
                     .setMessage(label("fx_reset_effects_message"))
                     .setPositiveButton(R.string.lunaris_bar_reset) { _, _ ->
-                        val defaults = effectDefaults()
+                        val defaults = effectDefaults(part)
                         changed(editor.put(*defaults.map { key(it.key) to it.value }.toTypedArray()))
                     }
                     .setNegativeButton(R.string.lunaris_bar_cancel, null))
@@ -658,7 +693,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             }
     }
 
-    private fun effectDefaults(): Map<String, Any> = linkedMapOf(
+    private fun effectDefaults(part: String): Map<String, Any> = linkedMapOf<String, Any>(
         "background_style" to 0, "background_start" to 0,
         "background_end" to 0, "background_angle" to 135,
         "gradient_strength" to 65,
@@ -676,7 +711,18 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "outline_speed" to 5, "glow_follows_outline" to false,
         "outline_activity_colors" to false,
         "glow_activity_colors" to false,
-    )
+        "inner_glow_auto" to false, "inner_glow_activity_colors" to false,
+        "inner_glow_follows_outline" to false, "inner_glow_color" to 0,
+        "inner_glow_strength" to 45, "inner_glow_radius" to 8,
+        "outer_glow_auto" to false, "outer_glow_activity_colors" to false,
+        "outer_glow_follows_outline" to false, "outer_glow_color" to 0,
+        "outer_glow_strength" to 45, "outer_glow_radius" to 8,
+    ).apply {
+        if (part == "capsule") {
+            put("inner_glow_disable_music", false)
+            put("outer_glow_disable_music", false)
+        }
+    }
 
     private fun buildMediaColors() {
         val parent = colorGroup()

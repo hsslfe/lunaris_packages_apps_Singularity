@@ -536,4 +536,20 @@
     <string name="media_seekbar_style_dual_tone_glass">Dual-tone glass</string>
     <string name="media_seekbar_style_soft_gradient">Soft gradient</string>
     <string name="media_seekbar_style_segmented_bars">Segmented bars</string>
+    <string name="lunaris_bar_fx_inner_glow_follows_outline">Follow outline</string>
+    <string name="lunaris_bar_fx_inner_glow_activity_colors">Inner activity colors</string>
+    <string name="lunaris_bar_fx_inner_glow_auto">Inner artwork colors</string>
+    <string name="lunaris_bar_fx_inner_glow_color">Inner glow color</string>
+    <string name="lunaris_bar_fx_inner_glow_strength">Inner glow intensity</string>
+    <string name="lunaris_bar_fx_inner_glow_radius">Inner glow radius</string>
+    <string name="lunaris_bar_fx_outer_glow_follows_outline">Follow outline</string>
+    <string name="lunaris_bar_fx_outer_glow_activity_colors">Outer activity colors</string>
+    <string name="lunaris_bar_fx_outer_glow_auto">Outer artwork colors</string>
+    <string name="lunaris_bar_fx_outer_glow_color">Outer glow color</string>
+    <string name="lunaris_bar_fx_outer_glow_strength">Outer glow intensity</string>
+    <string name="lunaris_bar_fx_outer_glow_radius">Outer glow radius</string>
+    <string name="lunaris_bar_fx_inner_glow_disable_music">Disable on expanded music panel</string>
+    <string name="lunaris_bar_fx_outer_glow_disable_music">Disable on expanded music panel</string>
+    <string name="lunaris_bar_fx_inner_glow_heading">Inner glow</string>
+    <string name="lunaris_bar_fx_outer_glow_heading">Outer glow</string>
 </resources>

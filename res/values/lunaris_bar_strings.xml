@@ -426,21 +426,16 @@
     <string name="lunaris_bar_fx_background_style">Background style</string>
     <string name="lunaris_bar_fx_inherit">Existing appearance</string>
     <string name="lunaris_bar_fx_solid">Solid color</string>
-    <string name="lunaris_bar_fx_black_glass">Premium black glass</string>
     <string name="lunaris_bar_fx_artwork_gradient">Album art gradient</string>
     <string name="lunaris_bar_fx_custom_gradient">Custom gradient</string>
-    <string name="lunaris_bar_fx_frosted_glass">Frosted glass</string>
     <string name="lunaris_bar_fx_titanium">Titanium</string>
     <string name="lunaris_bar_fx_none">None</string>
     <string name="lunaris_bar_fx_gradient">Gradient</string>
-    <string name="lunaris_bar_fx_glass_reflection">Glass reflection</string>
     <string name="lunaris_bar_fx_activity_progress">Live activity progress</string>
     <string name="lunaris_bar_fx_background_start">Gradient start color</string>
     <string name="lunaris_bar_fx_background_end">Gradient end color</string>
     <string name="lunaris_bar_fx_background_angle">Gradient direction (degrees)</string>
     <string name="lunaris_bar_fx_gradient_strength">Gradient intensity</string>
-    <string name="lunaris_bar_fx_reflection">Reflection strength</string>
-    <string name="lunaris_bar_fx_frost_strength">Frosted glass transparency</string>
     <string name="lunaris_bar_fx_outline_style">Outline style</string>
     <string name="lunaris_bar_fx_outline_width">Outline width</string>
     <string name="lunaris_bar_fx_outline_opacity">Outline opacity</string>
@@ -461,6 +456,8 @@
     <string name="lunaris_bar_fx_glow_radius">Glow radius (dp)</string>
     <string name="lunaris_bar_fx_reset_effects">Reset surface effects</string>
     <string name="lunaris_bar_fx_reset_effects_message">Restore the effects for this chip and theme without changing other bar settings?</string>
+    <string name="lunaris_bar_fx_profile_collapsed_short">Collapsed island</string>
+    <string name="lunaris_bar_fx_profile_expanded_short">Expanded island</string>
     <string name="lunaris_bar_fx_profile_mini_day">Light mode – Collapsed island</string>
     <string name="lunaris_bar_fx_profile_capsule_day">Light mode – Expanded island</string>
     <string name="lunaris_bar_fx_profile_mini_night">Dark mode – Collapsed island</string>
@@ -487,7 +484,6 @@
     <string name="lunaris_bar_fx_outline_speed">Time per rotation</string>
     <string name="lunaris_bar_fx_glow_follows_outline">Glow follows outline colors</string>
     <string name="lunaris_bar_fx_profile_preview">Appearance preview</string>
-    <string name="lunaris_bar_fx_preview_description">Sample appearance; live artwork, animation and wallpaper blur may differ.</string>
     <string name="lunaris_bar_fx_copy_profile">Copy appearance from another profile</string>
     <string name="lunaris_bar_fx_copy_profile_description">Replace only this profile with the selected appearance</string>
     <string name="lunaris_bar_fx_save_preset">Save appearance preset</string>
@@ -501,7 +497,6 @@
     <string name="lunaris_bar_fx_link">Link collapsed and expanded appearance</string>
     <string name="lunaris_bar_fx_link_description">Synchronize this theme’s two appearance profiles. Changes and resets affect both while linked.</string>
     <string name="lunaris_bar_fx_link_confirm">Copy this profile to the other island size and keep their appearance settings synchronized?</string>
-    <string name="lunaris_bar_fx_reflection_position">Reflection position</string>
     <string name="lunaris_bar_fx_both_edges">Top and bottom</string>
     <string name="lunaris_bar_fx_top_edge">Top edge</string>
     <string name="lunaris_bar_fx_bottom_edge">Bottom edge</string>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="now_bar_fx_category">Pill appearance</string>
+    <string name="now_bar_fx_music_page">Music pill appearance</string>
+    <string name="now_bar_fx_other_page">Other pills appearance</string>
+    <string name="now_bar_fx_music_summary">Glass, album art edge gradient and playback progress</string>
+    <string name="now_bar_fx_other_summary">Shared glass effect for non-music activities</string>
+    <string name="now_bar_fx_glass_category">Glass surface</string>
+    <string name="now_bar_fx_glass">Glass look</string>
+    <string name="now_bar_fx_glass_transparency">Glass transparency</string>
+    <string name="now_bar_fx_glass_reflection">Glass reflection intensity</string>
+    <string name="now_bar_fx_edge_category">Album art edge gradient</string>
+    <string name="now_bar_fx_edge_gradient">Edge gradient</string>
+    <string name="now_bar_fx_edge_blur">Soften gradient edges</string>
+    <string name="now_bar_fx_edge_blur_radius">Edge blur radius</string>
+    <string name="now_bar_fx_edge_intensity">Gradient intensity</string>
+    <string name="now_bar_fx_edge_width">Gradient width</string>
+    <string name="now_bar_fx_edge_angle">Gradient direction</string>
+    <string name="now_bar_fx_color_source">Color source</string>
+    <string name="now_bar_fx_album_art">Album art</string>
+    <string name="now_bar_fx_custom">Custom</string>
+    <string name="now_bar_fx_edge_start">Gradient start color</string>
+    <string name="now_bar_fx_edge_end">Gradient end color</string>
+    <string name="now_bar_fx_edge_transition">Smooth album color transitions</string>
+    <string name="now_bar_fx_progress_category">Media progress</string>
+    <string name="now_bar_fx_media_progress">Progress style</string>
+    <string name="now_bar_fx_off">Off</string>
+    <string name="now_bar_fx_linear">Linear edge</string>
+    <string name="now_bar_fx_wave">Wave edge</string>
+    <string name="now_bar_fx_segmented">Segmented bars</string>
+    <string name="now_bar_fx_dual">Dual-tone gradient</string>
+    <string name="now_bar_fx_spectrum">Spectrum pulse</string>
+    <string name="now_bar_fx_progress_width">Progress thickness</string>
+    <string name="now_bar_fx_progress_opacity">Progress opacity</string>
+    <string name="now_bar_fx_progress_color">Custom progress color</string>
+    <string name="now_bar_fx_progress_glow">Progress glow</string>
+    <string name="now_bar_fx_progress_animate">Animate wave and spectrum</string>
+    <string-array name="now_bar_fx_color_source_entries">
+        <item>@string/now_bar_fx_album_art</item>
+        <item>@string/now_bar_fx_custom</item>
+    </string-array>
+    <string-array name="now_bar_fx_color_source_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string-array name="now_bar_fx_progress_entries">
+        <item>@string/now_bar_fx_off</item>
+        <item>@string/now_bar_fx_linear</item>
+        <item>@string/now_bar_fx_wave</item>
+        <item>@string/now_bar_fx_segmented</item>
+        <item>@string/now_bar_fx_dual</item>
+        <item>@string/now_bar_fx_spectrum</item>
+    </string-array>
+    <string-array name="now_bar_fx_progress_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+</resources>

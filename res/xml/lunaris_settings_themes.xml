@@ -23,6 +23,16 @@
             android:summary="@string/oneui_collapsing_toolbar_summary"
             android:defaultValue="false" />
 
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="oneui_collapsing_toolbar_height_percent"
+            android:title="@string/oneui_header_spacing_title"
+            android:summary="@string/oneui_header_spacing_summary"
+            android:defaultValue="100"
+            android:max="125"
+            lineage:min="60"
+            lineage:units="%"
+            lineage:continuousUpdates="true" />
+
         <!-- QuickSwitch -->
         <Preference
             android:key="quickswitch"

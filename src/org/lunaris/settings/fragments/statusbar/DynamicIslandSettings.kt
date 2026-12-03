@@ -16,9 +16,7 @@ import android.graphics.SweepGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.drawable.BitmapDrawable
 import android.widget.ImageView
-import androidx.preference.PreferenceViewHolder
 import org.json.JSONObject
 import android.os.Bundle
 import androidx.preference.ListPreference
@@ -31,6 +29,7 @@ import org.lunaris.settings.preferences.colorpicker.ColorPickerPreference
 import org.lunaris.settings.preferences.colorpicker.LunarisBarColorPickerPreference
 
 class DynamicIslandSettings : LunarisBarPreferenceFragment() {
+    private val fixedPreview = org.lunaris.settings.utils.FixedAppearancePreview()
     private var page = "main"
     private var selectedFeature = "notification"
 
@@ -121,7 +120,13 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         }
     }
 
+    override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        if (page == "color_profile") fixedPreview.attach(view)
+    }
+
     override fun onDestroyView() {
+        fixedPreview.detach()
         findPreference<LunarisBarColorPickerPreference>("outline_color")?.dismissDialog()
         super.onDestroyView()
     }
@@ -154,20 +159,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val part = profilePart()
         val suffix = profileSuffix()
         val night = suffix == "night"
-        val sample = createProfilePreview(part, suffix)
-        profileGroup("profile_preview").addPreference(object : Preference(requireContext()) {
-            init {
-                key = "appearance_preview"
-                layoutResource = R.layout.lunaris_bar_color_preview
-                isSelectable = false
-                isPersistent = false
-            }
-            override fun onBindViewHolder(holder: PreferenceViewHolder) {
-                super.onBindViewHolder(holder)
-                (holder.findViewById(R.id.lunaris_bar_preview_image) as ImageView)
-                    .setImageDrawable(BitmapDrawable(requireContext().resources, sample))
-            }
-        })
+        fixedPreview.set(R.layout.lunaris_bar_color_preview) { view ->
+            view.findViewById<ImageView>(R.id.lunaris_bar_preview_image)
+                ?.setImageBitmap(createProfilePreview(part, suffix))
+        }
         val palette = profileGroup("profile_palette")
         option(palette, LunarisBarOption("${part}_palette_$suffix", "choice", 4, choices = lunarisBarPalettes))
         option(palette, LunarisBarOption("${part}_opacity_$suffix", "slider", 100, 10, 100))

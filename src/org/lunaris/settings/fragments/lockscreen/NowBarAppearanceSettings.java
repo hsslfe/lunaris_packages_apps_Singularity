@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
 import androidx.preference.Preference;
+import org.lunaris.settings.preferences.SystemSettingSeekBarPreference;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.settings.SettingsPreferenceFragment;
 
@@ -27,6 +28,14 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         addPreferencesFromResource(xmlResource());
+        // Match the continuous width slider in the main Now Bar screen.
+        final SystemSettingSeekBarPreference width = findPreference("now_bar_music_width");
+        if (width != null) {
+            width.setInterval(1);
+            width.setMin(120);
+            width.setMax(420);
+            width.setUpdatesContinuously(true);
+        }
         refreshVisibility();
     }
 
@@ -73,7 +82,7 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
         boolean progress = progressStyle != 0;
         visible(progress, "progress_width", "progress_offset", "progress_opacity", "progress_custom", "progress_glow");
         visible(progress && read("progress_custom") != 0, "progress_color");
-        visible(progressStyle == 2 || progressStyle == 5, "progress_animate");
+        visible(progressStyle == 2 || progressStyle == 4 || progressStyle == 5, "progress_animate");
     }
 
     @Override public int getMetricsCategory() { return MetricsEvent.VIEW_UNKNOWN; }

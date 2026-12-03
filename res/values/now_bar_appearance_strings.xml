@@ -2,7 +2,7 @@
 <resources>
     <string name="now_bar_fx_category">Pill appearance</string>
     <string name="now_bar_fx_music_page">Music pill appearance</string>
-    <string name="now_bar_fx_music_summary">Album art edge gradient and playback progress</string>
+    <string name="now_bar_fx_music_summary">Independent size and shape, album art edge gradient and playback progress</string>
     <string name="now_bar_fx_edge_category">Album art edge gradient</string>
     <string name="now_bar_fx_edge_gradient">Edge gradient</string>
     <string name="now_bar_fx_edge_blur">Soften gradient edges</string>
@@ -22,7 +22,7 @@
     <string name="now_bar_fx_linear">Linear edge</string>
     <string name="now_bar_fx_wave">Wave edge</string>
     <string name="now_bar_fx_segmented">Segmented bars</string>
-    <string name="now_bar_fx_dual">Dual-tone gradient</string>
+    <string name="now_bar_fx_gradient_wave">Gradient wave</string>
     <string name="now_bar_fx_spectrum">Spectrum pulse</string>
     <string name="now_bar_fx_progress_width">Progress thickness</string>
     <string name="now_bar_fx_progress_offset">Progress vertical position</string>
@@ -30,7 +30,7 @@
     <string name="now_bar_fx_progress_opacity">Progress opacity</string>
     <string name="now_bar_fx_progress_color">Custom progress color</string>
     <string name="now_bar_fx_progress_glow">Progress glow</string>
-    <string name="now_bar_fx_progress_animate">Animate wave and spectrum</string>
+    <string name="now_bar_fx_progress_animate">Animate wave, gradient wave and spectrum</string>
     <string-array name="now_bar_fx_color_source_entries">
         <item>@string/now_bar_fx_album_art</item>
         <item>@string/now_bar_fx_custom</item>
@@ -44,7 +44,7 @@
         <item>@string/now_bar_fx_linear</item>
         <item>@string/now_bar_fx_wave</item>
         <item>@string/now_bar_fx_segmented</item>
-        <item>@string/now_bar_fx_dual</item>
+        <item>@string/now_bar_fx_gradient_wave</item>
         <item>@string/now_bar_fx_spectrum</item>
     </string-array>
     <string-array name="now_bar_fx_progress_values" translatable="false">

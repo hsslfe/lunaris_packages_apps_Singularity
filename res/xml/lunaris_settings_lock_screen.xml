@@ -68,6 +68,13 @@
             android:entryValues="@array/lockscreen_media_player_style_values"
             android:defaultValue="0" />
 
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="lockscreen_media_seekbar_style"
+            android:title="@string/media_seekbar_style_title"
+            android:entries="@array/media_seekbar_style_entries"
+            android:entryValues="@array/media_seekbar_style_values"
+            android:defaultValue="0" />
+
         <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="lockscreen_media_artwork_gradient"
             android:title="@string/lockscreen_media_artwork_gradient_title"

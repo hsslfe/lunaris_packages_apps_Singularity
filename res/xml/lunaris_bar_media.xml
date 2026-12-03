@@ -62,6 +62,13 @@
         android:summary="@string/lunaris_bar_equalizer_glow_description"
         android:persistent="false" />
 
+    <org.lunaris.settings.preferences.SystemSettingListPreference
+        android:key="lunaris_island_media_seekbar_style"
+        android:title="@string/media_seekbar_style_title"
+        android:entries="@array/media_seekbar_style_entries"
+        android:entryValues="@array/media_seekbar_style_values"
+        android:defaultValue="0" />
+
     <SwitchPreferenceCompat
         android:key="media_slider"
         android:title="@string/lunaris_bar_media_slider"
@@ -120,6 +127,12 @@
         android:key="status_bar_dynamic_island_lyrics"
         android:title="@string/lunaris_bar_status_bar_dynamic_island_lyrics"
         android:persistent="false" />
+
+    <Preference
+        android:key="shared_lyrics_settings"
+        android:title="@string/shared_lyric_customization_title"
+        android:summary="@string/shared_lyric_customization_summary"
+        android:fragment="org.lunaris.settings.fragments.statusbar.StatusbarLyricSettings" />
 
     <PreferenceCategory
         android:key="colors"

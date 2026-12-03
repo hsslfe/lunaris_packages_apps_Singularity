@@ -2253,10 +2253,14 @@
         <item>6</item>
     </string-array>
     <string-array name="dynamic_bar_media_player_style_entries" translatable="false">
-        <item>@string/dynamic_bar_media_player_compact</item>
         <item>@string/lockscreen_media_player_style_album_art</item>
         <item>@string/lockscreen_media_player_style_one_ui</item>
         <item>@string/lockscreen_media_player_style_cos</item>
+    </string-array>
+    <string-array name="dynamic_bar_media_player_style_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
     </string-array>
     <string-array name="media_player_appearance_entries" translatable="false">
         <item>@string/media_player_appearance_album_image</item>

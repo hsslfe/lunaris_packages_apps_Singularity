@@ -39,8 +39,8 @@
         android:key="ax_dynamic_bar_media_player_style"
         android:title="@string/lockscreen_media_player_style_title"
         android:entries="@array/dynamic_bar_media_player_style_entries"
-        android:entryValues="@array/lockscreen_media_player_style_values"
-        android:defaultValue="0"
+        android:entryValues="@array/dynamic_bar_media_player_style_values"
+        android:defaultValue="1"
         android:dependency="ax_dynamic_bar_enabled" />
 
     <org.lunaris.settings.preferences.SystemSettingListPreference

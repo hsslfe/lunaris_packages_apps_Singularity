@@ -28,6 +28,21 @@
         android:title="@string/dynamic_bar_enable"
         android:defaultValue="false" />
 
+    <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+        android:key="ax_dynamic_bar_status_bar_blur"
+        android:title="@string/dynamic_bar_status_bar_blur_title"
+        android:summary="@string/dynamic_bar_status_bar_blur_summary"
+        android:defaultValue="true"
+        android:dependency="ax_dynamic_bar_enabled" />
+
+    <org.lunaris.settings.preferences.SystemSettingListPreference
+        android:key="ax_dynamic_bar_media_seekbar_style"
+        android:title="@string/media_seekbar_style_title"
+        android:entries="@array/media_seekbar_style_entries"
+        android:entryValues="@array/media_seekbar_style_values"
+        android:defaultValue="0"
+        android:dependency="event_media" />
+
     <org.lunaris.settings.preferences.SecureSettingListPreference
         android:key="ax_dynamic_bar_chip_style"
         android:title="@string/dynamic_bar_chip_style_title"
@@ -55,7 +70,7 @@
             android:summary="@string/dynamic_bar_event_media_summary"
             android:icon="@drawable/ic_music_note"
             android:defaultValue="true" />
-        
+
         <SwitchPreferenceCompat android:persistent="false"
             android:key="event_call"
             android:title="@string/dynamic_bar_event_call"

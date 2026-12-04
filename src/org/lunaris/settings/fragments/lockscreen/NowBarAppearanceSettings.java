@@ -11,11 +11,10 @@ import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
 import androidx.preference.Preference;
-import org.lunaris.settings.preferences.SystemSettingSeekBarPreference;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.settings.SettingsPreferenceFragment;
 
-/** Visibility rules for Now Bar music appearance controls. */
+/** Visibility rules for independent Now Bar pill appearance controls. */
 public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragment {
     private static final String PREFIX = "now_bar_fx_";
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -24,18 +23,11 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
     };
     private boolean observing;
     protected abstract int xmlResource();
+    protected String contourProfile() { return "music"; }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         addPreferencesFromResource(xmlResource());
-        // Match the continuous width slider in the main Now Bar screen.
-        final SystemSettingSeekBarPreference width = findPreference("now_bar_music_width");
-        if (width != null) {
-            width.setInterval(1);
-            width.setMin(120);
-            width.setMax(420);
-            width.setUpdatesContinuously(true);
-        }
         refreshVisibility();
     }
 
@@ -45,6 +37,14 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
                 "media_progress", "progress_custom"};
         for (String key : keys) {
             getContentResolver().registerContentObserver(Settings.System.getUriFor(PREFIX + key),
+                    false, observer, UserHandle.USER_ALL);
+        }
+        String prefix = contourProfile() + "_";
+        String[] contourKeys = {"outline_style", "outline_auto", "outline_animated",
+                "inner_glow", "inner_glow_auto", "inner_glow_follows_outline",
+                "outer_glow", "outer_glow_auto", "outer_glow_follows_outline"};
+        for (String key : contourKeys) {
+            getContentResolver().registerContentObserver(Settings.System.getUriFor(PREFIX + prefix + key),
                     false, observer, UserHandle.USER_ALL);
         }
         observing = true;
@@ -59,8 +59,10 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
         super.onPause();
     }
 
-    private int read(String key) {
-        return Settings.System.getIntForUser(getContentResolver(), PREFIX + key, 0,
+    private int read(String key) { return read(key, 0); }
+
+    private int read(String key, int fallback) {
+        return Settings.System.getIntForUser(getContentResolver(), PREFIX + key, fallback,
                 UserHandle.USER_CURRENT);
     }
 
@@ -73,6 +75,27 @@ public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragmen
 
     private void refreshVisibility() {
         if (!isAdded()) return;
+        String profile = contourProfile() + "_";
+        int outline = read(profile + "outline_style");
+        boolean custom = outline >= 2 && outline <= 4;
+        boolean gradient = outline == 3 || outline == 4;
+        boolean auto = read(profile + "outline_auto", 1) != 0;
+        visible(custom, profile + "outline_width", profile + "outline_opacity", profile + "outline_auto");
+        visible(custom && !auto, profile + "outline_start");
+        visible(gradient && !auto, profile + "outline_end");
+        visible(outline == 3, profile + "outline_gradient_type");
+        visible(gradient, profile + "outline_angle", profile + "outline_animated");
+        visible(gradient && read(profile + "outline_animated") != 0, profile + "outline_speed");
+        for (String layer : new String[]{"inner", "outer"}) {
+            String prefix = profile + layer + "_glow";
+            boolean on = read(prefix) != 0;
+            boolean follows = custom && read(prefix + "_follows_outline") != 0;
+            visible(on && custom, prefix + "_follows_outline");
+            visible(on && !follows, prefix + "_auto");
+            visible(on && !follows && read(prefix + "_auto", 1) == 0, prefix + "_color");
+            visible(on, prefix + "_strength", prefix + "_radius");
+        }
+        if (!"music".equals(contourProfile())) return;
         boolean edge = read("edge_gradient") != 0;
         visible(edge, "edge_blur", "edge_intensity", "edge_width", "edge_angle",
                 "edge_custom", "edge_transition");

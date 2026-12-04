@@ -69,17 +69,18 @@
             android:defaultValue="0" />
 
         <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="lockscreen_media_player_appearance"
+            android:title="@string/media_player_appearance_title"
+            android:entries="@array/media_player_appearance_entries"
+            android:entryValues="@array/media_player_appearance_values"
+            android:defaultValue="0" />
+
+        <org.lunaris.settings.preferences.SystemSettingListPreference
             android:key="lockscreen_media_seekbar_style"
             android:title="@string/media_seekbar_style_title"
             android:entries="@array/media_seekbar_style_entries"
             android:entryValues="@array/media_seekbar_style_values"
             android:defaultValue="0" />
-
-        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
-            android:key="lockscreen_media_artwork_gradient"
-            android:title="@string/lockscreen_media_artwork_gradient_title"
-            android:summary="@string/lockscreen_media_artwork_gradient_summary"
-            android:defaultValue="false" />
 
         <!-- Lockscreen Media Art -->
         <org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference

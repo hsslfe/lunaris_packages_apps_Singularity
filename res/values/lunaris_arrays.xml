@@ -2252,4 +2252,28 @@
         <item>5</item>
         <item>6</item>
     </string-array>
+    <string-array name="dynamic_bar_media_player_style_entries" translatable="false">
+        <item>@string/lockscreen_media_player_style_album_art</item>
+        <item>@string/lockscreen_media_player_style_one_ui</item>
+        <item>@string/lockscreen_media_player_style_cos</item>
+    </string-array>
+    <string-array name="dynamic_bar_media_player_style_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="media_player_appearance_entries" translatable="false">
+        <item>@string/media_player_appearance_album_image</item>
+        <item>@string/media_player_appearance_blurred_image</item>
+        <item>@string/lockscreen_media_artwork_gradient_title</item>
+        <item>@string/media_player_appearance_solid</item>
+        <item>@string/media_player_appearance_solid_gradient</item>
+    </string-array>
+    <string-array name="media_player_appearance_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
 </resources>

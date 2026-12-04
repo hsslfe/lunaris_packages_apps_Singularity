@@ -149,6 +149,22 @@
 
 
     <PreferenceCategory
+        android:key="now_bar_fx_category"
+        android:title="@string/now_bar_fx_category"
+        android:dependency="now_bar">
+        <Preference
+            android:key="now_bar_fx_music_page"
+            android:title="@string/now_bar_fx_music_page"
+            android:summary="@string/now_bar_fx_music_summary"
+            android:fragment="org.lunaris.settings.fragments.lockscreen.NowBarMusicAppearanceSettings" />
+        <Preference
+            android:key="now_bar_fx_other_page"
+            android:title="@string/now_bar_fx_other_page"
+            android:summary="@string/now_bar_fx_other_summary"
+            android:fragment="org.lunaris.settings.fragments.lockscreen.NowBarOtherAppearanceSettings" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="now_bar_show_category"
         android:title="@string/now_bar_show"
         android:dependency="now_bar">

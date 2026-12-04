@@ -46,6 +46,22 @@
         android:title="@string/lunaris_bar_equalizer"
         android:persistent="false" />
 
+    <ListPreference
+        android:key="equalizer_style"
+        android:title="@string/lunaris_bar_equalizer_style"
+        android:persistent="false" />
+
+    <ListPreference
+        android:key="equalizer_count"
+        android:title="@string/lunaris_bar_equalizer_count"
+        android:persistent="false" />
+
+    <SwitchPreferenceCompat
+        android:key="equalizer_glow"
+        android:title="@string/lunaris_bar_equalizer_glow"
+        android:summary="@string/lunaris_bar_equalizer_glow_description"
+        android:persistent="false" />
+
     <SwitchPreferenceCompat
         android:key="media_slider"
         android:title="@string/lunaris_bar_media_slider"

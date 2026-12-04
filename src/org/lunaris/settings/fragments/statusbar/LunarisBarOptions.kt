@@ -218,6 +218,13 @@ internal val lunarisBarMediaOptions =
         LunarisBarOption("media_artwork_colors"),
         LunarisBarOption("rotate_artwork", default = 1),
         LunarisBarOption("equalizer", default = 1),
+        LunarisBarOption("equalizer_style", "choice", choices = listOf(
+            "eq_classic", "eq_rounded", "eq_pulsing", "eq_wave", "eq_spectrum", "eq_dots",
+        )),
+        LunarisBarOption("equalizer_count", "choice", default = 2, min = 2, max = 6,
+            choices = listOf("eq_two", "eq_three", "eq_four", "eq_five", "eq_six"),
+            values = listOf(2, 3, 4, 5, 6)),
+        LunarisBarOption("equalizer_glow"),
         LunarisBarOption("media_slider", default = 1),
         LunarisBarOption("media_thin_border", default = 1),
         LunarisBarOption("media_hide_paused"),

@@ -2,33 +2,6 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/now_bar_fx_music_page">
-    <PreferenceCategory android:title="@string/now_bar_fx_glass_category">
-        <lineageos.preference.SystemSettingSwitchPreference
-            android:key="now_bar_fx_music_glass"
-            android:title="@string/now_bar_fx_glass"
-            android:defaultValue="false"
-            />
-        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
-            android:key="now_bar_fx_music_glass_transparency"
-            android:title="@string/now_bar_fx_glass_transparency"
-            android:defaultValue="0"
-            android:max="100"
-            app:min="0"
-            app:interval="1"
-            app:units="%"
-            app:updatesContinuously="true"
-            />
-        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
-            android:key="now_bar_fx_music_glass_reflection"
-            android:title="@string/now_bar_fx_glass_reflection"
-            android:defaultValue="50"
-            android:max="100"
-            app:min="0"
-            app:interval="1"
-            app:units="%"
-            app:updatesContinuously="true"
-            />
-    </PreferenceCategory>
     <PreferenceCategory android:title="@string/now_bar_fx_edge_category">
         <lineageos.preference.SystemSettingSwitchPreference
             android:key="now_bar_fx_edge_gradient"
@@ -119,6 +92,17 @@
             app:min="5"
             app:interval="1"
             app:units="× 0.1 dp"
+            app:updatesContinuously="true"
+            />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_progress_offset"
+            android:title="@string/now_bar_fx_progress_offset"
+            android:summary="@string/now_bar_fx_progress_offset_summary"
+            android:defaultValue="0"
+            android:max="12"
+            app:min="0"
+            app:interval="1"
+            app:units="dp"
             app:updatesContinuously="true"
             />
         <org.lunaris.settings.preferences.SystemSettingSeekBarPreference

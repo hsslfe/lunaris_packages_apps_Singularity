@@ -2,13 +2,7 @@
 <resources>
     <string name="now_bar_fx_category">Pill appearance</string>
     <string name="now_bar_fx_music_page">Music pill appearance</string>
-    <string name="now_bar_fx_other_page">Other pills appearance</string>
-    <string name="now_bar_fx_music_summary">Glass, album art edge gradient and playback progress</string>
-    <string name="now_bar_fx_other_summary">Shared glass effect for non-music activities</string>
-    <string name="now_bar_fx_glass_category">Glass surface</string>
-    <string name="now_bar_fx_glass">Glass look</string>
-    <string name="now_bar_fx_glass_transparency">Glass transparency</string>
-    <string name="now_bar_fx_glass_reflection">Glass reflection intensity</string>
+    <string name="now_bar_fx_music_summary">Album art edge gradient and playback progress</string>
     <string name="now_bar_fx_edge_category">Album art edge gradient</string>
     <string name="now_bar_fx_edge_gradient">Edge gradient</string>
     <string name="now_bar_fx_edge_blur">Soften gradient edges</string>
@@ -31,6 +25,8 @@
     <string name="now_bar_fx_dual">Dual-tone gradient</string>
     <string name="now_bar_fx_spectrum">Spectrum pulse</string>
     <string name="now_bar_fx_progress_width">Progress thickness</string>
+    <string name="now_bar_fx_progress_offset">Progress vertical position</string>
+    <string name="now_bar_fx_progress_offset_summary">Raise the progress indicator inside the Now Bar</string>
     <string name="now_bar_fx_progress_opacity">Progress opacity</string>
     <string name="now_bar_fx_progress_color">Custom progress color</string>
     <string name="now_bar_fx_progress_glow">Progress glow</string>

@@ -432,8 +432,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             paint.style = Paint.Style.FILL
             canvas.restore()
         }
-        // This preview depicts a media activity. Respect only the expanded media exclusions.
-        if (flag("outer_glow") && (mini || !flag("outer_glow_disable_music")) &&
+        // Preview the configured appearance independently of media playback exclusions.
+        if (flag("outer_glow") &&
             (part != "mini" || (number("fx_outer_glow_target", 3) and 1) != 0)) drawGlow(false)
         val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
         fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
@@ -454,7 +454,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         canvas.drawPath(path, paint)
         paint.shader = null
         paint.alpha = 255
-        if (flag("inner_glow") && (mini || !flag("inner_glow_disable_music"))) drawGlow(true)
+        if (flag("inner_glow")) drawGlow(true)
         val inheritedBorder = editor.config.outline(night)
         val width = if (outline == 0 && inheritedBorder) editor.config.outlineWidth
             else if (outline in 2..6) number("fx_outline_width", 10).coerceIn(0, 30) / 10f else 0f

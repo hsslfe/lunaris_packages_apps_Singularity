@@ -3256,4 +3256,15 @@
     <string name="notification_expand_first_summary">Automatically expand the first eligible notification in the shade</string>
     <string name="lockscreen_media_artwork_gradient_title">Album art gradient</string>
     <string name="lockscreen_media_artwork_gradient_summary">Use colors from the current album cover for all lockscreen music player styles in light and dark mode</string>
+    <string name="edge_light_trigger_unlock_title">During unlocking</string>
+    <string name="edge_light_trigger_unlock_summary">Requires unlocked or both display modes</string>
+    <string name="edge_light_unlock_pulse_count_title">Unlock pulse count</string>
+    <string name="edge_light_trigger_call_title">During incoming calls</string>
+    <string name="edge_light_trigger_call_summary">Pulse on both the lockscreen and unlocked screen</string>
+    <string name="edge_light_call_pulse_while_ringing_title">Pulse while ringing</string>
+    <string name="edge_light_call_pulse_while_ringing_summary">Repeat until the incoming call is answered, declined or ends</string>
+    <string name="edge_light_call_pulse_count_title">Call pulse count</string>
+    <string name="edge_light_trigger_notification_title">During notifications</string>
+    <string name="edge_light_trigger_notification_summary">Alerting notifications</string>
+    <string name="edge_light_notification_pulse_count_title">Notification pulse count</string>
 </resources>

@@ -126,6 +126,37 @@ public class WallpaperPreviewLoadingTest {
     }
 
     @Test
+    public void cleanInstallUsesBuiltInWallpaperWhenNoFilesExist() {
+        Preview preview = attachPreview();
+        preview.hasLock = false;
+        preview.hasHome = false;
+        preview.executor.runAll();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertNotNull(preview.getDrawable());
+        assertEquals(Color.GREEN, ((BitmapDrawable) preview.getDrawable()).getBitmap().getPixel(0, 0));
+        assertEquals(2, preview.defaultLoads);
+
+        // The real image may arrive later with the same wallpaper ID.
+        preview.hasHome = true;
+        preview.color = Color.BLUE;
+        preview.showWindow();
+        preview.executor.runAll();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Color.BLUE, ((BitmapDrawable) preview.getDrawable()).getBitmap().getPixel(0, 0));
+        assertEquals(2, preview.defaultLoads);
+    }
+
+    @Test
+    public void sharedHomeWallpaperTakesPriorityOverBuiltInDefault() {
+        Preview preview = attachPreview();
+        preview.hasLock = false;
+        preview.executor.runAll();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Color.RED, ((BitmapDrawable) preview.getDrawable()).getBitmap().getPixel(0, 0));
+        assertEquals(0, preview.defaultLoads);
+    }
+
+    @Test
     public void cacheRejectsOtherUsersVersionsSizesAndUnknownVersions() {
         UserHandle user = android.os.Process.myUserHandle();
         WallpaperPreviewCache.Key key = new WallpaperPreviewCache.Key(user, 7, 9, 320, 88, 1f);
@@ -174,6 +205,9 @@ public class WallpaperPreviewLoadingTest {
         int lockId = 7;
         int color = Color.RED;
         int loads;
+        int defaultLoads;
+        boolean hasLock = true;
+        boolean hasHome = true;
 
         Preview(Context context) {
             super(context, null);
@@ -192,7 +226,14 @@ public class WallpaperPreviewLoadingTest {
         @Override
         protected Drawable loadWallpaper(int which) {
             loads++;
+            if (which == WallpaperManager.FLAG_LOCK ? !hasLock : !hasHome) return null;
             return new ColorDrawable(color);
+        }
+
+        @Override
+        protected Drawable loadBuiltInWallpaper(int which, int width, int height) {
+            defaultLoads++;
+            return which == WallpaperManager.FLAG_SYSTEM ? new ColorDrawable(Color.GREEN) : null;
         }
 
         void showWindow() {

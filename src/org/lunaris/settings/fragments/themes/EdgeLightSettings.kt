@@ -29,6 +29,7 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
         super.onCreate(savedInstanceState)
         migrateTriggerSettings()
         addPreferencesFromResource(R.xml.edge_light_settings)
+        updateControls()
     }
 
     // Migrate only absent keys so existing users keep their trigger and pulse count.
@@ -83,6 +84,7 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
             findPreference<Preference>(key)?.isVisible = visible
         }
         show("edge_light_stroke_width", EdgeLightRenderer.usesStrokeWidth(style))
+        show("edge_light_side", style == "default")
         show("edge_light_animation_effect", !design)
         show("edge_light_animation_speed", design || effect != "none" || mode == "rainbow")
         show("edge_light_animation_direction", design)

@@ -8,7 +8,7 @@ package org.lunaris.settings.fragments.statusbar
 import android.app.AlertDialog
 import android.content.ComponentName
 import android.graphics.Color
-import android.graphics.Bitmap
+import android.graphics.Picture
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.RadialGradient
@@ -16,7 +16,6 @@ import android.graphics.SweepGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
-import android.widget.ImageView
 import org.json.JSONObject
 import android.os.Bundle
 import androidx.preference.ListPreference
@@ -160,14 +159,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val suffix = profileSuffix()
         val night = suffix == "night"
         fixedPreview.set(R.layout.lunaris_bar_color_preview) { view ->
-            view.findViewById<ImageView>(R.id.lunaris_bar_preview_image)?.apply {
-                val height = ((if (part == "mini") 80 else 112) *
-                    resources.displayMetrics.density).toInt()
-                if (layoutParams.height != height) {
-                    layoutParams = layoutParams.apply { this.height = height }
-                }
-                setImageBitmap(createProfilePreview(part, suffix))
-            }
+            view.findViewById<IslandAppearancePreviewView>(R.id.lunaris_bar_preview_image)
+                ?.setPreview(createProfilePreview(part, suffix))
         }
         val palette = profileGroup("profile_palette")
         option(palette, LunarisBarOption("${part}_palette_$suffix", "choice", 4, choices = lunarisBarPalettes))
@@ -310,23 +303,28 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
     }
 
     // Local sample updated by the same settings observer; never starts media polling.
-    private fun createProfilePreview(part: String, suffix: String): Bitmap {
+    private fun createProfilePreview(part: String, suffix: String): Picture {
         val values = profileValues(part, suffix)
         fun number(key: String, fallback: Int) = (values[key] as? Int) ?: fallback
         fun flag(key: String) = values["fx_$key"] == true
         fun tint(key: String, fallback: Int) = number("fx_$key", 0).takeIf { it != 0 } ?: fallback
-        val bitmap = Bitmap.createBitmap(600, 280, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        // Keep a neutral, rounded sample surface for the selected theme,
-        // even when editing light mode from a dark Settings screen.
-        paint.color = if (suffix == "night") 0xFF17171C.toInt() else 0xFFE5E5EB.toInt()
-        canvas.drawRoundRect(RectF(0f, 0f, 600f, 280f), 28f, 28f, paint)
         val mini = part == "mini"
-        val bounds = if (mini) RectF(100f, 92f, 500f, 188f) else RectF(45f, 40f, 555f, 240f)
-        val radius = if (mini) 48f else 44f
+        val night = suffix == "night"
+        val picture = Picture()
+        val height = if (mini) 100 else 198
+        val canvas = picture.beginRecording(344, height)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
+        // Transparent canvas: show the Island directly on the Settings surface.
+        // Reserve space for the maximum 24dp halo without shrinking the artwork
+        // into the old fixed-height bitmap.
+        val bounds = if (mini) RectF(48f, 26f, 296f, 74f)
+            else RectF(24f, 24f, 320f, 174f)
+        val radius = if (mini) 24f else 28f
         val cx = bounds.centerX()
         val cy = bounds.centerY()
+        val path = android.graphics.Path().apply {
+            addRoundRect(bounds, radius, radius, android.graphics.Path.Direction.CW)
+        }
         fun shader(colors: IntArray, angle: Int, type: Int): Shader {
             val rad = Math.toRadians(angle.toDouble())
             val dx = kotlin.math.cos(rad).toFloat()
@@ -344,30 +342,57 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         }
         val style = number("fx_background_style", 0)
         val palette = number("palette", 4)
-        val base = if (palette == 6) number("background", Color.BLACK) else paletteColor(palette, false)
-        val foreground = if (style == 3 || style == 6) Color.WHITE
-            else if (palette == 6) number("foreground", Color.WHITE) else paletteColor(palette, true)
-        val start = tint("outline_start", 0xFFB5B5C0.toInt())
-        val end = tint("outline_end", 0xFF8A83C7.toInt())
+        val base = if (palette == 6) number("background", Color.BLACK)
+            else paletteColor(palette, false)
+        val foreground = if (palette == 6) number("foreground", Color.WHITE)
+            else if (style == 3 || style == 6) Color.WHITE else paletteColor(palette, true)
+        val accent = paletteColor(5, false)
+        val automaticOutline = flag("outline_auto") || flag("outline_activity_colors")
+        val sampleAccent = if (flag("outline_activity_colors")) 0xFF6AAEFF.toInt() else accent
+        val inheritedOutline = editor.config.outlineColor.takeIf { it != 0 }
+            ?: if (night) 0xFFB5B5C0.toInt() else 0xFF74747D.toInt()
+        val start = if (automaticOutline) sampleAccent else tint("outline_start", inheritedOutline)
+        val end = if (automaticOutline)
+            androidx.core.graphics.ColorUtils.blendARGB(sampleAccent, Color.WHITE, 0.35f)
+            else tint("outline_end", 0xFF8A83C7.toInt())
         val outline = number("fx_outline_style", 0)
-        val outlineColors = if (outline == 2) intArrayOf(start, start)
-            else if (flag("outline_three_colors")) intArrayOf(start, tint("outline_middle", 0xFFC4A5F5.toInt()), end)
-            else intArrayOf(start, end)
-        fun drawGlow() {
+        val progressColor = if (automaticOutline) sampleAccent else tint("progress_color", accent)
+        val outlineColors = when (outline) {
+            2 -> intArrayOf(start, start)
+            4 -> intArrayOf(start, 0xFFE0E0E0.toInt(), 0xFF535359.toInt(), 0xFFB5B5BC.toInt(), end)
+            6 -> intArrayOf(progressColor, progressColor)
+            else -> if (flag("outline_three_colors") && !automaticOutline)
+                intArrayOf(start, tint("outline_middle", 0xFFC4A5F5.toInt()), end)
+                else intArrayOf(start, end)
+        }
+        val outlineShader = shader(outlineColors, number("fx_outline_angle", 135),
+            if (outline == 3) number("fx_outline_gradient_type", 0) else 0)
+        fun drawGlow(inner: Boolean) {
+            val glowRadius = number("fx_glow_radius", 8).coerceIn(0, 24)
+            val strength = number("fx_glow_strength", 45).coerceIn(0, 100) / 100f
+            if (glowRadius == 0 || strength == 0f) return
+            canvas.save()
+            if (inner) canvas.clipPath(path) else canvas.clipOutPath(path)
             paint.style = Paint.Style.STROKE
-            paint.color = tint("glow_color", 0xFF9B79FF.toInt())
-            if (flag("glow_follows_outline")) paint.shader = shader(outlineColors,
-                number("fx_outline_angle", 135), number("fx_outline_gradient_type", 0))
+            paint.color = when {
+                flag("glow_activity_colors") -> 0xFF6AAEFF.toInt()
+                flag("glow_auto") -> accent
+                else -> tint("glow_color", accent)
+            }
+            if (flag("glow_follows_outline") && outline in 2..6) paint.shader = outlineShader
             for (i in 12 downTo 1) {
-                paint.strokeWidth = number("fx_glow_radius", 8).coerceIn(0, 24) * i / 6f
-                paint.alpha = (number("fx_glow_strength", 45).coerceIn(0, 100) * (1f - i / 16f) * 0.5f).toInt()
-                if (paint.strokeWidth > 0f) canvas.drawRoundRect(bounds, radius, radius, paint)
+                val fraction = i / 12f
+                paint.strokeWidth = glowRadius * 2f * fraction
+                paint.alpha = (255 * strength * (if (inner) 0.17f else 0.13f) *
+                    (1f - fraction * 0.70f)).toInt()
+                canvas.drawPath(path, paint)
             }
             paint.shader = null
             paint.alpha = 255
             paint.style = Paint.Style.FILL
+            canvas.restore()
         }
-        if (flag("outer_glow")) drawGlow()
+        if (flag("outer_glow")) drawGlow(false)
         val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
         fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
         val colors = when (style) {
@@ -376,46 +401,115 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             4 -> intArrayOf(mix(base, tint("background_start", 0xFF375C73.toInt())),
                 if (flag("background_three_colors")) mix(base, tint("background_middle", 0xFF705080.toInt())) else base,
                 mix(base, tint("background_end", 0xFF43335F.toInt())))
-            6 -> intArrayOf(0xFF626267.toInt(), 0xFF101012.toInt(), 0xFF38383D.toInt())
+            6 -> intArrayOf(0xFF26262A.toInt(), 0xFF141417.toInt(), 0xFF09090B.toInt(),
+                0xFF19191D.toInt(), 0xFF303035.toInt())
             else -> intArrayOf(base, base)
         }
-        paint.shader = shader(colors, number("fx_background_angle", 135),
+        paint.color = base
+        if (style in listOf(3, 4, 6)) paint.shader = shader(colors, number("fx_background_angle", 135),
             if (style == 4) number("fx_background_gradient_type", 0) else 0)
-        val opacity = number("opacity", 100).coerceIn(10, 100) / 100f
-        paint.alpha = (opacity * 255).toInt()
-        canvas.drawRoundRect(bounds, radius, radius, paint)
+        paint.alpha = number("opacity", 100).coerceIn(10, 100) * 255 / 100
+        canvas.drawPath(path, paint)
         paint.shader = null
         paint.alpha = 255
-        if (flag("inner_glow")) {
+        if (flag("inner_glow")) drawGlow(true)
+        val inheritedBorder = editor.config.outline(night)
+        val width = if (outline == 0 && inheritedBorder) editor.config.outlineWidth
+            else if (outline in 2..6) number("fx_outline_width", 10).coerceIn(0, 30) / 10f else 0f
+        if (width > 0f) {
             canvas.save()
-            canvas.clipPath(android.graphics.Path().apply { addRoundRect(bounds, radius, radius, android.graphics.Path.Direction.CW) })
-            drawGlow()
-            canvas.restore()
-        }
-        if (outline in 2..6) {
+            canvas.clipPath(path)
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = number("fx_outline_width", 10).coerceIn(0, 30) / 5f
-            paint.shader = shader(outlineColors, number("fx_outline_angle", 135), number("fx_outline_gradient_type", 0))
-            paint.alpha = number("fx_outline_opacity", 100).coerceIn(0, 100) * 255 / 100
-            if (paint.strokeWidth > 0) canvas.drawRoundRect(bounds, radius, radius, paint)
+            paint.strokeWidth = width * 2f
+            paint.color = if (outline == 6) tint("track_color", 0xFF404040.toInt()) else inheritedOutline
+            if (outline in 2..4) paint.shader = outlineShader
+            paint.alpha = if (outline == 0) 255 else number("fx_outline_opacity", 100).coerceIn(0, 100) * 255 / 100
+            canvas.drawPath(path, paint)
+            if (outline == 6) {
+                val measure = android.graphics.PathMeasure(path, true)
+                val segment = android.graphics.Path()
+                val length = measure.length
+                val reverse = flag("progress_reverse")
+                measure.getSegment(if (reverse) length * 0.42f else 0f,
+                    if (reverse) length else length * 0.58f, segment, true)
+                paint.color = progressColor
+                paint.alpha = number("fx_outline_opacity", 100).coerceIn(0, 100) * 255 / 100
+                canvas.drawPath(segment, paint)
+            }
             paint.shader = null
             paint.alpha = 255
             paint.style = Paint.Style.FILL
+            canvas.restore()
         }
-        paint.color = 0xFF8176A8.toInt()
-        canvas.drawRoundRect(RectF(bounds.left + 22, bounds.top + 20, bounds.left + 78, bounds.top + 76), 16f, 16f, paint)
+
+        // A clean, representative activity with readable dp-sized controls.
+        // The sample is intentionally local; it never starts media polling.
+        val iconSize = if (mini) 30f else 42f
+        val iconX = bounds.left + if (mini) 10f else 14f
+        val iconY = bounds.top + if (mini) 9f else 12f
+        paint.color = androidx.core.graphics.ColorUtils.blendARGB(0xFF5A73AD.toInt(), accent, 0.35f)
+        canvas.drawRoundRect(RectF(iconX, iconY, iconX + iconSize, iconY + iconSize), 9f, 9f, paint)
+        paint.color = Color.WHITE
+        val noteX = iconX + iconSize * 0.48f
+        val noteY = iconY + iconSize * 0.68f
+        canvas.drawOval(RectF(noteX - 7f, noteY - 3.5f, noteX + 1f, noteY + 3.5f), paint)
+        canvas.drawRoundRect(RectF(noteX - 0.5f, iconY + 6f, noteX + 2f, noteY), 1f, 1f, paint)
+        canvas.drawRoundRect(RectF(noteX, iconY + 6f, noteX + 9f, iconY + 9f), 1f, 1f, paint)
+        val textX = iconX + iconSize + 10f
+        val textLimit = bounds.right - textX - 14f - if (mini) 30f else 0f
+        fun text(value: String, size: Float, y: Float, medium: Boolean, alpha: Int) {
+            paint.color = foreground
+            paint.alpha = alpha
+            paint.textSize = size
+            paint.typeface = android.graphics.Typeface.create(if (medium) "sans-serif-medium" else "sans-serif", 0)
+            val text = android.text.TextUtils.ellipsize(value, android.text.TextPaint(paint),
+                textLimit.coerceAtLeast(1f), android.text.TextUtils.TruncateAt.END)
+            canvas.drawText(text.toString(), textX, y, paint)
+            paint.alpha = 255
+        }
+        text(label("fx_preview_activity"), if (mini) 13f else 16f,
+            iconY + if (mini) 12f else 17f, true, 255)
+        text(label("fx_preview_subtitle"), if (mini) 10f else 12f,
+            iconY + if (mini) 25f else 34f, false, 180)
         paint.color = foreground
-        paint.textSize = 23f
-        canvas.drawText(label("fx_preview_activity"), bounds.left + 97, bounds.top + 44, paint)
-        paint.alpha = 180
-        paint.textSize = 17f
-        canvas.drawText(label("fx_preview_subtitle"), bounds.left + 97, bounds.top + 67, paint)
-        paint.alpha = 255
-        if (!mini) {
-            canvas.drawRoundRect(RectF(bounds.left + 25, bounds.bottom - 75, bounds.right - 25, bounds.bottom - 68), 4f, 4f, paint)
-            canvas.drawCircle(cx, bounds.bottom - 35, 18f, paint)
+        if (mini) {
+            for (i in 0..3) {
+                val h = floatArrayOf(9f, 18f, 13f, 7f)[i]
+                val x = bounds.right - 28f + i * 4f
+                canvas.drawRoundRect(RectF(x, cy - h / 2, x + 2.5f, cy + h / 2), 1.25f, 1.25f, paint)
+            }
+        } else {
+            val left = bounds.left + 16f
+            val right = bounds.right - 16f
+            val y = bounds.top + 80f
+            paint.alpha = 55
+            canvas.drawRoundRect(RectF(left, y, right, y + 4f), 2f, 2f, paint)
+            paint.alpha = 255
+            val filled = left + (right - left) * 0.58f
+            canvas.drawRoundRect(RectF(left, y, filled, y + 4f), 2f, 2f, paint)
+            canvas.drawCircle(filled, y + 2f, 3.5f, paint)
+            val controlsY = bounds.bottom - 31f
+            paint.alpha = 34
+            canvas.drawCircle(cx, controlsY, 20f, paint)
+            paint.alpha = 255
+            canvas.drawRoundRect(RectF(cx - 5f, controlsY - 8f, cx - 1.5f, controlsY + 8f), 1.5f, 1.5f, paint)
+            canvas.drawRoundRect(RectF(cx + 1.5f, controlsY - 8f, cx + 5f, controlsY + 8f), 1.5f, 1.5f, paint)
+            fun skip(x: Float, direction: Float) {
+                val triangle = android.graphics.Path().apply {
+                    moveTo(x - direction * 6f, controlsY - 7f)
+                    lineTo(x + direction * 5f, controlsY)
+                    lineTo(x - direction * 6f, controlsY + 7f)
+                    close()
+                }
+                canvas.drawPath(triangle, paint)
+                val bar = x + direction * 7f
+                canvas.drawRoundRect(RectF(bar - 1f, controlsY - 7f, bar + 1f, controlsY + 7f), 1f, 1f, paint)
+            }
+            skip(cx - 58f, -1f)
+            skip(cx + 58f, 1f)
         }
-        return bitmap
+        picture.endRecording()
+        return picture
     }
 
     private fun buildSurfaceEffects(part: String, suffix: String) {

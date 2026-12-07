@@ -3270,4 +3270,6 @@
     <string name="neon_ring_custom_color">Custom ring color</string>
     <string name="notification_expand_first_title">Expand first notification</string>
     <string name="notification_expand_first_summary">Automatically expand the first eligible notification in the shade</string>
+    <string name="lockscreen_media_artwork_gradient_title">Album art gradient</string>
+    <string name="lockscreen_media_artwork_gradient_summary">Use colors from the current cover for the glass media player in light and dark mode</string>
 </resources>

@@ -10,6 +10,7 @@ import android.content.Context
 import android.database.ContentObserver
 import android.graphics.Canvas
 import android.graphics.Color
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.UserHandle
@@ -30,7 +31,12 @@ class EdgeLightPreviewView @JvmOverloads constructor(
     private val renderer = EdgeLightRenderer()
     private val mainHandler = Handler(Looper.getMainLooper())
     private val refresh = Runnable { readSettingsAndStart() }
+    private var previewCountKey = "edge_light_notification_pulse_count"
     private val observer = object : ContentObserver(mainHandler) {
+        override fun onChange(selfChange: Boolean, uri: Uri?) {
+            uri?.lastPathSegment?.takeIf { it in PULSE_COUNT_KEYS }?.let { previewCountKey = it }
+            onChange(selfChange)
+        }
         override fun onChange(selfChange: Boolean) {
             mainHandler.removeCallbacks(refresh)
             mainHandler.post(refresh)
@@ -108,7 +114,7 @@ class EdgeLightPreviewView @JvmOverloads constructor(
         fun string(key: String, default: String) =
             Settings.System.getStringForUser(resolver, key, UserHandle.USER_CURRENT) ?: default
         strokeWidth = int("edge_light_stroke_width", 8).coerceIn(2, 32)
-        pulseCount = int("edge_light_pulse_count", 3).coerceIn(1, 5)
+        pulseCount = int(previewCountKey, int("edge_light_pulse_count", 3)).coerceIn(1, 5)
         speed = int("edge_light_animation_speed", 100).coerceIn(25, 200)
         length = int("edge_light_design_length", 35).coerceIn(5, 100)
         size = int("edge_light_design_size", 30).coerceIn(5, 100)
@@ -182,12 +188,16 @@ class EdgeLightPreviewView @JvmOverloads constructor(
     }
 
     companion object {
+        private val PULSE_COUNT_KEYS = setOf(
+            "edge_light_unlock_pulse_count", "edge_light_call_pulse_count",
+            "edge_light_notification_pulse_count",
+        )
         private val WATCHED_KEYS = arrayOf(
             "edge_light_color_mode", "edge_light_custom_color", "edge_light_pulse_count",
             "edge_light_stroke_width", "edge_light_style", "edge_light_animation_effect",
             "edge_light_spread", "edge_light_intensity", "edge_light_animation_speed",
             "edge_light_design_length", "edge_light_design_size", "edge_light_design_density",
             "edge_light_animation_direction",
-        )
+        ) + PULSE_COUNT_KEYS.toTypedArray()
     }
 }

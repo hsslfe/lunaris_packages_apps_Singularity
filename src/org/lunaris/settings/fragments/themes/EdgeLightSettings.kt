@@ -27,7 +27,29 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        migrateTriggerSettings()
         addPreferencesFromResource(R.xml.edge_light_settings)
+    }
+
+    // Migrate only absent keys so existing users keep their trigger and pulse count.
+    private fun migrateTriggerSettings() {
+        val resolver = requireContext().contentResolver
+        val user = UserHandle.USER_CURRENT
+        fun read(key: String, fallback: Int) = Settings.System.getIntForUser(resolver, key, fallback, user)
+        fun seed(key: String, value: Int) {
+            if (Settings.System.getStringForUser(resolver, key, user) == null) {
+                Settings.System.putIntForUser(resolver, key, value, user)
+            }
+        }
+        val unlockOnly = read("edge_light_display_mode", 0) != 0 &&
+            read("edge_light_trigger_unlock_only", 0) == 1
+        val count = read("edge_light_pulse_count", 3).coerceIn(1, 5)
+        seed("edge_light_trigger_unlock", 1)
+        seed("edge_light_trigger_call", 0)
+        seed("edge_light_trigger_notification", if (unlockOnly) 0 else 1)
+        for (event in listOf("unlock", "call", "notification")) {
+            seed("edge_light_${event}_pulse_count", count)
+        }
     }
 
     override fun onResume() {
@@ -68,10 +90,7 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
         show("edge_light_design_size", design && style in SIZE_STYLES)
         show("edge_light_design_density", design && style != "side_lights")
         show("edge_light_custom_color", mode == "custom")
-        val display = Settings.System.getIntForUser(
-            resolver, "edge_light_display_mode", 0, UserHandle.USER_CURRENT,
-        )
-        show("edge_light_trigger_unlock_only", display == 1 || display == 2)
+
     }
 
     override fun getMetricsCategory(): Int = MetricsEvent.LUNARIS

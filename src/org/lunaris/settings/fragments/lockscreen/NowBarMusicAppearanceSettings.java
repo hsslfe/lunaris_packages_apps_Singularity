@@ -8,5 +8,4 @@ import com.android.settings.R;
 
 public final class NowBarMusicAppearanceSettings extends NowBarAppearanceSettings {
     @Override protected int xmlResource() { return R.xml.lunaris_now_bar_music_appearance; }
-    @Override protected boolean music() { return true; }
 }

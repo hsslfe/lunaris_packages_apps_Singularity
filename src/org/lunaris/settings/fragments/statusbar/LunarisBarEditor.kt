@@ -151,11 +151,17 @@ internal class LunarisBarEditor(val context: Context) {
     fun put(vararg changes: Pair<String, Any>): Boolean {
         if (!isCurrentUser()) return false
         var next = LunarisBarSettings.read(context.contentResolver, userId)
+        val width = LunarisBarSettings.screenWidth(context)
+        val height = LunarisBarSettings.screenHeight(context)
+        val profileKey = Regex("^(mini|capsule)_(palette|opacity|background|foreground|fx_[a-z_]+)_(day|night)$")
         for ((key, value) in changes) {
-            next = next.withScreenValue(
-                LunarisBarSettings.screenWidth(context), LunarisBarSettings.screenHeight(context),
-                key, value,
-            )
+            next = next.withScreenValue(width, height, key, value)
+            val match = profileKey.matchEntire(key) ?: continue
+            val (part, field, suffix) = match.destructured
+            if (next.enabled("fx_link_$suffix", false)) {
+                val other = if (part == "mini") "capsule" else "mini"
+                next = next.withScreenValue(width, height, "${other}_${field}_$suffix", value)
+            }
         }
         return next.write(context.contentResolver, userId).also { reload() }
     }

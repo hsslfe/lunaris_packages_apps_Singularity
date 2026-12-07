@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Lunaris OS
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="oneui_header_spacing_title">One UI header spacing</string>
+    <string name="oneui_header_spacing_summary">Adjust the expanded header height. 100% is the original spacing.</string>
+</resources>

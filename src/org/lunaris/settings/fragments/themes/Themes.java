@@ -44,6 +44,7 @@ import org.lunaris.settings.preferences.SystemSettingListPreference;
 import org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference;
 import org.lunaris.settings.preferences.SystemPropertySwitchPreference;
 import org.lunaris.settings.preferences.SystemSettingSwitchPreference;
+import org.lunaris.settings.preferences.SystemSettingSeekBarPreference;
 import org.lunaris.settings.preferences.SoundPickerPreference;
 
 import com.android.internal.util.lunaris.VibrationUtils;
@@ -64,6 +65,8 @@ public class Themes extends SettingsPreferenceFragment implements
     private static final String KEY_VOLUME_DIALOG_TYPE = "volume_dialog_type";
     private static final String KEY_QUICKSWITCH = "quickswitch";
     private static final String KEY_SWITCH_ICON = "switch_icon";
+    private static final String KEY_ONEUI_HEADER = "oneui_collapsing_toolbar";
+    private static final String KEY_ONEUI_HEADER_HEIGHT = "oneui_collapsing_toolbar_height_percent";
     private static final String KEY_SHOW_VOLUME_PERCENTAGE = "show_volume_percentage";
     private static final String KEY_AXION_VOLUME_STYLE = "compose_volume_style";
     private static final String KEY_UNLOCK_ANIMATION = "lockscreen_unlock_animation";
@@ -95,6 +98,22 @@ public class Themes extends SettingsPreferenceFragment implements
 
         final int unlockAnimation = getCurrentUnlockAnimation();
         addPreferencesFromResource(R.xml.lunaris_settings_themes);
+
+        final SystemSettingSeekBarPreference headerHeight = findPreference(KEY_ONEUI_HEADER_HEIGHT);
+        if (headerHeight != null) {
+            headerHeight.setInterval(1);
+            headerHeight.setMin(60);
+            headerHeight.setMax(125);
+            headerHeight.setUpdatesContinuously(true);
+        }
+        final Preference oneUiHeader = findPreference(KEY_ONEUI_HEADER);
+        if (oneUiHeader != null) {
+            oneUiHeader.setOnPreferenceChangeListener((preference, value) -> {
+                updateOneUiHeaderVisibility(Boolean.TRUE.equals(value));
+                return true;
+            });
+        }
+        refreshOneUiHeaderVisibility();
 
         mLockSound = (SoundPickerPreference) findPreference(KEY_LOCK_SOUND);
         if (mLockSound != null) {
@@ -156,6 +175,7 @@ public class Themes extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        refreshOneUiHeaderVisibility();
         updateSwitchIconSummary();
         for (String key : new String[] {
                 "edge_aurora_enabled", "edge_light_enabled" }) {
@@ -174,6 +194,18 @@ public class Themes extends SettingsPreferenceFragment implements
             mUnlockAnimation.setValue(Integer.toString(unlockAnimation));
         }
         updateUnlockRelatedVisibility(unlockAnimation);
+    }
+
+    private void refreshOneUiHeaderVisibility() {
+        updateOneUiHeaderVisibility(Settings.System.getIntForUser(getContentResolver(),
+                KEY_ONEUI_HEADER, 0, UserHandle.USER_CURRENT) != 0);
+    }
+
+    private void updateOneUiHeaderVisibility(boolean enabled) {
+        final Preference height = findPreference(KEY_ONEUI_HEADER_HEIGHT);
+        if (height != null) {
+            height.setVisible(enabled);
+        }
     }
 
     private void updateSwitchIconSummary() {
@@ -258,6 +290,10 @@ public class Themes extends SettingsPreferenceFragment implements
                 @Override
                 public List<String> getNonIndexableKeys(Context context) {
                     List<String> keys = super.getNonIndexableKeys(context);
+                    if (Settings.System.getIntForUser(context.getContentResolver(),
+                            KEY_ONEUI_HEADER, 0, UserHandle.USER_CURRENT) == 0) {
+                        keys.add(KEY_ONEUI_HEADER_HEIGHT);
+                    }
 
 	                final String displayCutout =
                         context.getResources().getString(com.android.internal.R.string.config_mainBuiltInDisplayCutout);

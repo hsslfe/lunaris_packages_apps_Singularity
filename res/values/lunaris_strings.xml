@@ -3324,4 +3324,6 @@
     <string name="edge_light_trigger_notification_title">During notifications</string>
     <string name="edge_light_trigger_notification_summary">Alerting notifications</string>
     <string name="edge_light_notification_pulse_count_title">Notification pulse count</string>
+    <string name="dynamic_bar_status_bar_blur_title">Blur surface</string>
+    <string name="dynamic_bar_status_bar_blur_summary">Use the frosted surface in the status bar. Turn off for the classic solid surface. Lock screen is unaffected.</string>
 </resources>

@@ -513,4 +513,22 @@
     <string name="lunaris_bar_fx_preset_empty">Preset %1$d (empty)</string>
     <string name="lunaris_bar_fx_preset_saved">Preset %1$d (saved)</string>
     <string name="lunaris_bar_fx_overwrite_preset">Replace the saved appearance in this slot?</string>
+    <string name="lunaris_bar_equalizer_style">Music indicator style</string>
+    <string name="lunaris_bar_equalizer_count">Number of indicator bars</string>
+    <string name="lunaris_bar_equalizer_glow">Music indicator glow</string>
+    <string name="lunaris_bar_equalizer_glow_description">Add an album art tinted halo to any indicator style</string>
+    <string name="lunaris_bar_eq_classic">Classic</string>
+    <string name="lunaris_bar_eq_rounded">Rounded</string>
+    <string name="lunaris_bar_eq_pulsing">Pulsing</string>
+    <string name="lunaris_bar_eq_wave">Wave</string>
+    <string name="lunaris_bar_eq_spectrum">Spectrum</string>
+    <string name="lunaris_bar_eq_dots">Dots</string>
+    <string name="lunaris_bar_eq_two">2 bars</string>
+    <string name="lunaris_bar_eq_three">3 bars</string>
+    <string name="lunaris_bar_eq_four">4 bars</string>
+    <string name="lunaris_bar_eq_five">5 bars</string>
+    <string name="lunaris_bar_eq_six">6 bars</string>
+    <string name="media_seekbar_style_dual_tone_glass">Dual-tone glass</string>
+    <string name="media_seekbar_style_soft_gradient">Soft gradient</string>
+    <string name="media_seekbar_style_segmented_bars">Segmented bars</string>
 </resources>

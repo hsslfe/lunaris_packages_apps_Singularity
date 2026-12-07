@@ -3287,4 +3287,9 @@
     <string name="edge_light_notification_pulse_count_title">Notification pulse count</string>
     <string name="dynamic_bar_status_bar_blur_title">Blur surface</string>
     <string name="dynamic_bar_status_bar_blur_summary">Use the frosted surface in the status bar. Turn off for the classic solid surface. Lock screen is unaffected.</string>
+    <string name="media_player_appearance_title">Media player appearance</string>
+    <string name="media_player_appearance_album_image">Album image</string>
+    <string name="media_player_appearance_blurred_image">Blurred album image</string>
+    <string name="media_player_appearance_solid">Solid color</string>
+    <string name="media_player_appearance_solid_gradient">Solid gradient</string>
 </resources>

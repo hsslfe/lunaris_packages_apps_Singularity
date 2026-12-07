@@ -123,6 +123,7 @@ class EdgeLightPreviewView @JvmOverloads constructor(
         spread = (int("edge_light_spread", 0) / 100f).coerceIn(0f, 0.6f)
         intensity = (int("edge_light_intensity", 0) / 100f).coerceIn(0f, 1f)
         style = EdgeLightRenderer.normalizeStyle(string("edge_light_style", "default"))
+        renderer.setSide(string("edge_light_side", "both"))
         effect = EdgeLightRenderer.normalizeEffect(string("edge_light_animation_effect", "none"))
         val mode = string("edge_light_color_mode", "accent")
         rainbow = mode == "rainbow"
@@ -194,7 +195,8 @@ class EdgeLightPreviewView @JvmOverloads constructor(
         )
         private val WATCHED_KEYS = arrayOf(
             "edge_light_color_mode", "edge_light_custom_color", "edge_light_pulse_count",
-            "edge_light_stroke_width", "edge_light_style", "edge_light_animation_effect",
+            "edge_light_stroke_width", "edge_light_style", "edge_light_side",
+            "edge_light_animation_effect",
             "edge_light_spread", "edge_light_intensity", "edge_light_animation_speed",
             "edge_light_design_length", "edge_light_design_size", "edge_light_design_density",
             "edge_light_animation_direction",

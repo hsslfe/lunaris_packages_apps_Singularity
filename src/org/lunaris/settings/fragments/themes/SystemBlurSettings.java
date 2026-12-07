@@ -12,6 +12,7 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.database.ContentObserver;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -113,6 +114,17 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // The preview now belongs to the preference list. Clip drawing to the
+        // list viewport without changing its collapsing-header padding.
+        final View list = getListView();
+        list.setClipBounds(new Rect(0, 0, list.getWidth(), list.getHeight()));
+        list.addOnLayoutChangeListener((v, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop
+                    || v.getClipBounds() == null) {
+                v.setClipBounds(new Rect(0, 0, right - left, bottom - top));
+            }
+        });
         final LayoutPreference previewContainer = findPreference("system_blur_preview");
         mPreviewView = previewContainer.findViewById(R.id.system_blur_preview_view);
         mHeaderSummary = previewContainer.findViewById(R.id.system_blur_preview_header_summary);

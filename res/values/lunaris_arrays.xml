@@ -2102,6 +2102,9 @@
         <item>@string/media_seekbar_style_gradient_wave</item>
         <item>@string/media_seekbar_style_cos</item>
         <item>@string/media_seekbar_style_comet_trail</item>
+        <item>@string/media_seekbar_style_dual_tone_glass</item>
+        <item>@string/media_seekbar_style_soft_gradient</item>
+        <item>@string/media_seekbar_style_segmented_bars</item>
     </string-array>
 
     <string-array name="media_seekbar_style_values" translatable="false">
@@ -2111,6 +2114,9 @@
         <item>3</item>
         <item>4</item>
         <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
     </string-array>
 
     <string-array name="network_speed_position_entries">

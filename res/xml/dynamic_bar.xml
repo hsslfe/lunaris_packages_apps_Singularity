@@ -186,11 +186,6 @@
             android:icon="@drawable/ic_notifications"
             android:defaultValue="true" />
 
-        <lineageos.preference.SystemSettingSwitchPreference
-            android:key="ax_dynamic_bar_hide_duplicate_media_activities"
-            android:title="@string/hide_duplicate_media_activities_title"
-            android:summary="@string/hide_duplicate_media_activities_summary"
-            android:defaultValue="true" />
 
         <SwitchPreferenceCompat android:persistent="false"
             android:key="event_sports"

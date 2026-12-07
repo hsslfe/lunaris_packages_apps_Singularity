@@ -3,7 +3,7 @@
     android:title="@string/lunaris_bar_colors">
     <PreferenceCategory android:key="day" android:title="@string/lunaris_bar_fx_profile_light">
         <Preference android:key="profile_mini_day"
-            android:title="@string/lunaris_bar_fx_profile_mini_day"
+            android:title="@string/lunaris_bar_fx_profile_collapsed_short"
             android:summary="@string/lunaris_bar_fx_profile_mini_summary"
             android:fragment="org.lunaris.settings.fragments.statusbar.DynamicIslandSettings"
             android:persistent="false">
@@ -12,7 +12,7 @@
             <extra android:name="suffix" android:value="day" />
         </Preference>
         <Preference android:key="profile_capsule_day"
-            android:title="@string/lunaris_bar_fx_profile_capsule_day"
+            android:title="@string/lunaris_bar_fx_profile_expanded_short"
             android:summary="@string/lunaris_bar_fx_profile_capsule_summary"
             android:fragment="org.lunaris.settings.fragments.statusbar.DynamicIslandSettings"
             android:persistent="false">
@@ -23,7 +23,7 @@
     </PreferenceCategory>
     <PreferenceCategory android:key="night" android:title="@string/lunaris_bar_fx_profile_dark">
         <Preference android:key="profile_mini_night"
-            android:title="@string/lunaris_bar_fx_profile_mini_night"
+            android:title="@string/lunaris_bar_fx_profile_collapsed_short"
             android:summary="@string/lunaris_bar_fx_profile_mini_summary"
             android:fragment="org.lunaris.settings.fragments.statusbar.DynamicIslandSettings"
             android:persistent="false">
@@ -32,7 +32,7 @@
             <extra android:name="suffix" android:value="night" />
         </Preference>
         <Preference android:key="profile_capsule_night"
-            android:title="@string/lunaris_bar_fx_profile_capsule_night"
+            android:title="@string/lunaris_bar_fx_profile_expanded_short"
             android:summary="@string/lunaris_bar_fx_profile_capsule_summary"
             android:fragment="org.lunaris.settings.fragments.statusbar.DynamicIslandSettings"
             android:persistent="false">

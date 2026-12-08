@@ -3292,4 +3292,6 @@
     <string name="media_player_appearance_blurred_image">Blurred album image</string>
     <string name="media_player_appearance_solid">Solid color</string>
     <string name="media_player_appearance_solid_gradient">Solid gradient</string>
+    <string name="heads_up_liquid_island_vertical_offset_title">Notification vertical offset</string>
+    <string name="heads_up_liquid_island_vertical_offset_summary">Add space below the island for compact and expanded notifications.</string>
 </resources>

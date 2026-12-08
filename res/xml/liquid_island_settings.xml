@@ -36,6 +36,16 @@
         android:defaultValue="true"
         android:dependency="heads_up_liquid_island" />
 
+    <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+        android:key="heads_up_liquid_island_vertical_offset"
+        android:title="@string/heads_up_liquid_island_vertical_offset_title"
+        android:summary="@string/heads_up_liquid_island_vertical_offset_summary"
+        android:dependency="heads_up_liquid_island"
+        android:min="0"
+        android:max="96"
+        android:defaultValue="0"
+        settings:units="dp" />
+
     <com.android.settingslib.widget.FooterPreference
         android:key="heads_up_liquid_island_footer"
         android:title="@string/heads_up_liquid_island_footer"

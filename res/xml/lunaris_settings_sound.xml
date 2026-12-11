@@ -32,6 +32,16 @@
         android:key="volume_panel"
         android:title="@string/volume_panel_category" >
 
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+            android:key="volume_panel_show_on_lockscreen"
+            android:title="@string/volume_panel_show_on_lockscreen"
+            android:defaultValue="true" />
+
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+            android:key="volume_panel_show_in_qs"
+            android:title="@string/volume_panel_show_in_qs"
+            android:defaultValue="false" />
+
         <lineageos.preference.LineageSecureSettingSwitchPreference
             android:key="volume_panel_on_left"
             android:title="@string/volume_panel_on_left_title" />

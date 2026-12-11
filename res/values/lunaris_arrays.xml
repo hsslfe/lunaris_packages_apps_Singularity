@@ -2152,6 +2152,7 @@
 
     <!-- Themes - Lock/Unlock Sounds -->
     <string-array name="themes_lock_unlock_sounds_entries" translatable="false">
+        <item>@string/themes_sound_off</item>
         <item>Default</item>
         <item>Amazon Fire</item>
         <item>Asus Zenfone Max</item>
@@ -2176,6 +2177,7 @@
     </string-array>
 
     <string-array name="themes_lock_sounds_values" translatable="false">
+        <item>silent</item>
         <item>/product/media/audio/ui/Lock.ogg</item>
         <item>/product/media/audio/ui/Amazon_Fire_Lock.ogg</item>
         <item>/product/media/audio/ui/Asus_Zenfone_Max_Lock.ogg</item>
@@ -2200,6 +2202,7 @@
     </string-array>
 
     <string-array name="themes_unlock_sounds_values" translatable="false">
+        <item>silent</item>
         <item>/product/media/audio/ui/Unlock.ogg</item>
         <item>/product/media/audio/ui/Amazon_Fire_Unlock.ogg</item>
         <item>/product/media/audio/ui/Asus_Zenfone_Max_Unlock.ogg</item>

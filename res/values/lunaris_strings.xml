@@ -54,6 +54,8 @@
     <string name="themes_monet_title">Monet settings</string>
     <string name="themes_monet_summary">Customize Android\'s built-in theme engine</string>
     <string name="themes_audio_category">Audio</string>
+    <string name="themes_sound_off">Off</string>
+    <string name="themes_lock_unlock_sounds_title">Lock and unlock sounds</string>
     <string name="themes_lock_sound_title">Lock sound</string>
     <string name="themes_unlock_sound_title">Unlock sound</string>
     <string name="themes_fonts_category">Fonts</string>

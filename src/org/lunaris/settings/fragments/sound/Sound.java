@@ -73,6 +73,18 @@ public class Sound extends SettingsPreferenceFragment {
         final Context context = getContext();
         final PreferenceScreen prefScreen = getPreferenceScreen();
 
+        SwitchPreferenceCompat followMedia = prefScreen.findPreference("lock_sound_follow_media");
+        Preference lockVolume = prefScreen.findPreference("lock_sound_volume");
+        Preference unlockVolume = prefScreen.findPreference("unlock_sound_volume");
+        lockVolume.setVisible(!followMedia.isChecked());
+        unlockVolume.setVisible(!followMedia.isChecked());
+        followMedia.setOnPreferenceChangeListener((preference, value) -> {
+            boolean independent = !Boolean.TRUE.equals(value);
+            lockVolume.setVisible(independent);
+            unlockVolume.setVisible(independent);
+            return true;
+        });
+
         boolean isAudioPanelOnLeft = LineageSettings.Secure.getIntForUser(context.getContentResolver(),
                 LineageSettings.Secure.VOLUME_PANEL_ON_LEFT, isAudioPanelOnLeftSide(context) ? 1 : 0,
                 UserHandle.USER_CURRENT) != 0;

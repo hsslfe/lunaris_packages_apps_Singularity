@@ -27,6 +27,30 @@
         android:summary="@string/screenshot_shutter_sound_summary"
         android:defaultValue="true" />
 
+    <PreferenceCategory android:title="@string/themes_lock_unlock_sounds_title">
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+            android:key="lock_sound_follow_media"
+            android:title="@string/lock_sound_follow_media"
+            android:summary="@string/lock_sound_follow_media_summary"
+            android:defaultValue="true" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="lock_sound_volume"
+            android:title="@string/lock_sound_volume"
+            android:defaultValue="50"
+            android:max="100"
+            settings:min="0"
+            settings:units="%" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="unlock_sound_volume"
+            android:title="@string/unlock_sound_volume"
+            android:defaultValue="50"
+            android:max="100"
+            settings:min="0"
+            settings:units="%" />
+    </PreferenceCategory>
+
     <!-- Volume panel -->
     <PreferenceCategory
         android:key="volume_panel"

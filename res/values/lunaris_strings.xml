@@ -3300,4 +3300,8 @@
     <string name="status_bar_coloros_ims_icons_summary">Use ColorOS status bar icons for VoLTE, VoNR (Vo5G), and Wi-Fi calling. Turn off to use the original icons.</string>
     <string name="volume_panel_show_on_lockscreen">Show volume panel on lock screen</string>
     <string name="volume_panel_show_in_qs">Show volume panel in expanded Quick Settings</string>
+    <string name="lock_sound_follow_media">Use media volume</string>
+    <string name="lock_sound_follow_media_summary">Turn off to set separate lock and unlock levels relative to system volume</string>
+    <string name="lock_sound_volume">Lock volume</string>
+    <string name="unlock_sound_volume">Unlock volume</string>
 </resources>

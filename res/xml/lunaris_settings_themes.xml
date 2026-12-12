@@ -317,21 +317,6 @@
             android:entryValues="@array/screen_off_animation_values"
             android:defaultValue="0" />
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
-            android:key="lunaris_screen_off_speed"
-            android:title="@string/lunaris_screen_off_speed_title"
-            android:dialogTitle="@string/lunaris_screen_off_speed_title"
-            android:summary="%s"
-            android:entries="@array/lunaris_screen_off_speed_entries"
-            android:entryValues="@array/lunaris_screen_off_speed_values"
-            android:defaultValue="0" />
-
-        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
-            android:key="lunaris_screen_off_shuffle"
-            android:title="@string/lunaris_screen_off_shuffle_title"
-            android:summary="@string/lunaris_screen_off_shuffle_summary"
-            android:defaultValue="false" />
-
         <!-- Smart Pixels -->
         <org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference
             android:key="smart_pixel_filter_enabled"

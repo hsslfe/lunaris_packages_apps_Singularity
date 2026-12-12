@@ -141,6 +141,7 @@
             android:icon="@drawable/ic_notifications"
             android:defaultValue="true" />
 
+
         <SwitchPreferenceCompat android:persistent="false"
             android:key="event_sports"
             android:title="@string/dynamic_bar_event_sports"

@@ -171,7 +171,7 @@
         android:key="volume_category"
         android:title="@string/volume_category">
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <org.lunaris.settings.fragments.preview.EffectPreference
             android:key="volume_dialog_type"
             android:title="@string/volume_dialog_type_title"
             android:summary="%s"
@@ -263,7 +263,7 @@
         android:key="extras_category"
         android:title="@string/extras_category">
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <org.lunaris.settings.fragments.preview.EffectPreference
             android:key="system_animation_style"
             android:title="@string/system_animation_style_title"
             android:dialogTitle="@string/system_animation_style_title"
@@ -289,7 +289,7 @@
         </Preference>
 
         <!-- Screen on animation -->
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <org.lunaris.settings.fragments.preview.EffectPreference
             android:key="lockscreen_unlock_animation"
             android:title="@string/lockscreen_unlock_animation_title"
             android:entries="@array/lockscreen_unlock_animation_entries"
@@ -309,7 +309,7 @@
             android:defaultValue="false" />
 
         <!-- Screen Off animation -->
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <org.lunaris.settings.fragments.preview.EffectPreference
             android:key="screen_off_animation"
             android:title="@string/screen_off_animation_title"
             android:dialogTitle="@string/screen_off_animation_title"

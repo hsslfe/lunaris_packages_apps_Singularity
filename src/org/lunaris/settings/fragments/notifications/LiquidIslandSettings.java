@@ -22,6 +22,12 @@ import java.util.List;
 public class LiquidIslandSettings extends SettingsPreferenceFragment {
 
     @Override
+    public void onViewCreated(android.view.View view, Bundle state) {
+        super.onViewCreated(view, state);
+        org.lunaris.settings.fragments.preview.PreviewPanel.install(this, "heads_up_liquid_island_style", null);
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         addPreferencesFromResource(R.xml.liquid_island_settings);

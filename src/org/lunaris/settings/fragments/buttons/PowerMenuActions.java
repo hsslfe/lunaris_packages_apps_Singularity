@@ -71,6 +71,12 @@ public class PowerMenuActions extends SettingsPreferenceFragment {
     private UserManager mUserManager;
 
     @Override
+    public void onViewCreated(android.view.View view, Bundle state) {
+        super.onViewCreated(view, state);
+        org.lunaris.settings.fragments.preview.PreviewPanel.install(this, "power_menu_compose_style", null);
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 

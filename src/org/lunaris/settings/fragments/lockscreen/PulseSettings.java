@@ -60,6 +60,12 @@ public class PulseSettings extends SettingsPreferenceFragment implements
     private SecureSettingColorPickerPreference mPulseCustomColor;
 
     @Override
+    public void onViewCreated(android.view.View view, Bundle state) {
+        super.onViewCreated(view, state);
+        org.lunaris.settings.fragments.preview.PreviewPanel.install(this, "pulse_renderer", null);
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
@@ -154,6 +160,7 @@ public class PulseSettings extends SettingsPreferenceFragment implements
     }
 
     private String getCurrentRenderer() {
+        if (mPulseRenderer != null) return mPulseRenderer.getValue();
         return Settings.Secure.getStringForUser(
                 getContentResolver(),
                 Settings.Secure.PULSE_RENDERER,
@@ -161,6 +168,7 @@ public class PulseSettings extends SettingsPreferenceFragment implements
     }
 
     private String getCurrentColorMode() {
+        if (mPulseColor != null) return mPulseColor.getValue();
         return Settings.Secure.getStringForUser(
                 getContentResolver(),
                 Settings.Secure.PULSE_COLOR,

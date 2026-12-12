@@ -95,6 +95,13 @@ class ChargingAnimationSettings : SettingsPreferenceFragment(),
         }
     }
 
+    override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        org.lunaris.settings.fragments.preview.PreviewPanel.install(this, "charging_animation_style") {
+            updatePreferenceVisibility()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         addPreferencesFromResource(R.xml.charging_animation_settings)
@@ -124,12 +131,7 @@ class ChargingAnimationSettings : SettingsPreferenceFragment(),
     }
 
     private fun updatePreferenceVisibility() {
-        val style = Settings.System.getInt(
-            contentResolver,
-            "charging_animation_style",
-            STYLE_PLASMA
-        )
-
+        val style = animationStylePref?.value?.toIntOrNull() ?: STYLE_BUBBLE_STREAM
         when (style) {
             STYLE_BUBBLE_STREAM -> {
                 rippleOpacityPref?.isVisible = true

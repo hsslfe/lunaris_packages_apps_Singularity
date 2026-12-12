@@ -147,15 +147,22 @@
         android:key="themes_audio_category"
         android:title="@string/themes_audio_category">
 
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+            android:key="lockscreen_sounds_enabled"
+            android:title="@string/themes_lock_unlock_sounds_title"
+            android:defaultValue="false" />
+
         <!-- Lock sound -->
         <org.lunaris.settings.preferences.SoundPickerPreference
             android:key="lock_sound"
+            android:dependency="lockscreen_sounds_enabled"
             android:title="@string/themes_lock_sound_title"
             android:defaultValue="/product/media/audio/ui/Lock.ogg" />
 
         <!-- Unlock sound -->
         <org.lunaris.settings.preferences.SoundPickerPreference
             android:key="unlock_sound"
+            android:dependency="lockscreen_sounds_enabled"
             android:title="@string/themes_unlock_sound_title"
             android:defaultValue="/product/media/audio/ui/Unlock.ogg" />
     </PreferenceCategory>

@@ -212,6 +212,7 @@ class SoundPickerPreference @JvmOverloads constructor(
             holder.title.setTextColor(resolveTextColorPrimary(ctx))
             holder.itemView.isActivated = (value == selectedValue)
 
+            holder.playButton.visibility = if (value == "silent") View.GONE else View.VISIBLE
             holder.playButton.setImageResource(
                 if (isPlaying) android.R.drawable.ic_media_pause
                 else android.R.drawable.ic_media_play

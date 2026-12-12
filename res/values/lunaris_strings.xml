@@ -3304,4 +3304,6 @@
     <string name="lock_sound_follow_media_summary">Turn off to set separate lock and unlock levels relative to system volume</string>
     <string name="lock_sound_volume">Lock volume</string>
     <string name="unlock_sound_volume">Unlock volume</string>
+    <string name="system_blur_effects_without_blur">Keep effects when blur is off</string>
+    <string name="system_blur_effects_without_blur_summary">Apply tint, rim and glow without blurring the background. Radius takes effect when blur is on.</string>
 </resources>

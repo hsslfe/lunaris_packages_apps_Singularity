@@ -10,6 +10,12 @@
         android:selectable="false"
         settings:searchable="false" />
 
+    <org.lunaris.settings.preferences.GlobalSettingSwitchPreference
+        android:key="ax_blur_effects_without_blur"
+        android:title="@string/system_blur_effects_without_blur"
+        android:summary="@string/system_blur_effects_without_blur_summary"
+        android:defaultValue="false" />
+
     <org.lunaris.settings.preferences.SystemSettingSwitchPreference
         android:key="dialog_blur_enabled"
         android:title="@string/dialog_blur_title"

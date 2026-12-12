@@ -6,12 +6,7 @@
 package org.lunaris.settings.fragments.notifications;
 
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
-import android.graphics.drawable.AnimationDrawable
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
@@ -75,6 +70,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringArrayResource
@@ -84,25 +80,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.android.settings.R
 import com.android.settingslib.spa.framework.theme.SettingsTheme
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.lunaris.settings.utils.BootAnimationUtils;
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.nio.ByteBuffer
-import java.util.Enumeration
-import java.util.regex.Pattern
-import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
 import android.widget.ImageView as AndroidImageView
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.isActive
 
 private const val TAG = "BootAnimationSettings"
 private const val BOOTANIMATION_STYLE_KEY = "persist.sys.bootanimation_style"
@@ -129,7 +121,7 @@ class BootAnimation : Fragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             SettingsTheme {
-                BootAnimationScreen(context = requireContext())
+                BootAnimationScreen(context = requireContext(), lifecycle = viewLifecycleOwner.lifecycle)
             }
         }
     }
@@ -141,14 +133,8 @@ class BootAnimation : Fragment() {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun BootAnimationScreen(context: android.content.Context) {
+private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lifecycle) {
     val scope = rememberCoroutineScope()
-    var previewJob by remember { mutableStateOf<Job?>(null) }
-    DisposableEffect(Unit) {
-    onDispose {
-        previewJob?.cancel()
-    }
-}
     val styleNames = stringArrayResource(R.array.themes_boot_animation_entries).toList()
 
     var selectedIndex by remember {
@@ -160,44 +146,55 @@ private fun BootAnimationScreen(context: android.content.Context) {
     // Bounded by BOOT_ANIMATION_FILES.size (currently 14) — no eviction needed
     val thumbnails = remember { mutableStateMapOf<Int, Drawable?>() }
 
-    // Load thumbnails with bounded concurrency
-    LaunchedEffect(styleNames) {
-        val semaphore = Semaphore(3)
-        styleNames.indices.forEach { index ->
-            launch(Dispatchers.IO) {
-                semaphore.withPermit {
-                    val thumb = loadThumbnailForStyle(context, index)
-                    withContext(Dispatchers.Main) { thumbnails[index] = thumb }
+    var customRevision by remember { mutableIntStateOf(0) }
+    var previewSize by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(lifecycle, styleNames) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                val size = (44 * context.resources.displayMetrics.density).toInt()
+                for (index in styleNames.indices) {
+                    if (index == BootAnimationUtils.STYLE_CUSTOM) continue
+                    val path = BootAnimationUtils.BOOT_ANIMATION_FILES.getOrNull(index) ?: continue
+                    thumbnails[index] = BootPreview.thumbnail(context.resources, File(path), size)
                 }
+                awaitCancellation()
+            } finally {
+                thumbnails.clear()
             }
         }
     }
 
-
-fun loadPreview(index: Int) {
-    previewJob?.cancel() // cancel previous job
-
-    previewJob = scope.launch {
-        isLoadingPreview = true
-        previewDrawable = null
-
-        val drawable = withContext(Dispatchers.IO) {
-            loadDrawableForStyle(context, index)
+    LaunchedEffect(lifecycle, selectedIndex, customRevision, previewSize) {
+        if (previewSize == 0) return@LaunchedEffect
+        val path = BootAnimationUtils.BOOT_ANIMATION_FILES.getOrNull(selectedIndex)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var current: Drawable? = null
+            previewDrawable = null
+            isLoadingPreview = true
+            try {
+                if (path != null) {
+                    delay(80)
+                    BootPreview.play(context.resources, File(path), previewSize) { drawable ->
+                        current = drawable
+                        previewDrawable = drawable
+                        isLoadingPreview = false
+                    }
+                }
+                isLoadingPreview = false
+                awaitCancellation()
+            } finally {
+                (current as? AnimatedImageDrawable)?.stop()
+                if (previewDrawable === current) previewDrawable = null
+            }
         }
-
-        if (!isActive) return@launch // ignore cancelled job
-
-        previewDrawable = drawable
-        isLoadingPreview = false
     }
-}
 
-fun applyStyle(index: Int) {
-    if (index == selectedIndex) return // prevent same tap spam
+    fun applyStyle(index: Int) {
+        if (index == selectedIndex) return
         try {
             SystemProperties.set(BOOTANIMATION_STYLE_KEY, index.toString())
             selectedIndex = index
-            loadPreview(index)
             context.sendBroadcast(Intent(ACTION_BOOTANIM_STYLE_CHANGED))
         } catch (e: Exception) {
             Log.e(TAG, "Failed to set boot animation style", e)
@@ -211,13 +208,15 @@ fun applyStyle(index: Int) {
                 val input: InputStream = context.contentResolver.openInputStream(uri)
                     ?: run { Log.e(TAG, "Could not open stream for $uri"); return@launch }
                 val dest = File(CUSTOM_BOOTANIMATION_FILE).also { it.parentFile?.mkdirs() }
-                FileOutputStream(dest).use { input.copyTo(it) }
-                input.close()
+                input.use { source -> FileOutputStream(dest).use { source.copyTo(it) } }
                 dest.setReadable(true, false)
                 withContext(Dispatchers.Main) {
+                    customRevision++
                     applyStyle(BootAnimationUtils.STYLE_CUSTOM)
                     Toast.makeText(context, R.string.boot_animation_applied, Toast.LENGTH_SHORT).show()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error copying custom boot animation", e)
                 withContext(Dispatchers.Main) {
@@ -232,9 +231,6 @@ fun applyStyle(index: Int) {
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let { handleCustomPick(it) } }
 
-    // Initial load
-    LaunchedEffect(Unit) { loadPreview(selectedIndex) }
-
     Scaffold(containerColor = Color.Transparent) { innerPadding ->
         Column(
             modifier = Modifier
@@ -245,6 +241,7 @@ fun applyStyle(index: Int) {
             // ── Preview card ─────────────────────────────────────────────────
             PreviewCard(
                 previewDrawable = previewDrawable,
+                onPreviewSize = { previewSize = it },
                 isLoading = isLoadingPreview,
                 selectedName = styleNames.getOrElse(selectedIndex) {
                     stringResource(R.string.boot_animation_style_unknown)
@@ -293,6 +290,7 @@ onSelect = { index ->
 @Composable
 private fun PreviewCard(
     previewDrawable: Drawable?,
+    onPreviewSize: (Int) -> Unit,
     isLoading: Boolean,
     selectedName: String,
     modifier: Modifier = Modifier,
@@ -352,6 +350,7 @@ private fun PreviewCard(
                 modifier = Modifier
                     .fillMaxWidth(0.55f)        // narrow like a phone screen
                     .aspectRatio(9f / 16f)
+                    .onSizeChanged { onPreviewSize(maxOf(it.width, it.height)) }
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black),
                 contentAlignment = Alignment.Center,
@@ -562,16 +561,9 @@ private fun AnimationPreviewView(
     modifier: Modifier = Modifier,
 ) {
     DisposableEffect(drawable) {
-        when (drawable) {
-            is AnimatedImageDrawable -> drawable.start()
-            is AnimationDrawable -> drawable.start()
-        }
-        onDispose {
-            when (drawable) {
-                is AnimatedImageDrawable -> drawable.stop()
-                is AnimationDrawable -> drawable.stop()
-            }
-        }
+        val animation = drawable as? AnimatedImageDrawable
+        animation?.start()
+        onDispose { animation?.stop() }
     }
 
     AndroidView(
@@ -584,134 +576,4 @@ private fun AnimationPreviewView(
         update = { it.setImageDrawable(drawable) },
         modifier = modifier,
     )
-}
-
-// ---------------------------------------------------------------------------
-// IO helpers
-// ---------------------------------------------------------------------------
-
-private fun loadDrawableForStyle(context: android.content.Context, index: Int): Drawable? {
-    val zipPath = BootAnimationUtils.BOOT_ANIMATION_FILES.getOrNull(index) ?: return null
-    if (!File(zipPath).exists()) {
-        Log.w(TAG, "Boot animation zip not found for style $index: $zipPath")
-        return null
-    }
-    return if (BootAnimationUtils.isAnimatedImageStyle(index))
-        loadAnimatedImageFromZip(zipPath) ?: loadFramesFromPath(context, zipPath)
-    else
-        loadFramesFromPath(context, zipPath)
-}
-
-private fun loadFramesFromPath(context: android.content.Context, zipPath: String): AnimationDrawable? {
-    val original = BootAnimationUtils.getBootAnimationFramesFromPath(context, zipPath)
-    if (original == null || original.numberOfFrames == 0) return null
-    return AnimationDrawable().apply {
-        for (i in 0 until original.numberOfFrames) {
-            addFrame(original.getFrame(i)!!, original.getDuration(i).let {
-                if (it < 16) 1000 / 60 else it
-            })
-        }
-        isOneShot = false
-    }
-}
-
-private fun loadAnimatedImageFromZip(zipPath: String?): Drawable? {
-    if (zipPath == null) return null
-    val file = File(zipPath)
-    if (!file.exists()) return null
-    return runCatching {
-        ZipFile(file).use { zf ->
-            val entries: Enumeration<out ZipEntry> = zf.entries()
-            while (entries.hasMoreElements()) {
-                val entry = entries.nextElement()
-                val name = entry.name.lowercase()
-                if (!name.contains("/") && (name.endsWith(".webp") || name.endsWith(".gif"))) {
-                    zf.getInputStream(entry).use { stream ->
-                        val bytes = stream.readBytes()
-                        val src = ImageDecoder.createSource(ByteBuffer.wrap(bytes))
-                        return ImageDecoder.decodeDrawable(src) { decoder, _, _ ->
-                            decoder.setPostProcessor(null)
-                        }
-                    }
-                }
-            }
-            null
-        }
-    }.getOrElse { e ->
-        Log.e(TAG, "Failed to load animated image from zip", e)
-        null
-    }
-}
-
-private fun loadThumbnailForStyle(context: android.content.Context, index: Int): Drawable? {
-    val zipPath = BootAnimationUtils.BOOT_ANIMATION_FILES.getOrNull(index) ?: return null
-    val zipFile = File(zipPath)
-    if (!zipFile.exists()) return null
-
-    return runCatching {
-        ZipFile(zipFile).use { zf ->
-            if (BootAnimationUtils.isAnimatedImageStyle(index)) {
-                val entries = zf.entries()
-                while (entries.hasMoreElements()) {
-                    val entry = entries.nextElement()
-                    val name = entry.name.lowercase()
-                    if (!name.contains("/") &&
-                        (name.endsWith(".webp") || name.endsWith(".gif"))
-                    ) {
-                        zf.getInputStream(entry).use { stream ->
-                            val bytes = stream.readBytes()
-                            val src = ImageDecoder.createSource(ByteBuffer.wrap(bytes))
-                            return ImageDecoder.decodeDrawable(src) { dec, _, _ ->
-                                dec.setPostProcessor(null)
-                            }
-                        }
-                    }
-                }
-                return null
-            }
-
-            // PNG/JPG frame-based: find a meaningful first frame
-            val framePattern = Pattern.compile(
-                "part\\d+/.*\\.(png|jpg)$", Pattern.CASE_INSENSITIVE,
-            )
-            val frameNames = zf.entries().asSequence()
-                .map { it.name }
-                .filter { framePattern.matcher(it).matches() }
-                .sorted()
-                .toList()
-
-            for (name in frameNames) {
-                val entry = zf.getEntry(name) ?: continue
-                val bitmap = zf.getInputStream(entry).use { BitmapFactory.decodeStream(it) }
-                    ?: continue
-                if (isMeaningfulFrame(bitmap)) {
-                    return BitmapDrawable(context.resources, bitmap)
-                }
-            }
-            null
-        }
-    }.getOrElse { e ->
-        Log.e(TAG, "Failed to load thumbnail for style $index", e)
-        null
-    }
-}
-
-/**
- * Returns true when at least 5% of sampled pixels are non-transparent
- * and not near-black — skips blank/all-black intro frames.
- */
-private fun isMeaningfulFrame(bitmap: Bitmap): Boolean {
-    val step = maxOf(1, minOf(bitmap.width, bitmap.height) / 10)
-    var nonEmpty = 0
-    var total = 0
-    for (x in 0 until bitmap.width step step) {
-        for (y in 0 until bitmap.height step step) {
-            val px = bitmap.getPixel(x, y)
-            val a = (px shr 24) and 0xff
-            val rgb = (px shr 16 and 0xff) + (px shr 8 and 0xff) + (px and 0xff)
-            if (a > 20 && rgb > 30) nonEmpty++
-            total++
-        }
-    }
-    return total > 0 && nonEmpty.toFloat() / total > 0.05f
 }

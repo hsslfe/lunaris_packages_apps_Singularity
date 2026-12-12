@@ -135,4 +135,6 @@
     <string name="now_bar_expanded_wallpaper_dim_amount">Wallpaper dimness</string>
     <string name="hide_duplicate_media_activities_title">Hide duplicate media activities</string>
     <string name="hide_duplicate_media_activities_summary">Prevent duplicate playback activities in Now Bar, Dynamic Bar and Lunaris Island</string>
+    <string name="now_bar_hide_notification_content">Hide notification content</string>
+    <string name="now_bar_hide_notification_content_summary">Hide sender names, messages and profile pictures until the device is unlocked.</string>
 </resources>

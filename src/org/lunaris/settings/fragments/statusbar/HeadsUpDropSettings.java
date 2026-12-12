@@ -37,12 +37,6 @@ public class HeadsUpDropSettings extends SettingsPreferenceFragment
     private Preference mCustomX;
 
     @Override
-    public void onViewCreated(android.view.View view, Bundle state) {
-        super.onViewCreated(view, state);
-        org.lunaris.settings.fragments.preview.PreviewPanel.install(this, "lunaris_heads_up_drop_style", null);
-    }
-
-    @Override
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
         addPreferencesFromResource(R.xml.heads_up_drop_settings);

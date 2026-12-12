@@ -60,7 +60,7 @@ class EdgeLightPreviewView @JvmOverloads constructor(
     private var rainbow = false
     private var color = Color.WHITE
     private val cornerRadii = FloatArray(8) {
-        (12f * resources.displayMetrics.density -
+        (resources.getDimension(R.dimen.edge_light_preview_shell_corner_radius) -
             resources.getDimension(R.dimen.edge_light_preview_shell_content_inset)).coerceAtLeast(0f)
     }
 
@@ -105,23 +105,14 @@ class EdgeLightPreviewView @JvmOverloads constructor(
         else stopAnimations()
     }
 
-    private var draft: Map<String, Any> = emptyMap()
-
-    fun preview(values: Map<String, Any>, last: String?) {
-        draft = values
-        if (last != null && last in PULSE_COUNT_KEYS) previewCountKey = last
-        mainHandler.removeCallbacks(refresh)
-        mainHandler.post(refresh)
-    }
-
     private fun readSettingsAndStart() {
         stopAnimations()
         if (!isAttachedToWindow || !isShown || windowVisibility != View.VISIBLE) return
         val resolver = context.contentResolver
         fun int(key: String, default: Int) =
-            draft[key] as? Int ?: Settings.System.getIntForUser(resolver, key, default, UserHandle.USER_CURRENT)
+            Settings.System.getIntForUser(resolver, key, default, UserHandle.USER_CURRENT)
         fun string(key: String, default: String) =
-            draft[key] as? String ?: Settings.System.getStringForUser(resolver, key, UserHandle.USER_CURRENT) ?: default
+            Settings.System.getStringForUser(resolver, key, UserHandle.USER_CURRENT) ?: default
         strokeWidth = int("edge_light_stroke_width", 8).coerceIn(2, 32)
         pulseCount = int(previewCountKey, int("edge_light_pulse_count", 3)).coerceIn(1, 5)
         speed = int("edge_light_animation_speed", 100).coerceIn(25, 200)

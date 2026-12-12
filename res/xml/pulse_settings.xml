@@ -82,7 +82,7 @@
         android:defaultValue="0"
         android:dependency="lockscreen_pulse_enabled" />
 
-    <org.lunaris.settings.fragments.preview.PreviewSwitch
+    <org.lunaris.settings.preferences.SecureSettingSwitchPreference
         android:key="pulse_rounded_bars"
         android:title="@string/pulse_rounded_bars_title"
         android:summary="@string/pulse_rounded_bars_summary"

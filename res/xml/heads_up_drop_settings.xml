@@ -64,7 +64,7 @@
             android:defaultValue="0"
             android:dependency="lunaris_heads_up_drop_enabled" />
 
-        <org.lunaris.settings.fragments.preview.PreviewSwitch
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
             android:key="lunaris_heads_up_drop_exit"
             android:title="@string/heads_up_drop_exit_title"
             android:summary="@string/heads_up_drop_exit_summary"

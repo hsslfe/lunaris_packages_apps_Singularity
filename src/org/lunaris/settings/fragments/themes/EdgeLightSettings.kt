@@ -25,13 +25,6 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
         override fun onChange(selfChange: Boolean) { updateControls() }
     }
 
-    override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        org.lunaris.settings.fragments.preview.PreviewPanel.install(this, "edge_light_style") {
-            updateControls()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         migrateTriggerSettings()
@@ -76,11 +69,17 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
     }
 
     private fun updateControls() {
-        fun option(key: String) = findPreference<androidx.preference.ListPreference>(key)?.value
-        val style = EdgeLightRenderer.normalizeStyle(option("edge_light_style") ?: "default")
+        val resolver = requireContext().contentResolver
+        val style = EdgeLightRenderer.normalizeStyle(Settings.System.getStringForUser(
+            resolver, "edge_light_style", UserHandle.USER_CURRENT,
+        ))
         val design = EdgeLightRenderer.isDesign(style)
-        val mode = option("edge_light_color_mode")
-        val effect = EdgeLightRenderer.normalizeEffect(option("edge_light_animation_effect") ?: "none")
+        val mode = Settings.System.getStringForUser(
+            resolver, "edge_light_color_mode", UserHandle.USER_CURRENT,
+        )
+        val effect = EdgeLightRenderer.normalizeEffect(Settings.System.getStringForUser(
+            resolver, "edge_light_animation_effect", UserHandle.USER_CURRENT,
+        ))
         fun show(key: String, visible: Boolean) {
             findPreference<Preference>(key)?.isVisible = visible
         }

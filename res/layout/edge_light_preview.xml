@@ -20,14 +20,14 @@
         android:layoutDirection="ltr">
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="74dp"
-            android:layout_height="152dp"
+            android:layout_width="@dimen/phone_preview_screen_width"
+            android:layout_height="@dimen/phone_preview_screen_height"
             android:layout_gravity="start|center"
             android:padding="@dimen/edge_light_preview_shell_content_inset"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/edge_light_preview_shell_corner_radius"
             app:cardElevation="2dp"
             app:strokeColor="@color/edge_light_preview_shell_stroke"
-            app:strokeWidth="1dp">
+            app:strokeWidth="3dp">
 
             <FrameLayout
                 android:layout_width="match_parent"
@@ -51,6 +51,14 @@
             </FrameLayout>
 
         </com.google.android.material.card.MaterialCardView>
+
+        <include
+            layout="@layout/phone_preview_right_hardware_strip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center"
+            android:layout_marginStart="@dimen/phone_preview_screen_width"
+            android:translationX="@dimen/phone_preview_hardware_translation_x" />
 
     </FrameLayout>
 

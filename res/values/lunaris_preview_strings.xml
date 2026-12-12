@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="lunaris_preview_replay">Replay preview</string>
-    <string name="lunaris_preview_message">Maya · On my way</string>
-    <string name="lunaris_preview_shuffle">Shuffle</string>
-    <string name="lunaris_preview_shuffle_summary">Use a different effect each time the screen turns off</string>
-    <string name="lunaris_preview_quick">Quick</string>
-    <string name="lunaris_preview_speed">Speed</string>
-</resources>

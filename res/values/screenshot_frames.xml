@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shot_frames_title">Screenshot frames</string>
+    <string name="shot_frames_summary">Choose a device frame for your screenshots</string>
+    <string name="shot_frames_auto">Apply frame</string>
+    <string name="shot_frames_description">Use the selected frame for new screenshots</string>
+    <string name="shot_frames_more">More customization</string>
+    <string name="shot_frames_details">Frame style, device name and export</string>
+    <string name="shot_frames_categories">Categories</string>
+    <string name="shot_frames_all">All</string>
+    <string name="shot_frames_rear">Show the back of the phone</string>
+    <string name="shot_frames_rear_info">Available for iPhone frames</string>
+    <string name="shot_frames_caption">Include device name in screenshot</string>
+    <string name="shot_frames_margin">Add space around the frame</string>
+    <string name="shot_frames_background">Export background</string>
+    <string name="shot_frames_clear">Transparent</string>
+    <string name="shot_frames_black">Black</string>
+    <string name="shot_frames_white">White</string>
+    <string name="shot_frames_error">Couldn’t load screenshot frames</string>
+    <string name="shot_frames_write_error">Couldn’t save frame settings</string>
+</resources>

@@ -39,6 +39,7 @@ import java.util.List;
 
 import lineageos.providers.LineageSettings;
 
+import com.android.internal.util.lunaris.ScreenshotFrames;
 import com.android.internal.util.lunaris.VibrationUtils;
 
 import static org.lineageos.internal.util.DeviceKeysConstants.*;
@@ -79,6 +80,10 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        GlobalSettingPrimarySwitchPreference frames = findPreference(ScreenshotFrames.ENABLED);
+        if (frames != null) {
+            frames.loadValue();
+        }
         GlobalSettingPrimarySwitchPreference sensorBlock = findPreference("sensor_block");
         if (sensorBlock != null) {
             sensorBlock.loadValue();

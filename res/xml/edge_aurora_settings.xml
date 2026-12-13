@@ -28,6 +28,11 @@
         <Preference android:key="add_app" android:title="@string/edge_aurora_add_app" />
         <Preference android:key="add_group" android:title="@string/edge_aurora_add_group"
             android:summary="@string/edge_aurora_group_summary" />
+        <com.android.settingslib.PrimarySwitchPreference
+            android:key="edge_aurora_all_apps"
+            android:title="@string/edge_aurora_all_apps"
+            android:summary="@string/edge_aurora_all_apps_summary"
+            android:persistent="false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/edge_aurora_interaction">

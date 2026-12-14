@@ -27,13 +27,14 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +44,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -77,9 +80,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
@@ -127,6 +132,7 @@ class BootAnimation : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View = ComposeView(requireContext()).apply {
+        isNestedScrollingEnabled = true
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             SettingsTheme {
@@ -240,18 +246,22 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let { handleCustomPick(it) } }
 
+    val listState = rememberLazyListState()
+    // Let the host Settings app bar consume the first part of the swipe on either surface.
+    val toolbarScroll = rememberNestedScrollInteropConnection()
     Scaffold(containerColor = Color.Transparent) { innerPadding ->
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .navigationBarsPadding()
+                .nestedScroll(toolbarScroll)
+                .padding(top = 8.dp)
                 .padding(horizontal = 16.dp),
         ) {
-            // Keep the previous 9:16 viewport close to its original size on phones.
-            // Reserve room for full-size choices even in landscape and split screen.
-            val phoneHeight = minOf(320.dp, maxHeight * 0.55f, maxWidth * 0.9f)
+            val fullHeight = dimensionResource(R.dimen.phone_preview_screen_height)
+            val fullWidth = dimensionResource(R.dimen.phone_preview_screen_width)
+            val available = maxHeight + 8.dp
+            val reserve = minOf(available / 2f, 144.dp)
+            val phoneScale = ((available - reserve) / (fullHeight + 16.dp)).coerceIn(0f, 1f)
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -260,10 +270,13 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
                     previewDrawable = previewDrawable,
                     onPreviewSize = { previewSize = it },
                     isLoading = isLoadingPreview,
-                    modifier = Modifier.height(phoneHeight).aspectRatio(9f / 16f),
+                    modifier = Modifier
+                        .size(fullWidth * phoneScale, fullHeight * phoneScale)
+                        .scrollable(listState, Orientation.Vertical, reverseDirection = true),
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 StyleSelectorCard(
+                    listState = listState,
                     styleNames = styleNames,
                     selectedIndex = selectedIndex,
                     thumbnails = thumbnails,
@@ -277,7 +290,10 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
                             applyStyle(index)
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                        .padding(bottom = innerPadding.calculateBottomPadding())
+                        .consumeWindowInsets(innerPadding)
+                        .navigationBarsPadding(),
                 )
             }
         }
@@ -355,6 +371,7 @@ private fun BootPhonePreview(
 
 @Composable
 private fun StyleSelectorCard(
+    listState: LazyListState,
     styleNames: List<String>,
     selectedIndex: Int,
     thumbnails: Map<Int, Drawable?>,
@@ -368,6 +385,7 @@ private fun StyleSelectorCard(
         tonalElevation = 0.dp,
     ) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             // Allow the last Custom row to clear the rounded corners and gesture area.
             contentPadding = PaddingValues(bottom = 32.dp),

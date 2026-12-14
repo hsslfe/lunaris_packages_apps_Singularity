@@ -25,8 +25,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,10 +70,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -232,170 +239,112 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
     ) { uri -> uri?.let { handleCustomPick(it) } }
 
     Scaffold(containerColor = Color.Transparent) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
         ) {
-            // ── Preview card ─────────────────────────────────────────────────
-            PreviewCard(
-                previewDrawable = previewDrawable,
-                onPreviewSize = { previewSize = it },
-                isLoading = isLoadingPreview,
-                selectedName = styleNames.getOrElse(selectedIndex) {
-                    stringResource(R.string.boot_animation_style_unknown)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 16.dp),
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // ── Style selector list ───────────────────────────────────────────
-            StyleSelectorCard(
-                styleNames = styleNames,
-                selectedIndex = selectedIndex,
-                thumbnails = thumbnails,
-onSelect = { index ->
-
-    val now = System.currentTimeMillis()
-    if (now - lastClickTime < 250) return@StyleSelectorCard
-    lastClickTime = now
-
-    if (index == BootAnimationUtils.STYLE_CUSTOM) {
-        fileLauncher.launch(arrayOf("application/zip"))
-    } else {
-        applyStyle(index)
-    }
-},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1100.dp)
-                    .padding(horizontal = 16.dp),
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
+            // Keep the previous 9:16 viewport close to its original size on phones.
+            // Reserve room for full-size choices even in landscape and split screen.
+            val phoneHeight = minOf(320.dp, maxHeight * 0.55f, maxWidth * 0.9f)
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                BootPhonePreview(
+                    previewDrawable = previewDrawable,
+                    onPreviewSize = { previewSize = it },
+                    isLoading = isLoadingPreview,
+                    modifier = Modifier.height(phoneHeight).aspectRatio(9f / 16f),
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                StyleSelectorCard(
+                    styleNames = styleNames,
+                    selectedIndex = selectedIndex,
+                    thumbnails = thumbnails,
+                    onSelect = { index ->
+                        val now = System.currentTimeMillis()
+                        if (now - lastClickTime < 250) return@StyleSelectorCard
+                        lastClickTime = now
+                        if (index == BootAnimationUtils.STYLE_CUSTOM) {
+                            fileLauncher.launch(arrayOf("application/zip"))
+                        } else {
+                            applyStyle(index)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+            }
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// Preview card — clean, no tinted background
-// ---------------------------------------------------------------------------
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun PreviewCard(
+private fun BootPhonePreview(
     previewDrawable: Drawable?,
     onPreviewSize: (Int) -> Unit,
     isLoading: Boolean,
-    selectedName: String,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 0.dp,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // Header row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Animation,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(R.string.boot_animation_preview_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = selectedName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+    val stroke = colorResource(R.color.edge_light_preview_shell_stroke)
+    val corner = dimensionResource(R.dimen.edge_light_preview_shell_corner_radius)
+    val hole = dimensionResource(R.dimen.edge_light_preview_punchhole_size)
+    val holeTop = dimensionResource(R.dimen.edge_light_preview_punchhole_margin_top)
+    val strip = dimensionResource(R.dimen.phone_preview_hardware_strip_width)
+    val keyHeight = dimensionResource(R.dimen.phone_preview_hardware_power_height)
+    val volumeHeight = dimensionResource(R.dimen.phone_preview_hardware_volume_height)
+    val keyOffset = dimensionResource(R.dimen.phone_preview_hardware_power_above_volume_dy)
+    val referenceHeight = dimensionResource(R.dimen.phone_preview_screen_height)
+    val shape = RoundedCornerShape(corner)
+    Box(
+        modifier = modifier
+            .drawBehind {
+                val scale = size.height / referenceHeight.toPx()
+                val volumeTop = (size.height - volumeHeight.toPx() * scale) / 2f
+                val x = size.width + 1.dp.toPx()
+                val width = strip.toPx()
+                val radius = CornerRadius(width / 2f, width / 2f)
+                drawRoundRect(
+                    color = stroke,
+                    topLeft = Offset(x, volumeTop),
+                    size = Size(width, volumeHeight.toPx() * scale),
+                    cornerRadius = radius,
+                )
+                drawRoundRect(
+                    color = stroke,
+                    topLeft = Offset(x, volumeTop + keyOffset.toPx() * scale),
+                    size = Size(width, keyHeight.toPx() * scale),
+                    cornerRadius = radius,
+                )
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Preview viewport — phone-ish 9:16 cropped to a reasonable height
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.55f)        // narrow like a phone screen
-                    .aspectRatio(9f / 16f)
-                    .onSizeChanged { onPreviewSize(maxOf(it.width, it.height)) }
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.Black),
-                contentAlignment = Alignment.Center,
-            ) {
-                AnimatedContent(
-                    targetState = isLoading to previewDrawable,
-                    transitionSpec = {
-                        fadeIn(tween(300)) togetherWith fadeOut(tween(200))
-                    },
-                    label = "preview",
-                ) { (loading, drawable) ->
-                    when {
-                        loading -> LoadingIndicator(modifier = Modifier.size(36.dp))
-                        drawable != null -> AnimationPreviewView(
-                            drawable = drawable,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        else -> Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxSize(),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Animation,
-                                contentDescription = null,
-                                modifier = Modifier.size(32.dp),
-                                tint = Color.White.copy(alpha = 0.3f),
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = stringResource(R.string.boot_animation_no_preview),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.3f),
-                            )
-                        }
-                    }
-                }
+            .clip(shape)
+            .background(Color.Black)
+            .border(3.dp, stroke, shape)
+            .padding(3.dp)
+            .onSizeChanged { onPreviewSize(maxOf(it.width, it.height)) },
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(
+            targetState = isLoading to previewDrawable,
+            transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) },
+            label = "preview",
+        ) { (loading, drawable) ->
+            when {
+                loading -> LoadingIndicator(modifier = Modifier.size(36.dp))
+                drawable != null -> AnimationPreviewView(drawable, Modifier.fillMaxSize())
+                else -> Icon(
+                    imageVector = Icons.Outlined.Animation,
+                    contentDescription = stringResource(R.string.boot_animation_no_preview),
+                    modifier = Modifier.size(32.dp),
+                    tint = Color.White.copy(alpha = 0.3f),
+                )
             }
         }
+        Box(
+            Modifier.align(Alignment.TopCenter).padding(top = holeTop)
+                .size(hole).background(stroke, CircleShape),
+        )
     }
 }
-
-// ---------------------------------------------------------------------------
-// Style selector — M3 list inside a card, radio buttons, no thumbnails
-// ---------------------------------------------------------------------------
 
 @Composable
 private fun StyleSelectorCard(
@@ -411,7 +360,7 @@ private fun StyleSelectorCard(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             styleNames.forEachIndexed { index, name ->
                 StyleListItem(
                     name = name,

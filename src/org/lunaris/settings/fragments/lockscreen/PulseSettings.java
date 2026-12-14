@@ -30,6 +30,7 @@ import org.lunaris.settings.utils.DeviceUtils;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
+import com.android.settingslib.widget.LayoutPreference;
 import com.android.settings.SettingsPreferenceFragment;
 
 import com.android.internal.util.lunaris.VibrationUtils;
@@ -59,11 +60,27 @@ public class PulseSettings extends SettingsPreferenceFragment implements
     private SecureSettingListPreference mPulseCaptureMode;
     private SecureSettingColorPickerPreference mPulseCustomColor;
 
+    private PulsePreviewView mPreview;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        mPreview.setPreviewActive(true);
+    }
+
+    @Override
+    public void onPause() {
+        mPreview.setPreviewActive(false);
+        super.onPause();
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         addPreferencesFromResource(R.xml.pulse_settings);
+        LayoutPreference card = findPreference("pulse_live_preview");
+        mPreview = card.findViewById(R.id.pulse_preview_view);
 
         mPulseShowOnMediaPlayer = findPreference(KEY_PULSE_SHOW_ON_MEDIA_PLAYER);
         mPulseShowOnAmbient = findPreference(KEY_PULSE_SHOW_ON_AMBIENT);

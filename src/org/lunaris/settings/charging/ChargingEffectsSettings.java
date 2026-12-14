@@ -271,8 +271,9 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         boolean on = value(KEY_ENABLED) != 0;
         int style = Math.max(0, Math.min(EFFECTS.length - 1, value(KEY_STYLE)));
         boolean images = style >= 8;
-        mName.setText(on ? getString(EFFECTS[style]) : getString(R.string.charging_effects_off));
-        mCredit.setText(getString(R.string.charging_effects_credit, style + 1, EFFECTS.length));
+        mName.setText(EFFECTS[style]);
+        mCredit.setText(on ? getString(R.string.charging_effects_credit, style + 1, EFFECTS.length)
+                : getString(R.string.charging_effects_preview_only));
         for (int i = 0; i < mEffectChips.size(); i++) {
             mUi.setChip(mEffectChips.get(i), i == style, mSurface);
         }
@@ -298,7 +299,6 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
                 || style == ChargingAnimationView.STYLE_NEBULA) {
             slider(R.string.charging_effects_glow, KEY_GLOW, 0, 100, 10);
         }
-        requireView().findViewById(R.id.effects_options).setAlpha(on ? 1f : 0.45f);
         boolean pending = !Arrays.equals(mValues, mApplied);
         mApply.setEnabled(pending);
         mApply.setText(pending ? R.string.charging_apply : R.string.charging_applied);
@@ -346,12 +346,8 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
     }
 
     private void play() {
+        if (!isResumed()) return;
         mStage.setStatus(getString(R.string.charging_effects_status, ChargingUi.batteryLevel(requireContext())));
-        if (value(KEY_ENABLED) == 0) {
-            mStage.setEffect(null);
-            mPreview = null;
-            return;
-        }
         boolean attach = mPreview == null;
         if (attach) mPreview = new ChargingAnimationView(requireContext());
         ChargingAnimationView view = mPreview;

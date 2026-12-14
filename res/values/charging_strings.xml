@@ -74,4 +74,5 @@
     <string name="charging_effect_geoflow">Geoflow</string>
     <string name="charging_effect_image_flow">Image flow</string>
     <string name="charging_effect_image_lines">Image lines</string>
+    <string name="charging_effects_preview_only">Preview only · Charging effects are off</string>
 </resources>

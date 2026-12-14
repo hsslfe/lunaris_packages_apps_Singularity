@@ -155,6 +155,16 @@
             android:defaultValue="false"
             android:fragment="org.lunaris.settings.fragments.lockscreen.NowplayingSettings" />
 
+        <Preference
+            android:key="lockscreen_charging_animation_picker"
+            android:title="@string/charging_animation_title"
+            android:fragment="org.lunaris.settings.charging.ChargingAnimationSettings" />
+
+        <Preference
+            android:key="lockscreen_charging_effects"
+            android:title="@string/charging_effect_title"
+            android:fragment="org.lunaris.settings.charging.ChargingEffectsSettings" />
+
         <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="lockscreen_battery_info"
             android:title="@string/lockscreen_battery_info_title"

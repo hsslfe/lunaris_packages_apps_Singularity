@@ -30,19 +30,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FolderOpen
@@ -240,7 +242,12 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
 
     Scaffold(containerColor = Color.Transparent) { innerPadding ->
         BoxWithConstraints(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp),
         ) {
             // Keep the previous 9:16 viewport close to its original size on phones.
             // Reserve room for full-size choices even in landscape and split screen.
@@ -360,10 +367,14 @@ private fun StyleSelectorCard(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            styleNames.forEachIndexed { index, name ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            // Allow the last Custom row to clear the rounded corners and gesture area.
+            contentPadding = PaddingValues(bottom = 32.dp),
+        ) {
+            items(count = styleNames.size, key = { it }) { index ->
                 StyleListItem(
-                    name = name,
+                    name = styleNames[index],
                     isSelected = selectedIndex == index,
                     isCustom = index == BootAnimationUtils.STYLE_CUSTOM,
                     thumbnail = thumbnails[index],

@@ -62,6 +62,7 @@ import org.lunaris.settings.utils.StatusBarLogoImageUtils;
 import lineageos.preference.LineageSystemSettingListPreference;
 import lineageos.providers.LineageSettings;
 
+import com.android.internal.util.lunaris.OmniJawsClient;
 import com.android.internal.util.lunaris.VibrationUtils;
 
 import java.util.List;
@@ -118,6 +119,14 @@ public class StatusBar extends SettingsPreferenceFragment implements
         Context mContext = getActivity().getApplicationContext();
 
         final PreferenceScreen prefScreen = getPreferenceScreen();
+
+        ListPreference weather = findPreference("status_bar_weather");
+        Preference position = findPreference("status_bar_weather_position");
+        position.setVisible(!"0".equals(weather.getValue()));
+        weather.setOnPreferenceChangeListener((preference, value) -> {
+            position.setVisible(!"0".equals(value));
+            return true;
+        });
 
         mBatteryStyle = findPreference(LineageSettings.System.STATUS_BAR_BATTERY_STYLE);
         mBatteryStyle.setOnPreferenceChangeListener(this);
@@ -199,6 +208,21 @@ public class StatusBar extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        Preference service = findPreference("sb_weather_service");
+        final android.content.pm.PackageManager pm = requireContext().getPackageManager();
+        Intent settings = new Intent(Intent.ACTION_MAIN).setClassName(
+                OmniJawsClient.SERVICE_PACKAGE, "org.omnirom.omnijaws.ui.WeatherSettingsActivity");
+        if (settings.resolveActivityInfo(pm, 0) == null) {
+            settings = OmniJawsClient.get().getSettingsIntent();
+        }
+        boolean available = settings.resolveActivityInfo(pm, 0) != null;
+        service.setEnabled(available);
+        service.setIntent(available ? settings : null);
+        service.setSummary(available ? R.string.sb_weather_service_summary
+                : R.string.sb_weather_service_missing);
+        findPreference("status_bar_weather").setEnabled(available);
+        findPreference("status_bar_weather_position").setEnabled(available);
+
         final ContentResolver resolver = requireContext().getContentResolver();
         final int style = Settings.System.getIntForUser(resolver, NEON_RING_ENABLED,
                 0, UserHandle.USER_CURRENT) != 0 ? STYLE_NEON_RING :
@@ -458,6 +482,10 @@ public class StatusBar extends SettingsPreferenceFragment implements
                 public List<String> getNonIndexableKeys(Context context) {
                     List<String> keys = super.getNonIndexableKeys(context);
 
+                    if (Settings.System.getIntForUser(context.getContentResolver(),
+                            "status_bar_weather", 0, UserHandle.USER_CURRENT) == 0) {
+                        keys.add("status_bar_weather_position");
+                    }
                     if (!TelephonyUtils.isVoiceCapable(context)) {
                         keys.add(COLOROS_IMS_ICONS);
                         keys.add(CARRIER_NAME);

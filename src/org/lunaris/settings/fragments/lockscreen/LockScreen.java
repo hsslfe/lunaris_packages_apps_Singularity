@@ -33,8 +33,6 @@ import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
-import org.lunaris.settings.charging.ChargingAnimationSettings;
-import org.lunaris.settings.charging.ChargingEffectsSettings;
 import org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference;
 import org.lunaris.settings.preferences.SecureSettingSeekBarPreference;
 import org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference;
@@ -231,10 +229,6 @@ public class LockScreen extends SettingsPreferenceFragment
     @Override
     public void onResume() {
         super.onResume();
-        Preference animation = findPreference("lockscreen_charging_animation_picker");
-        Preference effects = findPreference("lockscreen_charging_effects");
-        if (animation != null) animation.setSummary(ChargingAnimationSettings.currentName(requireContext()));
-        if (effects != null) effects.setSummary(ChargingEffectsSettings.summary(requireContext()));
         LockscreenBarSettings.resolveConflict(getContentResolver());
         if (mNowBar != null) {
             mNowBar.loadValue();

@@ -20,7 +20,7 @@ import kotlin.math.sin
 /** Feed a synthetic beat to SystemUI's renderer without starting audio capture or haptics. */
 class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, attrs), PulseRenderSettings {
     private val keys = arrayOf(
-        "pulse_renderer", "pulse_color", "pulse_custom_color", "pulse_rounded_bars",
+        "lockscreen_pulse_enabled", "pulse_renderer", "pulse_color", "pulse_custom_color", "pulse_rounded_bars",
         "pulse_bar_count", "pulse_height_multiplier", "pulse_capture_mode",
         "pulse_show_when_unlocked", "pulse_above_navigation_bar", "media_player_pulse_enabled"
     )
@@ -29,10 +29,11 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
     private val handle = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
-            if (renderer != null) refresh()
+            if (observing) refresh()
         }
     }
     private var renderer: PulseRenderer? = null
+    private var observing = false
     private var resumed = false
     private var visible = false
     private var mode = "solid"
@@ -64,7 +65,8 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
 
     private fun updatePlayback() {
         val active = resumed && visible && isAttachedToWindow
-        if (active == (renderer != null)) return
+        if (active == observing) return
+        observing = active
         if (active) {
             keys.forEach {
                 context.contentResolver.registerContentObserver(Secure.getUriFor(it), false, observer)
@@ -74,6 +76,7 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
             context.contentResolver.unregisterContentObserver(observer)
             renderer?.cleanup()
             renderer = null
+            invalidate()
         }
     }
 
@@ -101,9 +104,9 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
             resources.getString(label, labels[index])
         // Some styles cache geometry and paint caps when first sized.
         renderer?.cleanup()
-        renderer = PulseRenderer(context, this).also {
+        renderer = if (isPulseEnabled()) PulseRenderer(context, this).also {
             it.onMediaColorsChanged(context.getColor(android.R.color.system_accent2_200))
-        }
+        } else null
         invalidate()
     }
 
@@ -139,7 +142,7 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
             2 * dp, 2 * dp, handle)
     }
 
-    override fun isPulseEnabled() = true
+    override fun isPulseEnabled() = Secure.getInt(context.contentResolver, "lockscreen_pulse_enabled", 0) != 0
     override fun getStyleMode() = mode
     override fun getColorMode() = palette
     override fun getCustomColor() = tint

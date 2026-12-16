@@ -238,7 +238,7 @@ private fun Preview(frame: Frames.Frame, options: Options, modifier: Modifier) {
         contentAlignment = Alignment.Center
     ) {
         image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
-        if (failed) Text(stringResource(R.string.shot_frames_error), color = Color.WHITE)
+        if (failed) Text(stringResource(R.string.shot_frames_error), color = Color.White)
     }
 }
 

@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -244,7 +245,7 @@ private fun Preview(frame: Frames.Frame, options: Options, modifier: Modifier) {
 
 @Composable
 private fun panel() = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-    .background(colorResource(R.color.settingslib_materialColorSurfaceBright))
+    .background(colorResource(if (isSystemInDarkTheme()) android.R.color.system_surface_bright_dark else android.R.color.system_surface_bright_light))
 
 @Composable
 private fun FrameControls(enabled: Boolean, change: (Boolean) -> Unit, openMore: () -> Unit) {

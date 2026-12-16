@@ -36,6 +36,7 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
     private var picker: AlertDialog? = null
     private val switches = mapOf(
         "enabled" to false,
+        "camera_ring" to true,
         "shuffle" to false,
         "lock" to true,
         "separate" to false,
@@ -195,6 +196,7 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
         val ctx = requireContext()
         val d = resources.displayMetrics.density
         val gap = (8 * d).toInt()
+        val showCameraRing = enabled("camera_ring")
         val list = GridView(ctx).apply {
             numColumns = 3
             horizontalSpacing = gap
@@ -221,7 +223,7 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
                     if (id == selected()) setStroke((2*d).toInt(),
                         ctx.getColor(android.R.color.system_accent1_200))
                 }
-                item.thumbnail(id)
+                item.thumbnail(id, showCameraRing)
                 return item
             }
         }

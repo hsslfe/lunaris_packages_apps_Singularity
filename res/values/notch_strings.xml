@@ -7,6 +7,8 @@
     <string name="lunaris_notch_enabled">Enable notch style</string>
     <string name="lunaris_notch_art">Decoration</string>
     <string name="lunaris_notch_style">Notch design</string>
+    <string name="lunaris_notch_camera_ring">Show notch ring</string>
+    <string name="lunaris_notch_camera_ring_summary">Show the inner ring around the camera on supported designs</string>
     <string name="lunaris_notch_shuffle">Shuffle on unlock</string>
     <string name="lunaris_notch_geometry">Size and position</string>
     <string name="lunaris_notch_size">Overall size</string>

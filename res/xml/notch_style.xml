@@ -13,6 +13,11 @@
             android:title="@string/lunaris_notch_style"
             android:persistent="false" />
         <SwitchPreferenceCompat
+            android:key="notch_camera_ring"
+            android:title="@string/lunaris_notch_camera_ring"
+            android:summary="@string/lunaris_notch_camera_ring_summary"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
             android:key="notch_shuffle"
             android:title="@string/lunaris_notch_shuffle"
             android:persistent="false" />

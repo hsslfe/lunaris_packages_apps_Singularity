@@ -189,7 +189,7 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
                 }
             }
             key(category) {
-                LazyColumn(panel().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
+                LazyColumn(panel().weight(1f)) {
                     items(filtered, key = { it.id }) { item ->
                         Choice(item.name, item.id == selected.id) {
                             save(Frames.MODEL, item.id, current.copy(id = item.id))

@@ -35,6 +35,16 @@ public final class ChargingUi {
         return ColorUtils.HSLToColor(new float[] {hue, saturation, lightness});
     }
 
+    public GradientDrawable previewBackground() {
+        GradientDrawable background = new GradientDrawable();
+        background.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        background.setGradientCenter(.5f, 1.12f);
+        background.setGradientRadius(320f * density);
+        background.setColors(new int[] {glow, deep}, new float[] {0f, .72f});
+        background.setCornerRadius(26f * density);
+        return background;
+    }
+
     public GradientDrawable shape(int fill, int stroke, float radiusDp, float strokeDp) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(fill);
@@ -50,7 +60,7 @@ public final class ChargingUi {
         chip.setText(text);
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
-        chip.setTextColor(foreground);
+        chip.setTextColor(onStage ? Color.WHITE : foreground);
         chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, onStage ? 12 : 13);
         chip.setTypeface(android.graphics.Typeface.create("sans-serif-medium",
                 android.graphics.Typeface.NORMAL));
@@ -69,7 +79,7 @@ public final class ChargingUi {
     public void setStageChip(TextView chip, boolean on) {
         chip.setSelected(on);
         chip.setBackground(on ? shape(ColorUtils.setAlphaComponent(accent, 0x60), accent, 14, 1)
-                : shape(controlFill, 0, 14, 0));
+                : shape(0x44000000, 0x66FFFFFF, 14, 1));
     }
 
     void setChip(TextView chip, boolean on, int surface) {

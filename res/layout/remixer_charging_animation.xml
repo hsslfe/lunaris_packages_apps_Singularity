@@ -79,45 +79,6 @@
                     android:textSize="16sp" />
             </FrameLayout>
             <LinearLayout
-                android:id="@+id/charging_lock_options"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/animation_preference_card"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="12dp">
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:id="@+id/charging_always_lock"
-                    android:minHeight="48dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:saveEnabled="false"
-                    android:switchPadding="12dp"
-                    android:text="@string/charging_always_lock"
-                    android:textSize="16sp" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/charging_always_lock_summary"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="13sp" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:id="@+id/charging_dim_label"
-                    android:layout_marginTop="16dp"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp" />
-                <com.google.android.material.slider.Slider
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:id="@+id/charging_dim_slider"
-                    android:contentDescription="@string/charging_lock_dim"
-                    android:saveEnabled="false" />
-            </LinearLayout>
-            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"

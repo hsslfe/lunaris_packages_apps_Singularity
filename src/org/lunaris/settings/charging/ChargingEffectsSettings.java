@@ -105,7 +105,12 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         mPlaceChips.clear();
         mColorChips.clear();
         mImageChips.clear();
+        for (int id : new int[] {R.id.effects_styles_scroll, R.id.effects_colors_scroll,
+                R.id.effects_images_scroll}) {
+            org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(id));
+        }
         mUi = new ChargingUi(requireContext());
+        root.findViewById(R.id.effects_stage).setBackground(mUi.previewBackground());
         mThemed = new ContextThemeWrapper(requireContext(),
                 com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
         ContentResolver cr = requireContext().getContentResolver();
@@ -246,8 +251,8 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
 
     private void stepButton(int id, int dir) {
         ImageButton button = requireView().findViewById(id);
-        button.setBackground(mUi.shape(mUi.controlFill, 0, 18, 0));
-        button.setImageTintList(ColorStateList.valueOf(mUi.foreground));
+        button.setBackground(mUi.shape(0x33FFFFFF, 0, 18, 0));
+        button.setImageTintList(ColorStateList.valueOf(Color.WHITE));
         button.setOnClickListener(v -> set(KEY_STYLE, Math.floorMod(value(KEY_STYLE) + dir, EFFECTS.length)));
     }
 

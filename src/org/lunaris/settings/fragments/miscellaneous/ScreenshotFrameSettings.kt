@@ -29,6 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
@@ -47,6 +50,7 @@ import com.android.settings.widget.setSettingsContent
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.lunaris.settings.charging.ChargingUi
 
 class ScreenshotFrameSettings : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?) =
@@ -224,9 +228,17 @@ private fun Preview(frame: Frames.Frame, options: Options, modifier: Modifier) {
         }
         failed = image == null
     }
-    Box(modifier, contentAlignment = Alignment.Center) {
+    val context = LocalContext.current
+    Box(
+        modifier.clip(RoundedCornerShape(26.dp)).drawWithCache {
+            val panel = ChargingUi(context).previewBackground()
+            panel.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+            onDrawBehind { drawIntoCanvas { panel.draw(it.nativeCanvas) } }
+        }.padding(12.dp),
+        contentAlignment = Alignment.Center
+    ) {
         image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
-        if (failed) Text(stringResource(R.string.shot_frames_error))
+        if (failed) Text(stringResource(R.string.shot_frames_error), color = Color.WHITE)
     }
 }
 

@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="animation_preference_surface">@android:color/system_neutral1_100</color>
-    <string name="charging_always_lock">Always show on lock screen</string>
-    <string name="charging_always_lock_summary">Show the animation each time the lock screen wakes while charging. Tap anywhere to dismiss it.</string>
-    <string name="charging_lock_dim">Background dimness</string>
-    <string name="charging_lock_dim_value">Background dimness · %1$d%%</string>
 </resources>

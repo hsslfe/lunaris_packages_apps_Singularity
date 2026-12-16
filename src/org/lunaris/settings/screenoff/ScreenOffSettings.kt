@@ -5,7 +5,6 @@ package org.lunaris.settings.screenoff
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.UserHandle
 import android.provider.Settings
@@ -70,21 +69,14 @@ class ScreenOffSettings : InstrumentedFragment() {
         val display = child<View>(R.id.off_display)
         val error = child<View>(R.id.off_error)
         val night = context.resources.configuration.isNightModeActive
-        val surface = context.getColor(R.color.animation_preference_surface)
         val accent = context.getColor(if (night) android.R.color.system_accent1_200
             else android.R.color.system_accent1_600)
         val outline = if (night) 0x45ffffff else 0x33000000
-        stage.background = GradientDrawable().apply {
-            gradientType = GradientDrawable.RADIAL_GRADIENT
-            setGradientCenter(.5f, 1.12f)
-            gradientRadius = 320f * ui.density
-            setColors(intArrayOf(ui.glow, ui.deep), floatArrayOf(0f, .72f))
-            cornerRadius = 26f * ui.density
-        }
+        val onAccent = if (night) context.getColor(android.R.color.system_accent1_800) else Color.WHITE
+        stage.background = ui.previewBackground()
         PreviewPage.clip(scroll)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
         display.background = ui.shape(Color.BLACK, 0, 15f, 0f)
-        child<View>(R.id.off_options).background = ui.shape(surface, outline, 24f, 1f)
         for (action in listOf(shuffle, tryFull)) {
             action.isFocusable = true
             action.isSingleLine = true
@@ -165,7 +157,11 @@ class ScreenOffSettings : InstrumentedFragment() {
                 setText(label)
                 gravity = Gravity.CENTER
                 isFocusable = true
-                tabs.addView(this, LinearLayout.LayoutParams(0, dp(48), 1f))
+                textSize = 15f
+            tabs.addView(this, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            })
             }
         }
         val cards = ids.mapIndexed { index, style ->
@@ -177,13 +173,16 @@ class ScreenOffSettings : InstrumentedFragment() {
                 setPadding(dp(4), dp(6), dp(4), dp(6))
             }
             val image = ImageView(context).apply {
-                scaleType = ImageView.ScaleType.FIT_CENTER
+                scaleType = ImageView.ScaleType.FIT_XY
+                background = ui.shape(Color.BLACK, 0, 9f, 0f)
+                clipToOutline = true
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             images[style] = image
-            card.addView(image, LinearLayout.LayoutParams(-1, dp(104)))
+            card.addView(image, LinearLayout.LayoutParams(dp(48), dp(104)))
             card.addView(TextView(context).apply {
                 text = names[index]
+                setPadding(0, dp(6), 0, 0)
                 textSize = 12f
                 gravity = Gravity.CENTER
                 minLines = 2
@@ -193,8 +192,8 @@ class ScreenOffSettings : InstrumentedFragment() {
         fun showTab(rr: Boolean) {
             selectors.forEachIndexed { index, tab ->
                 tab.isSelected = (index == 1) == rr
-                tab.background = ui.shape(if (tab.isSelected) ui.controlFill else Color.TRANSPARENT,
-                    if (tab.isSelected) accent else 0, 24f, 1f)
+                tab.setTextColor(if (tab.isSelected) onAccent else ui.foreground)
+                tab.background = if (tab.isSelected) ui.shape(accent, 0, 24f, 0f) else null
             }
             rows.removeAllViews()
             cards.forEachIndexed { index, card ->
@@ -219,8 +218,8 @@ class ScreenOffSettings : InstrumentedFragment() {
             buttons.forEachIndexed { i, button -> styleButton(button, current.speed == rates[i]) }
             cards.forEachIndexed { index, card ->
                 card.isSelected = !current.shuffle && ids[index] == current.style
-                card.background = ui.shape(if (card.isSelected) ui.controlFill else Color.TRANSPARENT,
-                    if (card.isSelected) accent else outline, 14f, if (card.isSelected) 2f else 1f)
+                images[ids[index]]?.foreground = ui.shape(Color.TRANSPARENT,
+                    if (card.isSelected) accent else outline, 9f, if (card.isSelected) 2f else 1f)
             }
             applyButton.isEnabled = current != saved
             applyButton.setText(if (current == saved) R.string.charging_applied else R.string.charging_apply)

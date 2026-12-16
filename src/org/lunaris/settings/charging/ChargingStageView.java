@@ -27,22 +27,6 @@ public class ChargingStageView extends FrameLayout {
     private Drawable mWallpaper;
     private float mScale = 1f;
     private String mStatus;
-    private int mDim = -1;
-
-    public void setLockscreenDim(int percent) {
-        if (mDim == percent) return;
-        mDim = percent;
-        if (getChildCount() != 0) configureDim(getChildAt(0));
-        invalidate();
-    }
-
-    private void configureDim(View view) {
-        if (view instanceof com.android.settingslib.charging.RrChargingView rr) {
-            rr.setUseExternalDim(mDim >= 0);
-        } else if (view instanceof com.android.settingslib.charging.ChargingSketchView sketch) {
-            sketch.setUseExternalDim(mDim >= 0);
-        }
-    }
 
     public ChargingStageView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -73,7 +57,6 @@ public class ChargingStageView extends FrameLayout {
     public void setEffect(View view) {
         removeAllViews();
         if (view != null) {
-            configureDim(view);
             addView(view);
         }
     }
@@ -156,7 +139,6 @@ public class ChargingStageView extends FrameLayout {
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
-        if (mDim >= 0) canvas.drawColor(Color.argb(mDim * 255 / 100, 0, 0, 0));
         super.dispatchDraw(canvas);
         float r = 26 * mDensity;
         canvas.drawRoundRect(mRing.getStrokeWidth() / 2, mRing.getStrokeWidth() / 2,

@@ -83,6 +83,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/animation_preference_card"
+                android:clipToOutline="true"
                 android:orientation="vertical"
                 android:paddingBottom="12dp">
                 <TextView
@@ -102,6 +103,9 @@
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="13sp" />
                 <HorizontalScrollView
+                    android:layout_marginHorizontal="12dp"
+                    android:overScrollMode="never"
+                    android:id="@+id/effects_styles_scroll"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -111,7 +115,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="16dp" />
+                        android:paddingHorizontal="4dp" />
                 </HorizontalScrollView>
                 <TextView
                     android:id="@+id/effects_color_title"
@@ -126,6 +130,8 @@
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="13sp" />
                 <HorizontalScrollView
+                    android:layout_marginHorizontal="12dp"
+                    android:overScrollMode="never"
                     android:id="@+id/effects_colors_scroll"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -136,10 +142,12 @@
                         android:id="@+id/effects_colors"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingHorizontal="16dp"
+                        android:paddingHorizontal="4dp"
                         android:orientation="horizontal" />
                 </HorizontalScrollView>
                 <HorizontalScrollView
+                    android:layout_marginHorizontal="12dp"
+                    android:overScrollMode="never"
                     android:id="@+id/effects_images_scroll"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -150,7 +158,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="16dp" />
+                        android:paddingHorizontal="4dp" />
                 </HorizontalScrollView>
                 <LinearLayout
                     android:id="@+id/effects_sliders"

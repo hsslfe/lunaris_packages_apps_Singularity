@@ -70,8 +70,7 @@ class ScreenOffSettings : InstrumentedFragment() {
         val display = child<View>(R.id.off_display)
         val error = child<View>(R.id.off_error)
         val night = context.resources.configuration.isNightModeActive
-        val surface = context.getColor(if (night) android.R.color.system_neutral1_900
-            else android.R.color.system_neutral1_50)
+        val surface = context.getColor(R.color.animation_preference_surface)
         val accent = context.getColor(if (night) android.R.color.system_accent1_200
             else android.R.color.system_accent1_600)
         val outline = if (night) 0x45ffffff else 0x33000000
@@ -85,7 +84,7 @@ class ScreenOffSettings : InstrumentedFragment() {
         PreviewPage.clip(scroll)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
         display.background = ui.shape(Color.BLACK, 0, 15f, 0f)
-        scroll.background = ui.shape(surface, outline, 24f, 1f)
+        child<View>(R.id.off_options).background = ui.shape(surface, outline, 24f, 1f)
         for (action in listOf(shuffle, tryFull)) {
             action.isFocusable = true
             action.isSingleLine = true
@@ -220,7 +219,7 @@ class ScreenOffSettings : InstrumentedFragment() {
             buttons.forEachIndexed { i, button -> styleButton(button, current.speed == rates[i]) }
             cards.forEachIndexed { index, card ->
                 card.isSelected = !current.shuffle && ids[index] == current.style
-                card.background = ui.shape(if (card.isSelected) ui.controlFill else surface,
+                card.background = ui.shape(if (card.isSelected) ui.controlFill else Color.TRANSPARENT,
                     if (card.isSelected) accent else outline, 14f, if (card.isSelected) 2f else 1f)
             }
             applyButton.isEnabled = current != saved

@@ -118,10 +118,10 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         mName = requireView().findViewById(R.id.effects_name);
         mCredit = requireView().findViewById(R.id.effects_credit);
         mColorTitle = requireView().findViewById(R.id.effects_color_title);
-        mColors = requireView().findViewById(R.id.effects_colors);
+        mColors = requireView().findViewById(R.id.effects_colors_scroll);
         mImages = requireView().findViewById(R.id.effects_images_scroll);
         mSliders = requireView().findViewById(R.id.effects_sliders);
-        mSurface = MaterialColors.getColor(mStage, com.google.android.material.R.attr.colorSurfaceContainerHigh);
+        mSurface = mUi.controlFill;
         stepButton(R.id.effects_prev, -1);
         stepButton(R.id.effects_next, 1);
 
@@ -146,10 +146,11 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
             int mode = i;
             TextView chip = mUi.chip(mThemed, getString(names[i]), false);
             chip.setTextColor(MaterialColors.getColor(chip, com.google.android.material.R.attr.colorOnSurface));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(52 * mUi.density), 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, Math.round(52 * mUi.density), 1f);
             lp.setMarginEnd(i < names.length - 1 ? Math.round(8 * mUi.density) : 0);
             chip.setLayoutParams(lp);
-            chip.setGravity(Gravity.CENTER_VERTICAL);
+            chip.setGravity(Gravity.CENTER);
             chip.setCompoundDrawablePadding(Math.round(10 * mUi.density));
             chip.setCompoundDrawablesRelative(swatch(i), null, null, null);
             chip.setOnClickListener(v -> set(KEY_COLOR, mode));

@@ -36,6 +36,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.slider.Slider;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -90,6 +91,11 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     private MaterialButton mTry;
     private TextView mEffectsState;
     private MaterialSwitch mSwitch;
+    private MaterialSwitch mAlways;
+    private Slider mDim;
+    private TextView mDimLabel;
+    private boolean mSavedAlways;
+    private int mSavedDim;
     private String mStyle;
     private String mApplied;
     private String mGroup;
@@ -223,6 +229,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
                         .setSourceMetricsCategory(getMetricsCategory()).launch());
 
         mApply = requireView().findViewById(R.id.charging_apply);
+        bindLockOptions();
         bindSwitch();
         mApply.setOnClickListener(v -> {
             try {
@@ -236,6 +243,24 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
             }
         });
         update();
+    }
+
+    private void bindLockOptions() {
+        var resolver = requireContext().getContentResolver();
+        mSavedAlways = Settings.System.getIntForUser(resolver,
+                RrChargingStyles.ALWAYS_ON_LOCKSCREEN, 0, UserHandle.USER_CURRENT) != 0;
+        mSavedDim = Math.max(0, Math.min(100, Settings.System.getIntForUser(resolver,
+                RrChargingStyles.LOCKSCREEN_DIM, RrChargingStyles.DEFAULT_DIM, UserHandle.USER_CURRENT)));
+        mAlways = requireView().findViewById(R.id.charging_always_lock);
+        mAlways.setChecked(mSavedAlways);
+        mAlways.setOnCheckedChangeListener((button, checked) -> updateLockOptions());
+        mDimLabel = requireView().findViewById(R.id.charging_dim_label);
+        mDim = requireView().findViewById(R.id.charging_dim_slider);
+        mDim.setValueTo(100f);
+        mDim.setStepSize(1f);
+        mDim.setValue(mSavedDim);
+        mDim.setLabelFormatter(value -> Math.round(value) + "%");
+        mDim.addOnChangeListener((slider, value, fromUser) -> updateLockOptions());
     }
 
     private void bindSwitch() {
@@ -338,13 +363,40 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         }
         mTry.setEnabled(on);
         mAdapter.notifyDataSetChanged();
-        boolean pending = !Objects.equals(mStyle, mApplied);
+        updateLockOptions();
+    }
+
+    private void updateLockOptions() {
+        boolean enabled = !NONE.equals(mStyle);
+        requireView().findViewById(R.id.charging_lock_options)
+                .setVisibility(enabled ? View.VISIBLE : View.GONE);
+        boolean showDim = enabled && mAlways.isChecked();
+        int dim = Math.round(mDim.getValue());
+        mDim.setVisibility(showDim ? View.VISIBLE : View.GONE);
+        mDimLabel.setVisibility(mDim.getVisibility());
+        mDimLabel.setText(getString(R.string.charging_lock_dim_value, dim));
+        mStage.setLockscreenDim(showDim ? dim : -1);
+        boolean pending = !Objects.equals(mStyle, mApplied)
+                || mAlways.isChecked() != mSavedAlways || dim != mSavedDim;
         mApply.setEnabled(pending);
         mApply.setText(pending ? R.string.charging_apply : R.string.charging_applied);
     }
 
     private void apply() {
         boolean enabled = !NONE.equals(mStyle);
+        var resolver = requireContext().getContentResolver();
+        int dim = Math.round(mDim.getValue());
+        if (dim != mSavedDim && !Settings.System.putIntForUser(resolver,
+                RrChargingStyles.LOCKSCREEN_DIM, dim, UserHandle.USER_CURRENT)) return;
+        mSavedDim = dim;
+        if (mSavedAlways != mAlways.isChecked() && !Settings.System.putIntForUser(resolver,
+                RrChargingStyles.ALWAYS_ON_LOCKSCREEN, mAlways.isChecked() ? 1 : 0,
+                UserHandle.USER_CURRENT)) return;
+        mSavedAlways = mAlways.isChecked();
+        if (Objects.equals(mStyle, mApplied)) {
+            updateLockOptions();
+            return;
+        }
         if (enabled) {
             boolean overlay = "moto".equals(mStyle) || "nothing".equals(mStyle);
             ThemeUtils themes = new ThemeUtils(requireContext());
@@ -480,9 +532,8 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
             holder.icon.setImageDrawable(new ChargingGlyph(style.key));
             holder.name.setText(style.name);
             card.setStrokeColor(selected ? mUi.accent : Color.TRANSPARENT);
-            card.setCardBackgroundColor(ColorStateList.valueOf(MaterialColors.getColor(card,
-                    selected ? com.google.android.material.R.attr.colorSecondaryContainer
-                            : com.google.android.material.R.attr.colorSurfaceContainerHigh)));
+            card.setCardBackgroundColor(selected ? MaterialColors.getColor(card,
+                    com.google.android.material.R.attr.colorSecondaryContainer) : mUi.controlFill);
             card.setSelected(selected);
             card.setContentDescription(getString(style.name));
             card.setOnClickListener(v -> choose(style));

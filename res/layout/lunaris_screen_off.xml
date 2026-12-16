@@ -6,7 +6,7 @@
     android:paddingTop="8dp"
     android:theme="@style/Theme.Material3.DynamicColors.DayNight">
 
-    <!-- Only the list scrolls. Keep the preview and Apply outside its viewport. -->
+    <!-- Keep the preview pinned while the preferences and action scroll together. -->
     <LinearLayout
         android:id="@+id/off_content"
         android:layout_marginHorizontal="16dp"
@@ -123,30 +123,34 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginTop="12dp"
-            android:clipToOutline="true"
             android:nestedScrollingEnabled="false"
             android:scrollbars="vertical">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="6dp"
                 android:paddingBottom="16dp">
                 <LinearLayout
-                    android:id="@+id/off_tabs"
+                    android:id="@+id/off_options"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-                <GridLayout
-                    android:id="@+id/off_list"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:columnCount="4" />
+                    android:orientation="vertical"
+                    android:padding="10dp">
+                    <LinearLayout
+                        android:id="@+id/off_tabs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                    <GridLayout
+                        android:id="@+id/off_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:columnCount="4" />
+                </LinearLayout>
+                <include
+                    android:id="@+id/off_apply"
+                    layout="@layout/animation_apply_button" />
             </LinearLayout>
         </ScrollView>
     </LinearLayout>
-
-    <include
-        android:id="@+id/off_apply"
-        layout="@layout/animation_apply_button" />
 </LinearLayout>

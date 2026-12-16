@@ -63,6 +63,7 @@ class ScreenOffSettings : InstrumentedFragment() {
         val tabs = child<LinearLayout>(R.id.off_tabs)
         val rows = child<GridLayout>(R.id.off_list)
         val scroll = child<ScrollView>(R.id.off_scroll)
+        scroll.isVerticalScrollBarEnabled = false
         val applyButton = child<Button>(R.id.off_apply)
         val content = child<LinearLayout>(R.id.off_content)
         val stage = child<LinearLayout>(R.id.off_stage)

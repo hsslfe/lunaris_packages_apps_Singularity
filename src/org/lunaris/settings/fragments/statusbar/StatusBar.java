@@ -121,10 +121,9 @@ public class StatusBar extends SettingsPreferenceFragment implements
         final PreferenceScreen prefScreen = getPreferenceScreen();
 
         ListPreference weather = findPreference("status_bar_weather");
-        Preference position = findPreference("status_bar_weather_position");
-        position.setVisible(!"0".equals(weather.getValue()));
+        updateWeatherVisibility(weather.getValue());
         weather.setOnPreferenceChangeListener((preference, value) -> {
-            position.setVisible(!"0".equals(value));
+            updateWeatherVisibility(String.valueOf(value));
             return true;
         });
 
@@ -222,6 +221,8 @@ public class StatusBar extends SettingsPreferenceFragment implements
                 : R.string.sb_weather_service_missing);
         findPreference("status_bar_weather").setEnabled(available);
         findPreference("status_bar_weather_position").setEnabled(available);
+        findPreference("status_bar_weather_text_size").setEnabled(available);
+        findPreference("status_bar_weather_icon_size").setEnabled(available);
 
         final ContentResolver resolver = requireContext().getContentResolver();
         final int style = Settings.System.getIntForUser(resolver, NEON_RING_ENABLED,
@@ -472,9 +473,12 @@ public class StatusBar extends SettingsPreferenceFragment implements
         return MetricsProto.MetricsEvent.LUNARIS;
     }
 
-    /**
-     * For search
-     */
+    private void updateWeatherVisibility(String mode) {
+        findPreference("status_bar_weather_position").setVisible(!"0".equals(mode));
+        findPreference("status_bar_weather_text_size").setVisible("1".equals(mode) || "2".equals(mode));
+        findPreference("status_bar_weather_icon_size").setVisible("1".equals(mode) || "3".equals(mode));
+    }
+
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new BaseSearchIndexProvider(R.xml.lunaris_settings_status_bar) {
 
@@ -482,10 +486,11 @@ public class StatusBar extends SettingsPreferenceFragment implements
                 public List<String> getNonIndexableKeys(Context context) {
                     List<String> keys = super.getNonIndexableKeys(context);
 
-                    if (Settings.System.getIntForUser(context.getContentResolver(),
-                            "status_bar_weather", 0, UserHandle.USER_CURRENT) == 0) {
-                        keys.add("status_bar_weather_position");
-                    }
+                    int mode = Settings.System.getIntForUser(context.getContentResolver(),
+                            "status_bar_weather", 0, UserHandle.USER_CURRENT);
+                    if (mode == 0) keys.add("status_bar_weather_position");
+                    if (mode == 0 || mode == 3) keys.add("status_bar_weather_text_size");
+                    if (mode == 0 || mode == 2) keys.add("status_bar_weather_icon_size");
                     if (!TelephonyUtils.isVoiceCapable(context)) {
                         keys.add(COLOROS_IMS_ICONS);
                         keys.add(CARRIER_NAME);

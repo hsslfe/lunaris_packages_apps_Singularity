@@ -94,6 +94,12 @@
             android:summary="@string/statusbar_clock_chip_summary"
             android:fragment="org.lunaris.settings.fragments.statusbar.ClockChipSettings" />
 
+        <Preference
+            android:key="lunaris_notch_style_settings"
+            android:title="@string/lunaris_notch_title"
+            android:summary="@string/lunaris_notch_summary"
+            android:fragment="org.lunaris.settings.fragments.statusbar.NotchStyleSettings" />
+
         <org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference
             android:key="cutout_progress_enabled"
             android:title="@string/cutout_progress_title"

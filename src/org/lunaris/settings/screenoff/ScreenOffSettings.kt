@@ -76,8 +76,7 @@ class ScreenOffSettings : InstrumentedFragment() {
         val onAccent = if (night) context.getColor(android.R.color.system_accent1_800) else Color.WHITE
         tabs.background = ui.shape(Color.TRANSPARENT, outline, 28f, 1f)
         tabs.setPadding(0, dp(4), 0, dp(4))
-        val gridColor = if (night) 0xff222222.toInt()
-            else context.getColor(android.R.color.system_surface_container_high_light)
+        val gridColor = context.getColor(R.color.settingslib_materialColorSurfaceBright)
         rows.background = ui.shape(gridColor, 0, 20f, 0f)
         stage.background = ui.previewBackground()
         PreviewPage.clip(scroll)

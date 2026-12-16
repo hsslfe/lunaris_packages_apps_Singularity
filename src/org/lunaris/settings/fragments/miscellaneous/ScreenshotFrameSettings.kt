@@ -12,7 +12,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,6 +36,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -244,7 +244,7 @@ private fun Preview(frame: Frames.Frame, options: Options, modifier: Modifier) {
 
 @Composable
 private fun panel() = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-    .background(if (isSystemInDarkTheme()) Color(0xff222222) else MaterialTheme.colorScheme.surfaceContainerHigh)
+    .background(colorResource(R.color.settingslib_materialColorSurfaceBright))
 
 @Composable
 private fun FrameControls(enabled: Boolean, change: (Boolean) -> Unit, openMore: () -> Unit) {

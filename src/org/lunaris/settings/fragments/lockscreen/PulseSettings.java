@@ -30,7 +30,6 @@ import org.lunaris.settings.utils.DeviceUtils;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settingslib.widget.LayoutPreference;
 import com.android.settings.SettingsPreferenceFragment;
 
 import com.android.internal.util.lunaris.VibrationUtils;
@@ -67,6 +66,20 @@ public class PulseSettings extends SettingsPreferenceFragment implements
         super.onViewCreated(view, state);
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), view);
         org.lunaris.settings.utils.PreviewPage.clip(getListView());
+        final android.view.View header = setPinnedHeaderView(R.layout.pulse_live_preview);
+        mPreview = header.findViewById(R.id.pulse_preview_view);
+        final PulsePreviewView preview = mPreview;
+        final int fullHeight = preview.getLayoutParams().height;
+        // Leave room for the list in short windows and with large text.
+        view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int available = b - t - v.getPaddingTop() - v.getPaddingBottom();
+            int labels = header.getHeight() - preview.getHeight();
+            int height = Math.max(0, Math.min(fullHeight, available * 3 / 5 - labels));
+            if (preview.getLayoutParams().height != height) {
+                preview.getLayoutParams().height = height;
+                preview.requestLayout();
+            }
+        });
     }
 
     @Override
@@ -82,12 +95,16 @@ public class PulseSettings extends SettingsPreferenceFragment implements
     }
 
     @Override
+    public void onDestroyView() {
+        mPreview = null;
+        super.onDestroyView();
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         addPreferencesFromResource(R.xml.pulse_settings);
-        LayoutPreference card = findPreference("pulse_live_preview");
-        mPreview = card.findViewById(R.id.pulse_preview_view);
 
         mPulseShowOnMediaPlayer = findPreference(KEY_PULSE_SHOW_ON_MEDIA_PLAYER);
         mPulseShowOnAmbient = findPreference(KEY_PULSE_SHOW_ON_AMBIENT);

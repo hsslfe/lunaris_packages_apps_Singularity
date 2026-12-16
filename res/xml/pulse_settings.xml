@@ -20,12 +20,6 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/pulse_settings_title" >
 
-    <com.android.settingslib.widget.LayoutPreference
-        android:key="pulse_live_preview"
-        android:layout="@layout/pulse_live_preview"
-        android:selectable="false"
-        settings:searchable="false" />
-
     <lineageos.preference.SecureSettingMainSwitchPreference
         android:key="lockscreen_pulse_enabled"
         android:title="@string/enable" />

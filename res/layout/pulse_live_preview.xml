@@ -34,7 +34,7 @@
         <org.lunaris.settings.fragments.lockscreen.PulsePreviewView
             android:id="@+id/pulse_preview_view"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
+            android:layout_height="144dp"
             android:layout_marginTop="8dp"
             android:importantForAccessibility="no" />
     </LinearLayout>

@@ -77,7 +77,13 @@ class ScreenOffSettings : InstrumentedFragment() {
         tabs.background = ui.shape(Color.TRANSPARENT, outline, 28f, 1f)
         tabs.setPadding(0, dp(4), 0, dp(4))
         val gridColor = context.getColor(if (night) android.R.color.system_surface_bright_dark else android.R.color.system_surface_bright_light)
-        rows.background = ui.shape(gridColor, 0, 20f, 0f)
+        val surface = if (night) {
+            androidx.core.graphics.ColorUtils.blendARGB(gridColor, Color.BLACK, 0.20f)
+        } else gridColor
+        rows.background = ui.shape(surface, 0, 20f, 0f)
+        // Pair the outer padding with the thumbnail margins for equal gaps.
+        val halfGap = dp(10)
+        rows.setPadding(halfGap, 0, halfGap, 0)
         stage.background = ui.previewBackground()
         PreviewPage.clip(scroll)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
@@ -175,7 +181,7 @@ class ScreenOffSettings : InstrumentedFragment() {
                 gravity = Gravity.CENTER_HORIZONTAL
                 isFocusable = true
                 contentDescription = names[index]
-                setPadding(dp(4), dp(6), dp(4), dp(6))
+                setPadding(0, dp(6), 0, dp(6))
             }
             val image = ImageView(context).apply {
                 scaleType = ImageView.ScaleType.FIT_XY
@@ -184,10 +190,12 @@ class ScreenOffSettings : InstrumentedFragment() {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             images[style] = image
-            card.addView(image, LinearLayout.LayoutParams(dp(48), dp(104)))
+            card.addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(104)).apply {
+                setMargins(halfGap, 0, halfGap, 0)
+            })
             card.addView(TextView(context).apply {
                 text = names[index]
-                setPadding(0, dp(6), 0, 0)
+                setPadding(dp(4), dp(6), dp(4), 0)
                 textSize = 12f
                 gravity = Gravity.CENTER
                 minLines = 2
@@ -206,7 +214,7 @@ class ScreenOffSettings : InstrumentedFragment() {
                     rows.addView(card, GridLayout.LayoutParams().apply {
                         width = 0
                         columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                        setMargins(dp(2), dp(4), dp(2), dp(4))
+                        setMargins(0, dp(4), 0, dp(4))
                     })
                 }
             }

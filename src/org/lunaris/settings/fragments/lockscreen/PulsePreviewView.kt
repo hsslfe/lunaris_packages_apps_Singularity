@@ -129,12 +129,7 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
         pulse.updateHeights(bars)
         // SystemUI changes window stacking, not the vertical position of the bars.
         if (overNavigation) drawHandle(canvas)
-        val inset = width / 10
-        val save = canvas.save()
-        canvas.clipRect(inset, 0, width - inset, h)
-        canvas.translate(inset.toFloat(), 0f)
-        pulse.onDraw(canvas, width - 2 * inset, h)
-        canvas.restoreToCount(save)
+        pulse.onDraw(canvas, width, h)
         if (!player && !overNavigation) drawHandle(canvas)
         postInvalidateDelayed(33L)
     }

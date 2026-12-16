@@ -32,7 +32,6 @@ import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -383,8 +382,6 @@ private fun StyleSelectorCard(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            // Allow the last Custom row to clear the rounded corners and gesture area.
-            contentPadding = PaddingValues(bottom = 32.dp),
         ) {
             items(count = styleNames.size, key = { it }) { index ->
                 StyleListItem(

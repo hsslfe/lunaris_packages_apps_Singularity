@@ -12,6 +12,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,19 +23,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
 import com.android.internal.util.lunaris.ScreenshotFrames as Frames
@@ -128,10 +131,12 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
             }
             Text(stringResource(R.string.shot_frames_background), color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 12.dp))
-            listOf(R.string.shot_frames_clear, R.string.shot_frames_black,
-                R.string.shot_frames_white).forEachIndexed { i, title ->
-                Choice(stringResource(title), current.background == i) {
-                    save(Frames.BACKGROUND, i, current.copy(background = i))
+            Column(panel()) {
+                listOf(R.string.shot_frames_clear, R.string.shot_frames_black,
+                    R.string.shot_frames_white).forEachIndexed { i, title ->
+                    Choice(stringResource(title), current.background == i) {
+                        save(Frames.BACKGROUND, i, current.copy(background = i))
+                    }
                 }
             }
         }
@@ -148,8 +153,7 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
     val all = catalog
     if (all.isNullOrEmpty()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            FrameSwitch(R.string.shot_frames_auto, current.enabled, R.string.shot_frames_description,
-                change = setEnabled)
+            FrameControls(current.enabled, setEnabled, openMore)
             if (all != null) Text(stringResource(R.string.shot_frames_error))
         }
         return
@@ -169,22 +173,7 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
             Preview(frame, current, Modifier.weight(1f).fillMaxWidth().padding(vertical = 6.dp))
             Text(selected.name, style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
-            Column(panel()) {
-                FrameSwitch(R.string.shot_frames_auto, current.enabled,
-                    if (compact) null else R.string.shot_frames_description,
-                    modifier = Modifier.fillMaxWidth(), change = setEnabled)
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant)
-                Row(Modifier.fillMaxWidth().clickable(onClick = openMore).padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Dashboard, null)
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(stringResource(R.string.shot_frames_more), style = MaterialTheme.typography.titleMedium)
-                        if (!compact) Detail(R.string.shot_frames_details)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
-                }
-            }
+            FrameControls(current.enabled, setEnabled, openMore)
         }
         val list: @Composable ColumnScope.() -> Unit = {
             Text(stringResource(R.string.shot_frames_categories), color = MaterialTheme.colorScheme.primary,
@@ -208,12 +197,12 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
         if (compact && maxWidth >= 500.dp) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).fillMaxHeight(), content = header)
-                Column(Modifier.weight(1f).fillMaxHeight(), content = list)
+                if (current.enabled) Column(Modifier.weight(1f).fillMaxHeight(), content = list)
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(if (compact) .62f else .56f).fillMaxWidth(), content = header)
-                Column(Modifier.weight(if (compact) .38f else .44f).fillMaxWidth(), content = list)
+                Column(Modifier.fillMaxHeight(if (compact) .62f else .56f).fillMaxWidth(), content = header)
+                if (current.enabled) Column(Modifier.weight(1f).fillMaxWidth(), content = list)
             }
         }
     }
@@ -243,7 +232,26 @@ private fun Preview(frame: Frames.Frame, options: Options, modifier: Modifier) {
 
 @Composable
 private fun panel() = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-    .background(MaterialTheme.colorScheme.surfaceContainer)
+    .background(if (isSystemInDarkTheme()) Color(0xff222222) else MaterialTheme.colorScheme.surfaceContainerHigh)
+
+@Composable
+private fun FrameControls(enabled: Boolean, change: (Boolean) -> Unit, openMore: () -> Unit) {
+    val label = stringResource(R.string.shot_frames_auto)
+    Row(panel(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).clickable(onClick = openMore)
+            .padding(start = 16.dp, end = 10.dp, top = 14.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleMedium)
+                Detail(R.string.shot_frames_more)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+        }
+        VerticalDivider(Modifier.height(36.dp), color = MaterialTheme.colorScheme.outline)
+        Switch(checked = enabled, onCheckedChange = change,
+            modifier = Modifier.padding(horizontal = 12.dp).semantics { contentDescription = label })
+    }
+}
 
 @Composable
 private fun Detail(id: Int) {
@@ -256,10 +264,9 @@ private fun FrameSwitch(
     title: Int,
     checked: Boolean,
     summary: Int? = null,
-    modifier: Modifier = panel(),
     change: (Boolean) -> Unit,
 ) {
-    Row(modifier.toggleable(checked, role = Role.Switch, onValueChange = change)
+    Row(panel().toggleable(checked, role = Role.Switch, onValueChange = change)
         .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)

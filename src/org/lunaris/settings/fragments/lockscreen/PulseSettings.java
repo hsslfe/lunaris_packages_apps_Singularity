@@ -63,6 +63,13 @@ public class PulseSettings extends SettingsPreferenceFragment implements
     private PulsePreviewView mPreview;
 
     @Override
+    public void onViewCreated(android.view.View view, Bundle state) {
+        super.onViewCreated(view, state);
+        org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), view);
+        org.lunaris.settings.utils.PreviewPage.clip(getListView());
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
         mPreview.setPreviewActive(true);

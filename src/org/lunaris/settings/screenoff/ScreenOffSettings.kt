@@ -4,7 +4,6 @@
 package org.lunaris.settings.screenoff
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.os.UserHandle
@@ -16,8 +15,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
+import android.widget.GridLayout
+import android.widget.ImageView
+import org.lunaris.settings.utils.PreviewPage
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
@@ -42,6 +42,8 @@ class ScreenOffSettings : InstrumentedFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         super.onViewCreated(view, state)
+        requireActivity().setTitle(R.string.screen_off_animation_title)
+        PreviewPage.attach(requireActivity(), view)
         val context = view.context
         val ui = ChargingUi(context)
         fun dp(n: Int) = (n * ui.density).roundToInt()
@@ -53,7 +55,8 @@ class ScreenOffSettings : InstrumentedFragment() {
         val description = child<TextView>(R.id.off_description)
         val shuffle = child<Switch>(R.id.off_shuffle)
         val speeds = child<LinearLayout>(R.id.off_speeds)
-        val rows = child<RadioGroup>(R.id.off_list)
+        val tabs = child<LinearLayout>(R.id.off_tabs)
+        val rows = child<GridLayout>(R.id.off_list)
         val scroll = child<ScrollView>(R.id.off_scroll)
         val applyButton = child<Button>(R.id.off_apply)
         val content = child<LinearLayout>(R.id.off_content)
@@ -65,11 +68,11 @@ class ScreenOffSettings : InstrumentedFragment() {
             else android.R.color.system_neutral1_50)
         val accent = context.getColor(if (night) android.R.color.system_accent1_200
             else android.R.color.system_accent1_600)
-        stage.background = ui.stage()
+        PreviewPage.clip(scroll)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
         display.background = ui.shape(Color.BLACK, 0, 15f, 0f)
         scroll.background = ui.shape(surface, 0, 24f, 0f)
-        shuffle.background = ui.shape(0x22000000, ui.accent, 24f, 1f)
+        shuffle.background = ui.shape(ui.controlFill, accent, 24f, 1f)
         shuffle.isSaveEnabled = false
         rows.isSaveEnabled = false
 
@@ -90,7 +93,7 @@ class ScreenOffSettings : InstrumentedFragment() {
                 }
             }
             val available = if (wide) h - dp(30) else h - dp(154)
-            val ph = available.coerceIn(dp(146), dp(255))
+            val ph = available.coerceIn(dp(96), dp(255))
             val pw = (ph * 115f / 255f).roundToInt()
             if (display.layoutParams.height != ph || display.layoutParams.width != pw) {
                 display.layoutParams = display.layoutParams.apply { width = pw; height = ph }
@@ -103,7 +106,10 @@ class ScreenOffSettings : InstrumentedFragment() {
             title.text = names[index]
             description.text = descriptions[index]
         }
-        preview = ScreenOffPreview(child(R.id.off_preview), ::describe) {
+        val images = mutableMapOf<Int, ImageView>()
+        preview = ScreenOffPreview(child(R.id.off_preview), ::describe, ids, { id, bitmap ->
+            images[id]?.setImageBitmap(bitmap)
+        }) {
             error.visibility = if (it) View.VISIBLE else View.GONE
         }
 
@@ -128,23 +134,56 @@ class ScreenOffSettings : InstrumentedFragment() {
                 })
             }
         }
-        val options = names.map { name ->
-            RadioButton(context).apply {
-                id = View.generateViewId()
-                isSaveEnabled = false
-                text = name
-                textSize = 16f
-                minHeight = dp(56)
-                // Place the indicator at the trailing edge, as on other Settings pickers.
-                layoutDirection = if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL)
-                    View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_RTL
-                textDirection = View.TEXT_DIRECTION_LOCALE
-                gravity = Gravity.END or Gravity.CENTER_VERTICAL
-                setPaddingRelative(dp(12), dp(8), dp(12), dp(8))
-                buttonTintList = ColorStateList.valueOf(accent)
-                rows.addView(this, RadioGroup.LayoutParams(-1, -2))
+        val selectors = listOf(R.string.off_tab_lunaris, R.string.off_tab_rr).map { label ->
+            TextView(context).apply {
+                setText(label)
+                gravity = Gravity.CENTER
+                isFocusable = true
+                tabs.addView(this, LinearLayout.LayoutParams(0, dp(48), 1f))
             }
         }
+        val cards = ids.mapIndexed { index, style ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                isFocusable = true
+                contentDescription = names[index]
+                setPadding(dp(4), dp(6), dp(4), dp(6))
+            }
+            val image = ImageView(context).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            images[style] = image
+            card.addView(image, LinearLayout.LayoutParams(-1, dp(104)))
+            card.addView(TextView(context).apply {
+                text = names[index]
+                textSize = 12f
+                gravity = Gravity.CENTER
+                minLines = 2
+            }, LinearLayout.LayoutParams(-1, -2))
+            card
+        }
+        fun showTab(rr: Boolean) {
+            selectors.forEachIndexed { index, tab ->
+                tab.isSelected = (index == 1) == rr
+                tab.background = ui.shape(if (tab.isSelected) ui.controlFill else Color.TRANSPARENT,
+                    if (tab.isSelected) accent else 0, 24f, 1f)
+            }
+            rows.removeAllViews()
+            cards.forEachIndexed { index, card ->
+                if (ScreenOffShaders.isStyle(ids[index]) == rr) {
+                    rows.addView(card, GridLayout.LayoutParams().apply {
+                        width = 0
+                        columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                        setMargins(dp(2), dp(4), dp(2), dp(4))
+                    })
+                }
+            }
+            scroll.scrollTo(0, 0)
+        }
+        selectors.forEachIndexed { i, tab -> tab.setOnClickListener { showTab(i == 1) } }
+        showTab(ScreenOffShaders.isStyle(current.style))
         fun render() {
             selection = current
             describe(current.style)
@@ -152,21 +191,20 @@ class ScreenOffSettings : InstrumentedFragment() {
             buttons.forEachIndexed { i, button ->
                 val selected = current.speed == rates[i]
                 button.isSelected = selected
-                button.setTextColor(if (selected) Color.BLACK else Color.WHITE)
+                button.setTextColor(if (selected) Color.BLACK else ui.foreground)
                 button.background = if (selected) ui.shape(ui.accent, 0, 18f, 0f)
-                    else ui.shape(0x44000000, 0x55ffffff, 18f, 1f)
+                    else ui.shape(ui.controlFill, 0, 18f, 1f)
             }
-            val selected = ids.indexOf(current.style)
-            if (current.shuffle) rows.clearCheck() else rows.check(options[selected].id)
-            options.forEach { row ->
-                row.background = if (row.isChecked)
-                    ui.shape((accent and 0xffffff) or 0x25000000, 0, 16f, 0f) else null
+            cards.forEachIndexed { index, card ->
+                card.isSelected = !current.shuffle && ids[index] == current.style
+                card.background = ui.shape(if (card.isSelected) ui.controlFill else surface,
+                    if (card.isSelected) accent else 0, 14f, 2f)
             }
             applyButton.isEnabled = current != saved
             applyButton.setText(if (current == saved) R.string.charging_applied else R.string.charging_apply)
             preview?.update(current.style, current.speed, current.shuffle)
         }
-        options.forEachIndexed { i, row ->
+        cards.forEachIndexed { i, row ->
             row.setOnClickListener {
                 current = current.copy(style = ids[i], shuffle = false)
                 render()
@@ -200,7 +238,7 @@ class ScreenOffSettings : InstrumentedFragment() {
         }
         render()
         if (state == null) scroll.post {
-            scroll.scrollTo(0, (options[ids.indexOf(current.style)].top - scroll.height / 3).coerceAtLeast(0))
+            scroll.scrollTo(0, (cards[ids.indexOf(current.style)].top - scroll.height / 3).coerceAtLeast(0))
         }
     }
 

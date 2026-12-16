@@ -68,7 +68,11 @@ public class ChargingStageView extends FrameLayout {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        int width = MeasureSpec.getSize(widthMeasureSpec);
+        int available = MeasureSpec.getSize(widthMeasureSpec);
+        int maxHeight = MeasureSpec.getSize(heightMeasureSpec);
+        int width = Math.max(1, Math.min(Math.round(152 * mDensity),
+                Math.min(available - Math.round(112 * mDensity),
+                        Math.round(maxHeight * (float) mScreenW / mScreenH))));
         setMeasuredDimension(width, Math.round(width * (float) mScreenH / mScreenW));
         int w = MeasureSpec.makeMeasureSpec(mScreenW, MeasureSpec.EXACTLY);
         int h = MeasureSpec.makeMeasureSpec(mScreenH, MeasureSpec.EXACTLY);

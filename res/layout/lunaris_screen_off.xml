@@ -35,7 +35,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:textColor="#FFFFFFFF"
+                    android:textColor="?android:attr/textColorPrimary"
                     android:textSize="19sp" />
 
                 <TextView
@@ -46,7 +46,7 @@
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
                     android:maxLines="4"
-                    android:textColor="#DDFFFFFF"
+                    android:textColor="?android:attr/textColorSecondary"
                     android:textSize="13sp" />
 
                 <TextView
@@ -56,7 +56,7 @@
                     android:text="@string/lunaris_off_speed"
                     android:textAllCaps="true"
                     android:letterSpacing="0.1"
-                    android:textColor="#DCFFFFFF"
+                    android:textColor="?android:attr/textColorSecondary"
                     android:textSize="11sp" />
 
                 <LinearLayout
@@ -74,7 +74,7 @@
                     android:paddingHorizontal="10dp"
                     android:showText="false"
                     android:text="@string/lunaris_off_shuffle"
-                    android:textColor="#FFFFFFFF"
+                    android:textColor="?android:attr/textColorPrimary"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -100,7 +100,7 @@
                         android:background="#FF101010"
                         android:gravity="center"
                         android:text="@string/lunaris_off_unavailable"
-                        android:textColor="#FFFFFFFF"
+                        android:textColor="@android:color/white"
                         android:visibility="gone" />
                 </FrameLayout>
             </FrameLayout>
@@ -115,11 +115,22 @@
             android:clipToOutline="true"
             android:nestedScrollingEnabled="false"
             android:scrollbars="vertical">
-            <RadioGroup
-                android:id="@+id/off_list"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                android:paddingBottom="16dp">
+                <LinearLayout
+                    android:id="@+id/off_tabs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+                <GridLayout
+                    android:id="@+id/off_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="4" />
+            </LinearLayout>
         </ScrollView>
     </LinearLayout>
 

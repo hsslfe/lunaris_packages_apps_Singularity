@@ -200,7 +200,8 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
             horizontalSpacing = gap
             verticalSpacing = gap
             setPadding(gap * 2, gap, gap * 2, gap)
-            clipToPadding = false
+            clipToPadding = true
+            org.lunaris.settings.utils.PreviewPage.clip(this)
         }
         list.adapter = object : BaseAdapter() {
             override fun getCount() = designs.size
@@ -230,7 +231,10 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
             picker?.dismiss()
         }
         picker = AlertDialog.Builder(ctx).setTitle(R.string.lunaris_notch_style)
-            .setView(list).setNegativeButton(android.R.string.cancel, null).show()
+            .setView(android.widget.FrameLayout(ctx).apply {
+                setPadding(0, gap, 0, gap)
+                addView(list, ViewGroup.LayoutParams(-1, -1))
+            }).setNegativeButton(android.R.string.cancel, null).show()
         list.setSelection(selected() - NotchStyleView.FIRST)
     }
 

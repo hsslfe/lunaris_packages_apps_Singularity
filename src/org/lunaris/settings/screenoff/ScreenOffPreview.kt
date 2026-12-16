@@ -6,6 +6,7 @@ package org.lunaris.settings.screenoff
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
 import android.opengl.EGL14
 import android.opengl.GLES20
@@ -26,6 +27,8 @@ import kotlin.math.max
 internal class ScreenOffPreview(
     private val view: TextureView,
     private val onStyle: (Int) -> Unit,
+    private val styles: List<Int>,
+    private val onThumbnail: (Int, Bitmap) -> Unit,
     private val onError: (Boolean) -> Unit
 ) : TextureView.SurfaceTextureListener {
     private var worker: Worker? = null
@@ -99,6 +102,8 @@ internal class ScreenOffPreview(
         private val button = buttonPosition(context)
         @Volatile private var generation = 0
         private var running = 0
+        private var nextThumbnail = 0
+        private val thumbnail = Runnable { renderThumbnail() }
         private val tick = Runnable { guarded { frame() } }
 
         fun play(selection: Int, speed: Int, shuffle: Boolean) {
@@ -113,12 +118,15 @@ internal class ScreenOffPreview(
                     percent = speed
                     randomize = shuffle
                     begin(selection)
+                    handler.removeCallbacks(thumbnail)
+                    if (nextThumbnail < styles.size) handler.post(thumbnail)
                 }
             }
         }
 
         fun pause() {
             generation++
+            handler.removeCallbacks(thumbnail)
             handler.removeCallbacks(tick)
         }
 
@@ -181,6 +189,38 @@ internal class ScreenOffPreview(
             val t = (elapsed.toFloat() / duration).coerceIn(0f, 1f)
             draw(1f - curve.getInterpolation(t))
             if (running == generation) handler.postDelayed(tick, if (t >= 1f) 250 else 16)
+        }
+
+        // Render one small still at a time on the existing GL worker. Only live frames
+        // swap buffers, so thumbnails never appear on the preview surface.
+        private fun renderThumbnail() {
+            if (running != generation || !initialized || nextThumbnail >= styles.size) return
+            val id = styles[nextThumbnail++]
+            val w = minOf(width, 96)
+            val h = minOf(height, 208)
+            val still = ScreenOffRenderer(false)
+            try {
+                if (still.prepare(context, ScreenOffRenderer.modeForStyle(id), w, h,
+                        Surface.ROTATION_0, texture[0], TOP_DOWN, h * (1f - button), accent) &&
+                    still.draw(.58f)) {
+                    val pixels = java.nio.ByteBuffer.allocateDirect(w * h * 4)
+                    GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels)
+                    val raw = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    raw.copyPixelsFromBuffer(pixels)
+                    val flip = android.graphics.Matrix().apply { setScale(1f, -1f) }
+                    val result = Bitmap.createBitmap(raw, 0, 0, w, h, flip, false)
+                    raw.recycle()
+                    view.post { if (worker === this) onThumbnail(id, result) }
+                }
+            } catch (e: RuntimeException) {
+                Log.w("ScreenOffPreview", "Cannot render style " + id, e)
+            } finally {
+                still.release()
+                GLES20.glViewport(0, 0, width, height)
+            }
+            if (running == generation && nextThumbnail < styles.size) {
+                handler.postDelayed(thumbnail, 24L)
+            }
         }
 
         private fun draw(level: Float) {

@@ -15,8 +15,13 @@ public final class ChargingUi {
     public final int accent;
     public final int glow;
     public final int deep;
+    public final int foreground;
+    public final int controlFill;
 
     public ChargingUi(Context context) {
+        boolean dark = context.getResources().getConfiguration().isNightModeActive();
+        foreground = dark ? Color.WHITE : Color.BLACK;
+        controlFill = dark ? 0x22FFFFFF : 0x14000000;
         density = context.getResources().getDisplayMetrics().density;
         float[] hsl = new float[3];
         ColorUtils.colorToHSL(context.getColor(android.R.color.system_accent1_500), hsl);
@@ -28,16 +33,6 @@ public final class ChargingUi {
 
     private static int hsl(float hue, float saturation, float lightness) {
         return ColorUtils.HSLToColor(new float[] {hue, saturation, lightness});
-    }
-
-    public GradientDrawable stage() {
-        GradientDrawable bg = new GradientDrawable();
-        bg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        bg.setGradientCenter(0.5f, 1.12f);
-        bg.setGradientRadius(320 * density);
-        bg.setColors(new int[] {glow, deep}, new float[] {0f, 0.72f});
-        bg.setCornerRadius(26 * density);
-        return bg;
     }
 
     public GradientDrawable shape(int fill, int stroke, float radiusDp, float strokeDp) {
@@ -55,7 +50,7 @@ public final class ChargingUi {
         chip.setText(text);
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
-        chip.setTextColor(Color.WHITE);
+        chip.setTextColor(foreground);
         chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, onStage ? 12 : 13);
         chip.setTypeface(android.graphics.Typeface.create("sans-serif-medium",
                 android.graphics.Typeface.NORMAL));
@@ -73,8 +68,8 @@ public final class ChargingUi {
 
     public void setStageChip(TextView chip, boolean on) {
         chip.setSelected(on);
-        chip.setBackground(on ? shape(ColorUtils.setAlphaComponent(glow, 0x8C), accent, 14, 1)
-                : shape(0x4D000000, 0x40FFFFFF, 14, 1));
+        chip.setBackground(on ? shape(ColorUtils.setAlphaComponent(accent, 0x60), accent, 14, 1)
+                : shape(controlFill, 0, 14, 0));
     }
 
     void setChip(TextView chip, boolean on, int surface) {

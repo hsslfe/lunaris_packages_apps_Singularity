@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shot_frames_hide_notch">Hide frame notch</string>
+    <string name="shot_frames_hide_notch_summary">Remove the camera cutout from the screenshot frame only</string>
+    <string name="sb_weather_text_size">Weather text size</string>
+    <string name="sb_weather_icon_size">Weather icon size</string>
+    <string name="charging_save_error">Could not save charging settings</string>
+    <string name="off_tab_lunaris">Lunaris</string>
+    <string name="off_tab_rr">RR</string>
+</resources>

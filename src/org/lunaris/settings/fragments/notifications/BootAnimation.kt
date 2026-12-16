@@ -80,11 +80,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
@@ -132,7 +130,8 @@ class BootAnimation : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View = ComposeView(requireContext()).apply {
-        isNestedScrollingEnabled = true
+        isNestedScrollingEnabled = false
+        org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), this)
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             SettingsTheme {
@@ -247,13 +246,10 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
     ) { uri -> uri?.let { handleCustomPick(it) } }
 
     val listState = rememberLazyListState()
-    // Let the host Settings app bar consume the first part of the swipe on either surface.
-    val toolbarScroll = rememberNestedScrollInteropConnection()
     Scaffold(containerColor = Color.Transparent) { innerPadding ->
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .nestedScroll(toolbarScroll)
                 .padding(top = 8.dp)
                 .padding(horizontal = 16.dp),
         ) {
@@ -261,7 +257,7 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
             val fullWidth = dimensionResource(R.dimen.phone_preview_screen_width)
             val available = maxHeight + 8.dp
             val reserve = minOf(available / 2f, 144.dp)
-            val phoneScale = ((available - reserve) / (fullHeight + 16.dp)).coerceIn(0f, 1f)
+            val phoneScale = ((available - reserve) / (fullHeight + 28.dp)).coerceIn(0f, 1f)
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -274,7 +270,7 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
                         .size(fullWidth * phoneScale, fullHeight * phoneScale)
                         .scrollable(listState, Orientation.Vertical, reverseDirection = true),
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(20.dp))
                 StyleSelectorCard(
                     listState = listState,
                     styleNames = styleNames,

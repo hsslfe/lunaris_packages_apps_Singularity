@@ -33,6 +33,16 @@ public final class FixedAppearancePreview {
         if (!(list instanceof ViewGroup) || list.getParent() != parent
                 || parent.getOrientation() != LinearLayout.VERTICAL) return;
         root = parent;
+        android.content.Context host = parent.getContext();
+        while (host instanceof android.content.ContextWrapper && !(host instanceof android.app.Activity)) {
+            host = ((android.content.ContextWrapper) host).getBaseContext();
+        }
+        if (host instanceof android.app.Activity) {
+            PreviewPage.attach((android.app.Activity) host, parent);
+        }
+        PreviewPage.clip(list);
+        View rows = list.findViewById(R.id.recycler_view);
+        if (rows != null) PreviewPage.clip(rows);
         listContainer = (ViewGroup) list;
         originalClipChildren = listContainer.getClipChildren();
         originalClipToPadding = listContainer.getClipToPadding();
@@ -67,7 +77,7 @@ public final class FixedAppearancePreview {
             dock = new FrameLayout(context);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 8));
+            lp.setMargins(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 20));
             // A normal sibling before the list reserves space in layout. No
             // translation, elevated overlay or per-frame positioning is needed.
             root.addView(dock, root.indexOfChild(listContainer), lp);

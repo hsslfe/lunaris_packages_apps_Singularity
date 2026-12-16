@@ -13,9 +13,6 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
@@ -154,8 +151,8 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     @Override
     public void onViewCreated(View root, Bundle state) {
         super.onViewCreated(root, state);
-        setHasOptionsMenu(true);
-        requireView().findViewById(R.id.charging_scroll).setNestedScrollingEnabled(false);
+        org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), root);
+        org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(R.id.charging_scroll));
         requireActivity().setTitle(R.string.charging_animation_title);
         mStyles.clear();
         mSpeeds.clear();
@@ -173,9 +170,6 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         mStyle = current != null ? current.key : NONE.equals(mApplied) ? NONE : mStyles.get(0).key;
         mGroup = current != null ? current.group : RR;
 
-        View stage = requireView().findViewById(R.id.charging_stage);
-        stage.setBackground(mUi.stage());
-        stage.setClipToOutline(true);
         mStage = requireView().findViewById(R.id.charging_phone);
         mName = requireView().findViewById(R.id.charging_name);
         mSource = requireView().findViewById(R.id.charging_source);
@@ -229,14 +223,23 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
                         .setSourceMetricsCategory(getMetricsCategory()).launch());
 
         mApply = requireView().findViewById(R.id.charging_apply);
-        mApply.setOnClickListener(v -> apply());
+        bindSwitch();
+        mApply.setOnClickListener(v -> {
+            try {
+                apply();
+            } catch (SecurityException e) {
+                android.util.Log.w("ChargingSettings", "Cannot save preferences", e);
+            }
+            if (mApply.isEnabled()) {
+                android.widget.Toast.makeText(requireContext(), R.string.charging_save_error,
+                        android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
         update();
     }
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        mSwitch = new MaterialSwitch(mThemed);
-        // appcompat defaults showText on; with no on/off text set, onMeasure NPEs. A master switch shows none.
+    private void bindSwitch() {
+        mSwitch = requireView().findViewById(R.id.charging_enabled);
         mSwitch.setShowText(false);
         mSwitch.setContentDescription(getString(R.string.charging_animation_switch));
         mSwitch.setChecked(!NONE.equals(mStyle));
@@ -253,9 +256,6 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
             update();
             play();
         });
-        MenuItem item = menu.add(R.string.charging_animation_switch);
-        item.setActionView(mSwitch);
-        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
     }
 
     @Override
@@ -286,8 +286,8 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
 
     private void stepButton(int id, int dir) {
         ImageButton button = requireView().findViewById(id);
-        button.setBackground(mUi.shape(0x1FFFFFFF, 0, 18, 0));
-        button.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        button.setBackground(mUi.shape(mUi.controlFill, 0, 18, 0));
+        button.setImageTintList(ColorStateList.valueOf(mUi.foreground));
         button.setOnClickListener(v -> step(dir));
     }
 

@@ -49,11 +49,18 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
         val preferences = super.onCreateView(inflater, container, savedInstanceState)
         return LinearLayout(inflater.context).apply {
             orientation = LinearLayout.VERTICAL
+            org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), this)
+            org.lunaris.settings.utils.PreviewPage.clip(preferences)
             val header = PreviewHeader(context)
             inflater.inflate(R.layout.edge_light_preview, header, true)
             addView(header, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             addView(preferences, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        listView?.let { org.lunaris.settings.utils.PreviewPage.clip(it) }
     }
 
     // Scale the whole phone together, including its buttons, punch hole and animated path.
@@ -80,7 +87,7 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
                 scaleX = scale
                 scaleY = scale
             }
-            setMeasuredDimension(measuredWidth, (naturalHeight * scale).roundToInt())
+            setMeasuredDimension(measuredWidth, (naturalHeight * scale + 12 * resources.displayMetrics.density).roundToInt())
         }
     }
 

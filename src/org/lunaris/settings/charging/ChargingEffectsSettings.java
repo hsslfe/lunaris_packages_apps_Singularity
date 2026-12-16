@@ -15,9 +15,6 @@ import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
@@ -101,8 +98,8 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
     @Override
     public void onViewCreated(View root, Bundle state) {
         super.onViewCreated(root, state);
-        setHasOptionsMenu(true);
-        requireView().findViewById(R.id.charging_effects_scroll).setNestedScrollingEnabled(false);
+        org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), root);
+        org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(R.id.charging_effects_scroll));
         requireActivity().setTitle(R.string.charging_effects_title);
         mEffectChips.clear();
         mPlaceChips.clear();
@@ -117,9 +114,6 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         }
         System.arraycopy(mValues, 0, mApplied, 0, mValues.length);
 
-        View stage = requireView().findViewById(R.id.effects_stage);
-        stage.setBackground(mUi.stage());
-        stage.setClipToOutline(true);
         mStage = requireView().findViewById(R.id.effects_phone);
         mName = requireView().findViewById(R.id.effects_name);
         mCredit = requireView().findViewById(R.id.effects_credit);
@@ -175,21 +169,27 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
 
 
         mApply = requireView().findViewById(R.id.effects_apply);
-        mApply.setOnClickListener(v -> apply());
+        bindSwitch();
+        mApply.setOnClickListener(v -> {
+            try {
+                apply();
+            } catch (SecurityException e) {
+                android.util.Log.w("ChargingSettings", "Cannot save preferences", e);
+            }
+            if (mApply.isEnabled()) {
+                android.widget.Toast.makeText(requireContext(), R.string.charging_save_error,
+                        android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
         update();
     }
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        MaterialSwitch toggle = new MaterialSwitch(mThemed);
-        // appcompat defaults showText on; with no on/off text set, onMeasure NPEs. A master switch shows none.
+    private void bindSwitch() {
+        MaterialSwitch toggle = requireView().findViewById(R.id.effects_enabled);
         toggle.setShowText(false);
         toggle.setContentDescription(getString(R.string.charging_effects_switch));
         toggle.setChecked(value(KEY_ENABLED) != 0);
         toggle.setOnCheckedChangeListener((button, checked) -> set(KEY_ENABLED, checked ? 1 : 0));
-        MenuItem item = menu.add(R.string.charging_effects_switch);
-        item.setActionView(toggle);
-        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
     }
 
     @Override
@@ -245,8 +245,8 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
 
     private void stepButton(int id, int dir) {
         ImageButton button = requireView().findViewById(id);
-        button.setBackground(mUi.shape(0x1FFFFFFF, 0, 18, 0));
-        button.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        button.setBackground(mUi.shape(mUi.controlFill, 0, 18, 0));
+        button.setImageTintList(ColorStateList.valueOf(mUi.foreground));
         button.setOnClickListener(v -> set(KEY_STYLE, Math.floorMod(value(KEY_STYLE) + dir, EFFECTS.length)));
     }
 

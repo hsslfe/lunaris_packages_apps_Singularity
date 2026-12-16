@@ -9,7 +9,8 @@
     <FrameLayout
         android:id="@+id/effects_stage"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="0.54"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="8dp">
         <LinearLayout
@@ -21,11 +22,11 @@
             android:orientation="horizontal" />
         <org.lunaris.settings.charging.ChargingStageView
             android:id="@+id/effects_phone"
-            android:layout_width="152dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="50dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginTop="46dp"
+            android:layout_marginBottom="8dp" />
         <ImageButton
             android:id="@+id/effects_prev"
             android:layout_width="36dp"
@@ -46,27 +47,12 @@
             android:scaleType="center"
             android:src="@drawable/remixer_ic_chevron" />
     </FrameLayout>
-    <TextView
-        android:id="@+id/effects_name"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="12dp"
-        android:fontFamily="sans-serif-medium"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="19sp" />
-    <TextView
-        android:id="@+id/effects_credit"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="13sp" />
     <androidx.core.widget.NestedScrollView
         android:id="@+id/charging_effects_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="0.46"
+        android:layout_marginTop="12dp">
         <LinearLayout
             android:id="@+id/effects_options"
             android:layout_width="match_parent"
@@ -74,6 +60,31 @@
             android:orientation="vertical"
             android:paddingBottom="8dp"
             android:paddingTop="10dp">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/effects_enabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:paddingHorizontal="16dp"
+                android:saveEnabled="false"
+                android:text="@string/charging_effects_switch"
+                android:textSize="16sp" />
+            <TextView
+                android:id="@+id/effects_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="19sp" />
+            <TextView
+                android:id="@+id/effects_credit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp" />
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

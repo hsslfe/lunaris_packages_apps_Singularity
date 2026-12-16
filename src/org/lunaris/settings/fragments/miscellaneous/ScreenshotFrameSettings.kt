@@ -48,6 +48,9 @@ import kotlinx.coroutines.withContext
 class ScreenshotFrameSettings : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?) =
         ComposeView(requireContext()).apply {
+            requireActivity().setTitle(if (arguments?.getBoolean("advanced") == true)
+                R.string.shot_frames_more else R.string.shot_frames_title)
+            org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), this)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setSettingsContent {
                 SettingsTheme {
@@ -68,6 +71,7 @@ private data class Options(
     val enabled: Boolean,
     val id: String,
     val rear: Boolean,
+    val hideNotch: Boolean,
     val caption: Boolean,
     val margin: Boolean,
     val background: Int,
@@ -86,7 +90,7 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
                 options = Options(
                     Global.getInt(resolver, Frames.ENABLED, 0) == 1,
                     Secure.getString(resolver, Frames.MODEL) ?: Frames.DEFAULT_ID,
-                    flag(Frames.REAR), flag(Frames.LABEL), flag(Frames.MARGIN),
+                    flag(Frames.REAR), flag(Frames.HIDE_NOTCH), flag(Frames.LABEL), flag(Frames.MARGIN),
                     Secure.getInt(resolver, Frames.BACKGROUND, 0)
                 )
             }
@@ -106,18 +110,15 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
         else Toast.makeText(context, R.string.shot_frames_write_error, Toast.LENGTH_SHORT).show()
     }
     val setEnabled: (Boolean) -> Unit = { save(Frames.ENABLED, it, current.copy(enabled = it)) }
-    if (!current.enabled) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            FrameSwitch(R.string.shot_frames_auto, false, R.string.shot_frames_description,
-                change = setEnabled)
-        }
-        return
-    }
     if (advanced) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Column(Modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FrameSwitch(R.string.shot_frames_rear, current.rear, R.string.shot_frames_rear_info) {
                 save(Frames.REAR, it, current.copy(rear = it))
+            }
+            FrameSwitch(R.string.shot_frames_hide_notch, current.hideNotch,
+                R.string.shot_frames_hide_notch_summary) {
+                save(Frames.HIDE_NOTCH, it, current.copy(hideNotch = it))
             }
             FrameSwitch(R.string.shot_frames_caption, current.caption) {
                 save(Frames.LABEL, it, current.copy(caption = it))
@@ -147,7 +148,7 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
     val all = catalog
     if (all.isNullOrEmpty()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            FrameSwitch(R.string.shot_frames_auto, true, R.string.shot_frames_description,
+            FrameSwitch(R.string.shot_frames_auto, current.enabled, R.string.shot_frames_description,
                 change = setEnabled)
             if (all != null) Text(stringResource(R.string.shot_frames_error))
         }
@@ -195,7 +196,7 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
                 }
             }
             key(category) {
-                LazyColumn(panel().weight(1f)) {
+                LazyColumn(panel().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
                     items(filtered, key = { it.id }) { item ->
                         Choice(item.name, item.id == selected.id) {
                             save(Frames.MODEL, item.id, current.copy(id = item.id))
@@ -222,10 +223,10 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
 private fun Preview(frame: Frames.Frame, options: Options, modifier: Modifier) {
     var image by remember { mutableStateOf<Bitmap?>(null) }
     var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(frame.id, options.caption, options.margin, options.background) {
+    LaunchedEffect(frame.id, options.caption, options.margin, options.background, options.hideNotch) {
         image = withContext(Dispatchers.IO) {
             try {
-                Frames.preview(frame, options.caption, options.margin, options.background)
+                Frames.preview(frame, options.caption, options.margin, options.background, options.hideNotch)
             } catch (_: Exception) {
                 null
             } catch (_: OutOfMemoryError) {

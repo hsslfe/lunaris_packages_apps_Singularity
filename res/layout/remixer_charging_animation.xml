@@ -10,7 +10,8 @@
     <FrameLayout
         android:id="@+id/charging_stage"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="0.54"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="8dp">
         <LinearLayout
@@ -22,11 +23,11 @@
             android:orientation="horizontal" />
         <org.lunaris.settings.charging.ChargingStageView
             android:id="@+id/charging_phone"
-            android:layout_width="152dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="50dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginTop="46dp"
+            android:layout_marginBottom="8dp" />
         <ImageButton
             android:id="@+id/charging_prev"
             android:layout_width="36dp"
@@ -47,87 +48,98 @@
             android:scaleType="center"
             android:src="@drawable/remixer_ic_chevron" />
     </FrameLayout>
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-            <TextView
-                android:id="@+id/charging_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:singleLine="true"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="19sp" />
-            <TextView
-                android:id="@+id/charging_source"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="13sp" />
-        </LinearLayout>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/charging_try"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:paddingHorizontal="14dp"
-            android:text="@string/charging_try"
-            android:textSize="13sp" />
-    </LinearLayout>
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/charging_tabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="12dp"
-        app:selectionRequired="true"
-        app:singleSelection="true">
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/charging_tab_rr"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/charging_tab_rr" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/charging_tab_makers"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/charging_tab_makers" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/charging_tab_roms"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/charging_tab_roms" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
     <androidx.core.widget.NestedScrollView
         android:id="@+id/charging_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="0.46"
+        android:layout_marginTop="12dp">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="12dp"
-            android:paddingTop="8dp">
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/charging_enabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:paddingHorizontal="8dp"
+                android:saveEnabled="false"
+                android:text="@string/charging_animation_switch"
+                android:textSize="16sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/charging_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:singleLine="true"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="19sp" />
+                    <TextView
+                        android:id="@+id/charging_source"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/charging_try"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/charging_try"
+                    android:textSize="13sp" />
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/charging_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/charging_tab_rr"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/charging_tab_rr" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/charging_tab_makers"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/charging_tab_makers" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/charging_tab_roms"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/charging_tab_roms" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/charging_grid"
                 android:layout_width="match_parent"

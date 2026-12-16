@@ -23,12 +23,14 @@ import com.android.internal.lunaris.ScreenOffShaders
 import org.lunaris.settings.charging.ChargingUi
 import kotlin.math.max
 
-/** Own one GL context per preview surface. No display capture or system setting writes. */
+/** One GL worker per surface. A full-screen trial plays once using the Settings window. */
 internal class ScreenOffPreview(
     private val view: TextureView,
     private val onStyle: (Int) -> Unit,
     private val styles: List<Int>,
     private val onThumbnail: (Int, Bitmap) -> Unit,
+    private val snapshot: Bitmap? = null,
+    private val onComplete: (() -> Unit)? = null,
     private val onError: (Boolean) -> Unit
 ) : TextureView.SurfaceTextureListener {
     private var worker: Worker? = null
@@ -172,17 +174,30 @@ internal class ScreenOffPreview(
             report(false)
             if (!ValueAnimator.areAnimatorsEnabled()) {
                 draw(0.55f)
+                if (onComplete != null) handler.postDelayed({ complete() }, 500)
                 return
             }
             draw(1f)
-            startTime = SystemClock.uptimeMillis() + 650
-            if (running == generation) handler.postDelayed(tick, 650)
+            val hold = if (onComplete == null) 650L else 120L
+            startTime = SystemClock.uptimeMillis() + hold
+            if (running == generation) handler.postDelayed(tick, hold)
+        }
+
+        private fun complete() {
+            val token = running
+            view.post {
+                if (active && worker === this && generation == token) onComplete?.invoke()
+            }
         }
 
         private fun frame() {
             if (generation != running) return
             val elapsed = SystemClock.uptimeMillis() - startTime
             if (elapsed >= duration + 250) {
+                if (onComplete != null) {
+                    complete()
+                    return
+                }
                 begin(if (randomize) ScreenOffShaders.nextStyle(showing) else showing)
                 return
             }
@@ -246,7 +261,7 @@ internal class ScreenOffPreview(
             check(window != EGL14.EGL_NO_SURFACE)
             check(EGL14.eglMakeCurrent(display, window, window, eglContext))
             val colors = ChargingUi(context)
-            val scene = ScreenOffScene.build(context, width, height, colors.deep, colors.glow)
+            val scene = snapshot ?: ScreenOffScene.build(context, width, height, colors.deep, colors.glow)
             try {
                 GLES20.glGenTextures(1, texture, 0)
                 GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture[0])
@@ -256,7 +271,7 @@ internal class ScreenOffPreview(
                 GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
                 GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, scene, 0)
             } finally {
-                scene.recycle()
+                if (snapshot == null) scene.recycle()
             }
         }
 

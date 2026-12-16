@@ -5,6 +5,7 @@ package org.lunaris.settings.screenoff
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.UserHandle
 import android.provider.Settings
@@ -17,9 +18,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.GridLayout
 import android.widget.ImageView
-import org.lunaris.settings.utils.PreviewPage
 import android.widget.ScrollView
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.android.internal.logging.nano.MetricsProto
@@ -27,12 +26,14 @@ import com.android.internal.lunaris.ScreenOffShaders
 import com.android.settings.R
 import com.android.settings.core.InstrumentedFragment
 import org.lunaris.settings.charging.ChargingUi
+import org.lunaris.settings.utils.PreviewPage
 import kotlin.math.roundToInt
 
 class ScreenOffSettings : InstrumentedFragment() {
     private data class Selection(val style: Int, val speed: Int, val shuffle: Boolean)
 
     private var preview: ScreenOffPreview? = null
+    private var fullScreen: FullScreenPreview? = null
     private var selection: Selection? = null
 
     override fun getMetricsCategory() = MetricsProto.MetricsEvent.LUNARIS
@@ -53,7 +54,12 @@ class ScreenOffSettings : InstrumentedFragment() {
         val descriptions = context.resources.getStringArray(R.array.lunaris_off_descriptions)
         val title = child<TextView>(R.id.off_title)
         val description = child<TextView>(R.id.off_description)
-        val shuffle = child<Switch>(R.id.off_shuffle)
+        val shuffle = child<TextView>(R.id.off_shuffle)
+        val tryFull = child<TextView>(R.id.off_try)
+        val trial = FullScreenPreview(requireActivity(), viewLifecycleOwner) {
+            if (isResumed) preview?.resume()
+        }
+        fullScreen = trial
         val speeds = child<LinearLayout>(R.id.off_speeds)
         val tabs = child<LinearLayout>(R.id.off_tabs)
         val rows = child<GridLayout>(R.id.off_list)
@@ -68,12 +74,31 @@ class ScreenOffSettings : InstrumentedFragment() {
             else android.R.color.system_neutral1_50)
         val accent = context.getColor(if (night) android.R.color.system_accent1_200
             else android.R.color.system_accent1_600)
+        val outline = if (night) 0x45ffffff else 0x33000000
+        stage.background = GradientDrawable().apply {
+            gradientType = GradientDrawable.RADIAL_GRADIENT
+            setGradientCenter(.5f, 1.12f)
+            gradientRadius = 320f * ui.density
+            setColors(intArrayOf(ui.glow, ui.deep), floatArrayOf(0f, .72f))
+            cornerRadius = 26f * ui.density
+        }
         PreviewPage.clip(scroll)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
         display.background = ui.shape(Color.BLACK, 0, 15f, 0f)
-        scroll.background = ui.shape(surface, 0, 24f, 0f)
-        shuffle.background = ui.shape(ui.controlFill, accent, 24f, 1f)
-        shuffle.isSaveEnabled = false
+        scroll.background = ui.shape(surface, outline, 24f, 1f)
+        for (action in listOf(shuffle, tryFull)) {
+            action.isFocusable = true
+            action.isSingleLine = true
+            action.setPaddingRelative(dp(3), 0, dp(3), 0)
+            action.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP)
+        }
+        fun styleButton(button: TextView, selected: Boolean) {
+            button.isSelected = selected
+            button.setTextColor(if (selected) Color.BLACK else Color.WHITE)
+            button.background = if (selected) ui.shape(ui.accent, 0, 18f, 0f)
+                else ui.shape(0x44000000, 0x66ffffff, 18f, 1f)
+        }
+        styleButton(tryFull, false)
         rows.isSaveEnabled = false
 
         // In a short landscape window place the list alongside the fixed preview.
@@ -101,7 +126,9 @@ class ScreenOffSettings : InstrumentedFragment() {
             child<View>(R.id.off_speed_label).visibility = if (ph < dp(185)) View.GONE else View.VISIBLE
         }
 
+        var showing = 0
         fun describe(id: Int) {
+            showing = id
             val index = ids.indexOf(id).coerceAtLeast(0)
             title.text = names[index]
             description.text = descriptions[index]
@@ -187,18 +214,14 @@ class ScreenOffSettings : InstrumentedFragment() {
         fun render() {
             selection = current
             describe(current.style)
-            shuffle.isChecked = current.shuffle
-            buttons.forEachIndexed { i, button ->
-                val selected = current.speed == rates[i]
-                button.isSelected = selected
-                button.setTextColor(if (selected) Color.BLACK else ui.foreground)
-                button.background = if (selected) ui.shape(ui.accent, 0, 18f, 0f)
-                    else ui.shape(ui.controlFill, 0, 18f, 1f)
-            }
+            styleButton(shuffle, current.shuffle)
+            shuffle.stateDescription = getString(if (current.shuffle)
+                R.string.off_shuffle_on else R.string.off_shuffle_off)
+            buttons.forEachIndexed { i, button -> styleButton(button, current.speed == rates[i]) }
             cards.forEachIndexed { index, card ->
                 card.isSelected = !current.shuffle && ids[index] == current.style
                 card.background = ui.shape(if (card.isSelected) ui.controlFill else surface,
-                    if (card.isSelected) accent else 0, 14f, 2f)
+                    if (card.isSelected) accent else outline, 14f, if (card.isSelected) 2f else 1f)
             }
             applyButton.isEnabled = current != saved
             applyButton.setText(if (current == saved) R.string.charging_applied else R.string.charging_apply)
@@ -217,8 +240,12 @@ class ScreenOffSettings : InstrumentedFragment() {
             }
         }
         shuffle.setOnClickListener {
-            current = current.copy(shuffle = shuffle.isChecked)
+            current = current.copy(shuffle = !current.shuffle)
             render()
+        }
+        tryFull.setOnClickListener {
+            preview?.pause()
+            trial.play(showing, current.speed)
         }
         applyButton.setOnClickListener {
             fun put(key: String, value: Int) = Settings.System.putIntForUser(
@@ -258,10 +285,12 @@ class ScreenOffSettings : InstrumentedFragment() {
 
     override fun onPause() {
         preview?.pause()
+        fullScreen?.dismiss(resume = false)
         super.onPause()
     }
 
     override fun onDestroyView() {
+        fullScreen = null
         preview = null
         super.onDestroyView()
     }

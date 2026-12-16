@@ -7,4 +7,6 @@
     <string name="charging_save_error">Could not save charging settings</string>
     <string name="off_tab_lunaris">Lunaris</string>
     <string name="off_tab_rr">RR</string>
+    <string name="off_shuffle_on">On</string>
+    <string name="off_shuffle_off">Off</string>
 </resources>

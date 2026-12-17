@@ -3,6 +3,7 @@
     <string name="sb_weather_category">Weather</string>
     <string name="sb_weather_title">Weather in the status bar</string>
     <string name="sb_weather_position_title">Position</string>
+    <string name="sb_weather_start_margin">Start margin</string>
     <string-array name="sb_weather_entries">
         <item>Off</item>
         <item>Icon and temperature</item>

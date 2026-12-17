@@ -243,6 +243,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
                 : R.string.sb_weather_service_missing);
         findPreference("status_bar_weather").setEnabled(available);
         findPreference("status_bar_weather_position").setEnabled(available);
+        findPreference("status_bar_weather_start_margin").setEnabled(available);
         findPreference("status_bar_weather_text_size").setEnabled(available);
         findPreference("status_bar_weather_icon_size").setEnabled(available);
 
@@ -497,6 +498,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
 
     private void updateWeatherVisibility(String mode) {
         findPreference("status_bar_weather_position").setVisible(!"0".equals(mode));
+        findPreference("status_bar_weather_start_margin").setVisible(!"0".equals(mode));
         findPreference("status_bar_weather_text_size").setVisible("1".equals(mode) || "2".equals(mode));
         findPreference("status_bar_weather_icon_size").setVisible("1".equals(mode) || "3".equals(mode));
     }
@@ -511,6 +513,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
                     int mode = Settings.System.getIntForUser(context.getContentResolver(),
                             "status_bar_weather", 0, UserHandle.USER_CURRENT);
                     if (mode == 0) keys.add("status_bar_weather_position");
+                    if (mode == 0) keys.add("status_bar_weather_start_margin");
                     if (mode == 0 || mode == 3) keys.add("status_bar_weather_text_size");
                     if (mode == 0 || mode == 2) keys.add("status_bar_weather_icon_size");
                     if (!TelephonyUtils.isVoiceCapable(context)) {

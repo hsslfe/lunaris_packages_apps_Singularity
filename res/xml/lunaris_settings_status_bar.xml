@@ -179,6 +179,16 @@
             android:defaultValue="0" />
 
         <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="status_bar_weather_start_margin"
+            android:title="@string/sb_weather_start_margin"
+            android:defaultValue="0"
+            settings:continuousUpdates="true"
+            settings:interval="1"
+            settings:units="dp"
+            android:max="30"
+            settings:min="0" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
             android:key="status_bar_weather_text_size"
             android:title="@string/sb_weather_text_size"
             android:defaultValue="14"

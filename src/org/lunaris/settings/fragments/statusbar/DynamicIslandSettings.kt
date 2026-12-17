@@ -139,7 +139,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
 
     override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (page == "color_profile") fixedPreview.attach(view)
+        if (page == "color_profile") {
+            if (profilePart() == "capsule") fixedPreview.attachIsland(view)
+            else fixedPreview.attach(view)
+        }
     }
 
     override fun onDestroyView() {

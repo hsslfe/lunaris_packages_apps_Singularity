@@ -23,6 +23,10 @@
         <ListPreference android:key="edge" android:title="@string/edge_aurora_edge"
             android:entries="@array/edge_aurora_edges" android:entryValues="@array/edge_aurora_edge_values"
             android:summary="%s" android:persistent="false" />
+        <SwitchPreferenceCompat android:key="use_app_color"
+            android:title="@string/edge_aurora_app_color"
+            android:summary="@string/edge_aurora_app_color_summary"
+            android:persistent="false" />
         <ListPreference android:key="palette" android:title="@string/edge_aurora_palette"
             android:entries="@array/edge_aurora_colors" android:entryValues="@array/edge_aurora_color_values"
             android:persistent="false" />

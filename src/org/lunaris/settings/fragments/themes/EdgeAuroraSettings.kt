@@ -34,6 +34,7 @@ import com.android.settings.R
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.core.SubSettingLauncher
 import com.android.settings.search.BaseSearchIndexProvider
+import com.android.settingslib.PrimarySwitchPreference
 import com.android.settingslib.search.SearchIndexable
 import com.android.settingslib.widget.LayoutPreference
 import java.util.UUID
@@ -61,6 +62,13 @@ class EdgeAuroraSettings : SettingsPreferenceFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         addPreferencesFromResource(R.xml.edge_aurora_settings)
+        findPreference<PrimarySwitchPreference>("edge_aurora_all_apps")!!.apply {
+            setOnPreferenceChangeListener { _, value -> updateDefaults(value as Boolean) }
+            setOnPreferenceClickListener {
+                if (updateDefaults(null)) edit(EdgeAuroraConfig.ALL_APPS)
+                true
+            }
+        }
         findPreference<Preference>("add_app")!!.setOnPreferenceClickListener {
             pickApp()
             true
@@ -194,11 +202,25 @@ class EdgeAuroraSettings : SettingsPreferenceFragment() {
             )
         )
 
+    // Opening the editor must not enable the glow. Keep its style when switched off.
+    private fun updateDefaults(enabled: Boolean?): Boolean {
+        val items = profiles().toMutableList()
+        val saved = items.find { it.isAllApps }
+        if (saved != null && enabled == null) return true
+        val defaults = saved ?: Profile(EdgeAuroraConfig.ALL_APPS).also { items.add(it) }
+        defaults.enabled = enabled ?: false
+        return saveProfiles(items)
+    }
+
     private fun refreshProfiles() {
-        val items = profiles()
+        val stored = profiles()
+        val defaults = stored.find { it.isAllApps }
+        findPreference<PrimarySwitchPreference>("edge_aurora_all_apps")!!
+            .setChecked(defaults?.enabled == true)
+        val items = stored.filterNot { it.isAllApps }
         findPreference<LayoutPreference>("preview")!!
             .findViewById<EdgeAuroraPreviewView>(R.id.edge_aurora_preview)
-            .profiles = items
+            .profiles = stored.filter { !it.isAllApps || it.enabled }
         val category = findPreference<PreferenceCategory>("profiles")!!
         category.removeAll()
         if (!appsLoaded) {
@@ -273,12 +295,13 @@ class EdgeAuroraSettings : SettingsPreferenceFragment() {
             if (saveProfiles(items)) edit(id)
             return
         }
+        val explicit = items.filterNot { it.isAllApps }
         val profile =
             Profile(id).apply {
                 this.name = name
-                color = EdgeAuroraConfig.PALETTE[items.size % EdgeAuroraConfig.PALETTE.size]
-                val right = items.count { it.edge == EdgeAuroraConfig.Edge.RIGHT }
-                val left = items.count { it.edge == EdgeAuroraConfig.Edge.LEFT }
+                color = EdgeAuroraConfig.PALETTE[explicit.size % EdgeAuroraConfig.PALETTE.size]
+                val right = explicit.count { it.edge == EdgeAuroraConfig.Edge.RIGHT }
+                val left = explicit.count { it.edge == EdgeAuroraConfig.Edge.LEFT }
                 edge =
                     if (right < 3) EdgeAuroraConfig.Edge.RIGHT
                     else if (left < 3) EdgeAuroraConfig.Edge.LEFT else EdgeAuroraConfig.Edge.TOP

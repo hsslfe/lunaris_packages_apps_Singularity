@@ -2,4 +2,6 @@
 <resources>
     <string name="shot_frames_hide_notch">Hide frame notch</string>
     <string name="shot_frames_hide_notch_summary">Remove the camera cutout from the screenshot frame only</string>
+    <string name="sb_weather_text_size">Weather text size</string>
+    <string name="sb_weather_icon_size">Weather icon size</string>
 </resources>

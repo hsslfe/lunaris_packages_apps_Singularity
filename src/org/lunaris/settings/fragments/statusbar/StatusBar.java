@@ -62,6 +62,7 @@ import org.lunaris.settings.utils.StatusBarLogoImageUtils;
 import lineageos.preference.LineageSystemSettingListPreference;
 import lineageos.providers.LineageSettings;
 
+import com.android.internal.util.lunaris.OmniJawsClient;
 import com.android.internal.util.lunaris.VibrationUtils;
 
 import java.util.List;
@@ -118,6 +119,13 @@ public class StatusBar extends SettingsPreferenceFragment implements
         Context mContext = getActivity().getApplicationContext();
 
         final PreferenceScreen prefScreen = getPreferenceScreen();
+
+        ListPreference weather = findPreference("status_bar_weather");
+        updateWeatherVisibility(weather.getValue());
+        weather.setOnPreferenceChangeListener((preference, value) -> {
+            updateWeatherVisibility(String.valueOf(value));
+            return true;
+        });
 
         mBatteryStyle = findPreference(LineageSettings.System.STATUS_BAR_BATTERY_STYLE);
         mBatteryStyle.setOnPreferenceChangeListener(this);
@@ -199,6 +207,23 @@ public class StatusBar extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        Preference service = findPreference("sb_weather_service");
+        final android.content.pm.PackageManager pm = requireContext().getPackageManager();
+        Intent settings = new Intent(Intent.ACTION_MAIN).setClassName(
+                OmniJawsClient.SERVICE_PACKAGE, "org.omnirom.omnijaws.ui.WeatherSettingsActivity");
+        if (settings.resolveActivityInfo(pm, 0) == null) {
+            settings = OmniJawsClient.get().getSettingsIntent();
+        }
+        boolean available = settings.resolveActivityInfo(pm, 0) != null;
+        service.setEnabled(available);
+        service.setIntent(available ? settings : null);
+        service.setSummary(available ? R.string.sb_weather_service_summary
+                : R.string.sb_weather_service_missing);
+        findPreference("status_bar_weather").setEnabled(available);
+        findPreference("status_bar_weather_position").setEnabled(available);
+        findPreference("status_bar_weather_text_size").setEnabled(available);
+        findPreference("status_bar_weather_icon_size").setEnabled(available);
+
         final ContentResolver resolver = requireContext().getContentResolver();
         final int style = Settings.System.getIntForUser(resolver, NEON_RING_ENABLED,
                 0, UserHandle.USER_CURRENT) != 0 ? STYLE_NEON_RING :
@@ -448,9 +473,12 @@ public class StatusBar extends SettingsPreferenceFragment implements
         return MetricsProto.MetricsEvent.LUNARIS;
     }
 
-    /**
-     * For search
-     */
+    private void updateWeatherVisibility(String mode) {
+        findPreference("status_bar_weather_position").setVisible(!"0".equals(mode));
+        findPreference("status_bar_weather_text_size").setVisible("1".equals(mode) || "2".equals(mode));
+        findPreference("status_bar_weather_icon_size").setVisible("1".equals(mode) || "3".equals(mode));
+    }
+
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new BaseSearchIndexProvider(R.xml.lunaris_settings_status_bar) {
 
@@ -458,6 +486,11 @@ public class StatusBar extends SettingsPreferenceFragment implements
                 public List<String> getNonIndexableKeys(Context context) {
                     List<String> keys = super.getNonIndexableKeys(context);
 
+                    int mode = Settings.System.getIntForUser(context.getContentResolver(),
+                            "status_bar_weather", 0, UserHandle.USER_CURRENT);
+                    if (mode == 0) keys.add("status_bar_weather_position");
+                    if (mode == 0 || mode == 3) keys.add("status_bar_weather_text_size");
+                    if (mode == 0 || mode == 2) keys.add("status_bar_weather_icon_size");
                     if (!TelephonyUtils.isVoiceCapable(context)) {
                         keys.add(COLOROS_IMS_ICONS);
                         keys.add(CARRIER_NAME);

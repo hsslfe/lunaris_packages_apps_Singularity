@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sb_weather_category">Weather</string>
+    <string name="sb_weather_title">Weather in the status bar</string>
+    <string name="sb_weather_position_title">Position</string>
+    <string-array name="sb_weather_entries">
+        <item>Off</item>
+        <item>Icon and temperature</item>
+        <item>Temperature only</item>
+        <item>Icon only</item>
+    </string-array>
+    <string-array name="sb_weather_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="sb_weather_position_entries">
+        <item>Start of status bar</item>
+        <item>Before the status icons</item>
+    </string-array>
+    <string-array name="sb_weather_position_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="sb_weather_service">Weather service</string>
+    <string name="sb_weather_service_summary">Set up OmniJaws, location, units and icons</string>
+    <string name="sb_weather_service_missing">OmniJaws is unavailable on this device</string>
+</resources>

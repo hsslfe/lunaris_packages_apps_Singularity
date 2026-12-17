@@ -63,7 +63,8 @@ class ScreenOffSettings : InstrumentedFragment() {
         val tabs = child<LinearLayout>(R.id.off_tabs)
         val rows = child<GridLayout>(R.id.off_list)
         val scroll = child<ScrollView>(R.id.off_scroll)
-        scroll.isVerticalScrollBarEnabled = false
+        scroll.isSaveEnabled = false
+        val viewport = child<ViewGroup>(R.id.off_viewport)
         val applyButton = child<Button>(R.id.off_apply)
         val content = child<LinearLayout>(R.id.off_content)
         val stage = child<LinearLayout>(R.id.off_stage)
@@ -85,7 +86,7 @@ class ScreenOffSettings : InstrumentedFragment() {
         val halfGap = dp(10)
         rows.setPadding(halfGap, 0, halfGap, 0)
         stage.background = ui.previewBackground()
-        PreviewPage.clip(scroll)
+        PreviewPage.clip(viewport)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
         display.background = ui.shape(Color.BLACK, 0, 15f, 0f)
         for (action in listOf(shuffle, tryFull)) {
@@ -114,7 +115,7 @@ class ScreenOffSettings : InstrumentedFragment() {
                 content.orientation = target
                 stage.layoutParams = LinearLayout.LayoutParams(
                     if (wide) (w * 0.58f).roundToInt() else -1, if (wide) -1 else -2)
-                scroll.layoutParams = LinearLayout.LayoutParams(
+                viewport.layoutParams = LinearLayout.LayoutParams(
                     if (wide) 0 else -1, if (wide) -1 else 0, 1f).apply {
                     if (wide) marginStart = dp(12) else topMargin = dp(12)
                 }
@@ -181,7 +182,7 @@ class ScreenOffSettings : InstrumentedFragment() {
                 gravity = Gravity.CENTER_HORIZONTAL
                 isFocusable = true
                 contentDescription = names[index]
-                setPadding(0, dp(6), 0, dp(6))
+                setPadding(0, halfGap, 0, halfGap)
             }
             val image = ImageView(context).apply {
                 scaleType = ImageView.ScaleType.FIT_XY
@@ -190,7 +191,7 @@ class ScreenOffSettings : InstrumentedFragment() {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             images[style] = image
-            card.addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(104)).apply {
+            card.addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(112)).apply {
                 setMargins(halfGap, 0, halfGap, 0)
             })
             card.addView(TextView(context).apply {
@@ -214,13 +215,13 @@ class ScreenOffSettings : InstrumentedFragment() {
                     rows.addView(card, GridLayout.LayoutParams().apply {
                         width = 0
                         columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                        setMargins(0, dp(4), 0, dp(4))
                     })
                 }
             }
             scroll.scrollTo(0, 0)
         }
         selectors.forEachIndexed { i, tab -> tab.setOnClickListener { showTab(i == 1) } }
+        // Restore the selected family and preview, but always start at the tabs.
         showTab(ScreenOffShaders.isStyle(current.style))
         fun render() {
             selection = current
@@ -275,9 +276,6 @@ class ScreenOffSettings : InstrumentedFragment() {
             render()
         }
         render()
-        if (state == null) scroll.post {
-            scroll.scrollTo(0, (cards[ids.indexOf(current.style)].top - scroll.height / 3).coerceAtLeast(0))
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -1,0 +1,152 @@
+package org.lunaris.settings.fragments.lockscreen
+
+import android.content.Context
+import android.database.ContentObserver
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.provider.Settings.Secure
+import android.util.AttributeSet
+import android.view.View
+import android.widget.TextView
+import com.android.settings.R
+import com.android.settingslib.pulse.PulseRenderSettings
+import com.android.settingslib.pulse.PulseRenderer
+import kotlin.math.sin
+
+/** Feed a synthetic beat to SystemUI's renderer without starting audio capture or haptics. */
+class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, attrs), PulseRenderSettings {
+    private val keys = arrayOf(
+        "lockscreen_pulse_enabled", "pulse_renderer", "pulse_color", "pulse_custom_color", "pulse_rounded_bars",
+        "pulse_bar_count", "pulse_height_multiplier", "pulse_capture_mode",
+        "pulse_show_when_unlocked", "pulse_above_navigation_bar", "media_player_pulse_enabled"
+    )
+    private val modes = resources.getStringArray(R.array.pulse_renderer_values)
+    private val labels = resources.getStringArray(R.array.pulse_renderer_entries)
+    private val handle = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            if (observing) refresh()
+        }
+    }
+    private var renderer: PulseRenderer? = null
+    private var observing = false
+    private var resumed = false
+    private var visible = false
+    private var mode = "solid"
+    private var palette = "lavalamp"
+    private var tint = Color.WHITE
+    private var rounded = false
+    private var bars = FloatArray(32)
+    private var scale = 1f
+    private var amplitude = false
+    private var player = false
+    private var overNavigation = false
+
+    fun setPreviewActive(active: Boolean) {
+        resumed = active
+        updatePlayback()
+    }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        visible = isVisible
+        updatePlayback()
+    }
+
+    override fun onDetachedFromWindow() {
+        visible = false
+        updatePlayback()
+        super.onDetachedFromWindow()
+    }
+
+    private fun updatePlayback() {
+        val active = resumed && visible && isAttachedToWindow
+        if (active == observing) return
+        observing = active
+        if (active) {
+            keys.forEach {
+                context.contentResolver.registerContentObserver(Secure.getUriFor(it), false, observer)
+            }
+            refresh()
+        } else {
+            context.contentResolver.unregisterContentObserver(observer)
+            renderer?.cleanup()
+            renderer = null
+            invalidate()
+        }
+    }
+
+    private fun refresh() {
+        val resolver = context.contentResolver
+        fun value(key: String, fallback: Int = 0) = Secure.getInt(resolver, key, fallback)
+        val index = modes.indexOf(Secure.getString(resolver, "pulse_renderer")).coerceAtLeast(0)
+        mode = modes[index]
+        palette = Secure.getString(resolver, "pulse_color") ?: "lavalamp"
+        tint = value("pulse_custom_color", Color.WHITE)
+        rounded = value("pulse_rounded_bars") != 0
+        val count = value("pulse_bar_count", 32).coerceIn(8, 64)
+        if (bars.size != count) bars = FloatArray(count)
+        player = value("media_player_pulse_enabled") != 0
+        val unlocked = !player && value("pulse_show_when_unlocked") != 0
+        overNavigation = unlocked && value("pulse_above_navigation_bar") != 0
+        amplitude = value("pulse_capture_mode") == 1
+        scale = if (player) 1f else value("pulse_height_multiplier", 100).coerceIn(0, 200) / 100f
+        val label = when {
+            player -> R.string.pulse_preview_player
+            unlocked -> R.string.pulse_preview_nav
+            else -> R.string.pulse_preview_lock
+        }
+        (parent as View).findViewById<TextView>(R.id.pulse_preview_style)?.text =
+            resources.getString(label, labels[index])
+        // Some styles cache geometry and paint caps when first sized.
+        renderer?.cleanup()
+        renderer = if (isPulseEnabled()) PulseRenderer(context, this).also {
+            it.onMediaColorsChanged(context.getColor(android.R.color.system_accent2_200))
+        } else null
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val pulse = renderer ?: return
+        val h = height
+        if (h <= 0 || width <= 0) return
+        val t = (SystemClock.uptimeMillis() % 60000) * Math.PI / 1250.0
+        val beat = (1 + sin(4 * t)) * 0.5
+        for (i in bars.indices) {
+            val x = i.toDouble() / bars.size
+            val wave = if (amplitude) {
+                0.36 + 0.21 * sin(17 * x - 3 * t) + 0.13 * sin(34 * x + 5 * t)
+            } else {
+                0.32 + 0.15 * sin(23 * x + 3 * t) + 0.12 * sin(2.3 * i - 7 * t) +
+                    0.22 * beat * (1 - x)
+            }
+            bars[i] = (h * scale * wave * (0.65 + beat * 0.35)).toFloat().coerceAtMost(h.toFloat())
+        }
+        pulse.updateHeights(bars)
+        // SystemUI changes window stacking, not the vertical position of the bars.
+        if (overNavigation) drawHandle(canvas)
+        pulse.onDraw(canvas, width, h)
+        if (!player && !overNavigation) drawHandle(canvas)
+        postInvalidateDelayed(33L)
+    }
+
+    private fun drawHandle(canvas: Canvas) {
+        val dp = displayDensity()
+        val mid = width / 2f
+        val half = minOf(54 * dp, width * 0.3f)
+        canvas.drawRoundRect(mid - half, height - 14 * dp, mid + half, height - 10 * dp,
+            2 * dp, 2 * dp, handle)
+    }
+
+    override fun isPulseEnabled() = Secure.getInt(context.contentResolver, "lockscreen_pulse_enabled", 0) != 0
+    override fun getStyleMode() = mode
+    override fun getColorMode() = palette
+    override fun getCustomColor() = tint
+    override fun getBarCount() = bars.size
+    override fun isRoundedBarsEnabled() = rounded
+    override fun displayDensity() = resources.displayMetrics.density
+}

@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lunaris.settings.fragments.miscellaneous
 
+import android.app.WallpaperManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.os.Bundle
 import android.provider.Settings.Global
 import android.provider.Settings.Secure
@@ -12,9 +19,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -28,21 +36,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.Fragment
 import com.android.internal.util.lunaris.ScreenshotFrames as Frames
 import com.android.settings.R
@@ -51,7 +58,6 @@ import com.android.settings.widget.setSettingsContent
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.lunaris.settings.charging.ChargingUi
 
 class ScreenshotFrameSettings : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?) =
@@ -90,10 +96,12 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
     val context = LocalContext.current
     val resolver = context.contentResolver
     var options by remember { mutableStateOf<Options?>(null) }
+    var wallpaperRevision by remember { mutableIntStateOf(0) }
     var catalog by remember { mutableStateOf<List<Frames.Frame>?>(null) }
     DisposableEffect(lifecycle) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                if (!advanced) wallpaperRevision++
                 fun flag(key: String) = Secure.getInt(resolver, key, 0) == 1
                 options = Options(
                     Global.getInt(resolver, Frames.ENABLED, 0) == 1,
@@ -119,9 +127,14 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
     }
     val setEnabled: (Boolean) -> Unit = { save(Frames.ENABLED, it, current.copy(enabled = it)) }
     if (advanced) {
-        Column(Modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FrameSwitch(R.string.shot_frames_rear, current.rear, R.string.shot_frames_rear_info) {
+        Column(
+            Modifier.fillMaxSize().navigationBarsPadding().clipToBounds()
+                .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
+            SectionTitle(R.string.miscellaneous_title)
+            FrameSwitch(R.string.shot_frames_rear, current.rear, R.string.shot_frames_rear_info, first = true) {
                 save(Frames.REAR, it, current.copy(rear = it))
             }
             FrameSwitch(R.string.shot_frames_hide_notch, current.hideNotch,
@@ -131,21 +144,33 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
             FrameSwitch(R.string.shot_frames_caption, current.caption) {
                 save(Frames.LABEL, it, current.copy(caption = it))
             }
-            FrameSwitch(R.string.shot_frames_margin, current.margin) {
+            FrameSwitch(R.string.shot_frames_margin, current.margin, last = true) {
                 save(Frames.MARGIN, it, current.copy(margin = it))
             }
-            Text(stringResource(R.string.shot_frames_background), color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 12.dp))
-            Column(panel()) {
-                listOf(R.string.shot_frames_clear, R.string.shot_frames_black,
-                    R.string.shot_frames_white).forEachIndexed { i, title ->
-                    Choice(stringResource(title), current.background == i) {
-                        save(Frames.BACKGROUND, i, current.copy(background = i))
-                    }
+            SectionTitle(R.string.shot_frames_background)
+            val backgrounds = listOf(R.string.shot_frames_clear, R.string.shot_frames_black,
+                R.string.shot_frames_white)
+            backgrounds.forEachIndexed { i, title ->
+                Choice(stringResource(title), current.background == i, i, backgrounds.size) {
+                    save(Frames.BACKGROUND, i, current.copy(background = i))
                 }
             }
         }
         return
+    }
+
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                wallpaperRevision++
+            }
+        }
+        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_WALLPAPER_CHANGED),
+            Context.RECEIVER_NOT_EXPORTED)
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    val wallpaper by produceState<Bitmap?>(null, context, wallpaperRevision) {
+        value = withContext(Dispatchers.IO) { homeWallpaper(context) }
     }
 
     LaunchedEffect(Unit) {
@@ -169,30 +194,35 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
     val frame = all.find { it.id == previewId } ?: selected
     var category by rememberSaveable { mutableIntStateOf(0) }
     val categories = listOf(stringResource(R.string.shot_frames_all), "Xiaomi", "Redmi", "POCO", "iPhone")
-    val filtered = front.filter { category == 0 || it.name.contains(categories[category]) }
+    val filtered = remember(front, category) {
+        if (category == 0) front else front.filter { it.name.contains(categories[category]) }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 16.dp)) {
         val compact = maxHeight < 540.dp ||
             androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
         val header: @Composable ColumnScope.() -> Unit = {
-            Preview(frame, current, Modifier.weight(1f).fillMaxWidth().padding(vertical = 6.dp))
-            Text(selected.name, style = MaterialTheme.typography.titleMedium,
+            Preview(frame, current, wallpaper, Modifier.weight(1f).fillMaxWidth().padding(vertical = 6.dp))
+            Text(selected.name, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
             FrameControls(current.enabled, setEnabled, openMore)
         }
         val list: @Composable ColumnScope.() -> Unit = {
-            Text(stringResource(R.string.shot_frames_categories), color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().clipToBounds().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 categories.forEachIndexed { index, title ->
                     FilterChip(selected = category == index, onClick = { category = index },
                         label = { Text(title) }, shape = RoundedCornerShape(50))
                 }
             }
             key(category) {
-                LazyColumn(panel().weight(1f)) {
-                    items(filtered, key = { it.id }) { item ->
-                        Choice(item.name, item.id == selected.id) {
+                // Clip outside the spring translation so rows cannot cover the pinned controls.
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                ) {
+                    itemsIndexed(filtered, key = { _, item -> item.id }) { index, item ->
+                        Choice(item.name, item.id == selected.id, index, filtered.size) {
                             save(Frames.MODEL, item.id, current.copy(id = item.id))
                         }
                     }
@@ -213,14 +243,51 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
     }
 }
 
+// Decode the system crop off the UI thread, independently of frame and filter changes.
+private fun homeWallpaper(context: Context): Bitmap? {
+    return try {
+        val manager = WallpaperManager.getInstance(context)
+        manager.wallpaperInfo?.let { info ->
+            // A live wallpaper can supply a static preview without starting its engine.
+            val art = info.loadThumbnail(context.packageManager) ?: return null
+            val w = art.intrinsicWidth
+            val h = art.intrinsicHeight
+            if (w <= 0 || h <= 0) return null
+            val scale = minOf(1f, 1440f / w, 1600f / h)
+            val bitmap = Bitmap.createBitmap((w * scale).toInt().coerceAtLeast(1),
+                (h * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+            art.setBounds(0, 0, bitmap.width, bitmap.height)
+            art.draw(Canvas(bitmap))
+            return bitmap
+        }
+        manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)?.use { file ->
+            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFileDescriptor(file.fileDescriptor, null, opts)
+            if (opts.outWidth <= 0 || opts.outHeight <= 0) return null
+            opts.inJustDecodeBounds = false
+            opts.inSampleSize = 1
+            while (opts.outWidth / opts.inSampleSize > 1440 ||
+                opts.outHeight / opts.inSampleSize > 1600) {
+                opts.inSampleSize *= 2
+            }
+            BitmapFactory.decodeFileDescriptor(file.fileDescriptor, null, opts)
+        }
+    } catch (_: Exception) {
+        null
+    } catch (_: OutOfMemoryError) {
+        null
+    }
+}
+
 @Composable
-private fun Preview(frame: Frames.Frame, options: Options, modifier: Modifier) {
+private fun Preview(frame: Frames.Frame, options: Options, wallpaper: Bitmap?, modifier: Modifier) {
     var image by remember { mutableStateOf<Bitmap?>(null) }
     var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(frame.id, options.caption, options.margin, options.background, options.hideNotch) {
+    LaunchedEffect(frame.id, wallpaper, options.caption, options.margin, options.background, options.hideNotch) {
         image = withContext(Dispatchers.IO) {
             try {
-                Frames.preview(frame, options.caption, options.margin, options.background, options.hideNotch)
+                Frames.preview(frame, options.caption, options.margin, options.background, options.hideNotch,
+                    wallpaper)
             } catch (_: Exception) {
                 null
             } catch (_: OutOfMemoryError) {
@@ -229,23 +296,48 @@ private fun Preview(frame: Frames.Frame, options: Options, modifier: Modifier) {
         }
         failed = image == null
     }
-    val context = LocalContext.current
-    Box(
-        modifier.clip(RoundedCornerShape(26.dp)).drawWithCache {
-            val panel = ChargingUi(context).previewBackground()
-            panel.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-            onDrawBehind { drawIntoCanvas { panel.draw(it.nativeCanvas) } }
-        }.padding(12.dp),
-        contentAlignment = Alignment.Center
-    ) {
+    Box(modifier.padding(12.dp), contentAlignment = Alignment.Center) {
         image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
-        if (failed) Text(stringResource(R.string.shot_frames_error), color = Color.White)
+        if (failed) Text(stringResource(R.string.shot_frames_error))
     }
 }
 
 @Composable
-private fun panel() = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-    .background(colorResource(if (isSystemInDarkTheme()) android.R.color.system_surface_bright_dark else android.R.color.system_surface_bright_light))
+private fun SectionTitle(title: Int) {
+    Text(stringResource(title), color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.padding(start = 8.dp, top = 24.dp, bottom = 10.dp))
+}
+
+@Composable
+private fun panel(first: Boolean = true, last: Boolean = true): Modifier {
+    val top = if (first) 24.dp else 3.dp
+    val bottom = if (last) 24.dp else 3.dp
+    val surface = colorResource(if (isSystemInDarkTheme()) android.R.color.system_surface_bright_dark
+        else android.R.color.system_surface_bright_light)
+    return Modifier.fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom))
+        .background(surface)
+}
+
+@Composable
+private fun PreferenceTitle(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
+}
+
+// Use the Settings theme's switch artwork. The parent owns touch and accessibility.
+@Composable
+private fun PreferenceSwitch(checked: Boolean) {
+    AndroidView(
+        factory = { context ->
+            SwitchCompat(context).apply {
+                isClickable = false
+                isFocusable = false
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        },
+        update = { it.isChecked = checked },
+    )
+}
 
 @Composable
 private fun FrameControls(enabled: Boolean, change: (Boolean) -> Unit, openMore: () -> Unit) {
@@ -255,21 +347,21 @@ private fun FrameControls(enabled: Boolean, change: (Boolean) -> Unit, openMore:
             .padding(start = 16.dp, end = 10.dp, top = 14.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleMedium)
-                Detail(R.string.shot_frames_more)
+                PreferenceTitle(label)
+                Text(stringResource(R.string.shot_frames_more),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
         VerticalDivider(Modifier.height(36.dp), color = MaterialTheme.colorScheme.outline)
-        Switch(checked = enabled, onCheckedChange = change,
-            modifier = Modifier.padding(horizontal = 12.dp).semantics { contentDescription = label })
+        Box(Modifier.heightIn(min = 48.dp)
+            .toggleable(enabled, role = Role.Switch, onValueChange = change)
+            .semantics { contentDescription = label }.padding(horizontal = 12.dp),
+            contentAlignment = Alignment.Center) {
+            PreferenceSwitch(enabled)
+        }
     }
-}
-
-@Composable
-private fun Detail(id: Int) {
-    Text(stringResource(id), color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -277,24 +369,29 @@ private fun FrameSwitch(
     title: Int,
     checked: Boolean,
     summary: Int? = null,
+    first: Boolean = false,
+    last: Boolean = false,
     change: (Boolean) -> Unit,
 ) {
-    Row(panel().toggleable(checked, role = Role.Switch, onValueChange = change)
-        .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(panel(first, last).toggleable(checked, role = Role.Switch, onValueChange = change)
+        .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            if (summary != null) Detail(summary)
+            PreferenceTitle(stringResource(title))
+            if (summary != null) {
+                Text(stringResource(summary), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium)
+            }
         }
-        Switch(checked, onCheckedChange = null)
+        PreferenceSwitch(checked)
     }
 }
 
 @Composable
-private fun Choice(title: String, checked: Boolean, select: () -> Unit) {
-    Row(Modifier.fillMaxWidth().selectable(checked, role = Role.RadioButton, onClick = select)
+private fun Choice(title: String, checked: Boolean, index: Int, count: Int, select: () -> Unit) {
+    Row(panel(index == 0, index == count - 1).selectable(checked, role = Role.RadioButton, onClick = select)
         .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f))
+        PreferenceTitle(title, Modifier.weight(1f))
         RadioButton(selected = checked, onClick = null)
     }
 }

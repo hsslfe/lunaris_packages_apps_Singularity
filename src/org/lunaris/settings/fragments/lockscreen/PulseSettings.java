@@ -20,6 +20,8 @@ import android.content.ContentResolver;
 import android.os.Bundle;
 import android.os.UserHandle;
 import android.provider.Settings;
+import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -65,7 +67,14 @@ public class PulseSettings extends SettingsPreferenceFragment implements
     public void onViewCreated(android.view.View view, Bundle state) {
         super.onViewCreated(view, state);
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), view);
-        org.lunaris.settings.utils.PreviewPage.clip(getListView());
+        // The Settings spring translates the RecyclerView. Clip its stationary parent
+        // so neither a fling nor the return animation can cross the pinned preview.
+        final ViewGroup viewport = view.requireViewById(android.R.id.list_container);
+        viewport.setClipChildren(true);
+        viewport.setClipToPadding(true);
+        org.lunaris.settings.utils.PreviewPage.clip(viewport);
+        getListView().setNestedScrollingEnabled(false);
+        getListView().setOverScrollMode(View.OVER_SCROLL_ALWAYS);
         final android.view.View header = setPinnedHeaderView(R.layout.pulse_live_preview);
         mPreview = header.findViewById(R.id.pulse_preview_view);
         final PulsePreviewView preview = mPreview;

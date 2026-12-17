@@ -44,6 +44,7 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
     private var scale = 1f
     private var amplitude = false
     private var player = false
+    private var navigation = false
     private var overNavigation = false
 
     fun setPreviewActive(active: Boolean) {
@@ -91,13 +92,13 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
         val count = value("pulse_bar_count", 32).coerceIn(8, 64)
         if (bars.size != count) bars = FloatArray(count)
         player = value("media_player_pulse_enabled") != 0
-        val unlocked = !player && value("pulse_show_when_unlocked") != 0
-        overNavigation = unlocked && value("pulse_above_navigation_bar") != 0
+        navigation = !player && value("pulse_show_when_unlocked") != 0
+        overNavigation = navigation && value("pulse_above_navigation_bar") != 0
         amplitude = value("pulse_capture_mode") == 1
         scale = if (player) 1f else value("pulse_height_multiplier", 100).coerceIn(0, 200) / 100f
         val label = when {
             player -> R.string.pulse_preview_player
-            unlocked -> R.string.pulse_preview_nav
+            navigation -> R.string.pulse_preview_nav
             else -> R.string.pulse_preview_lock
         }
         (parent as View).findViewById<TextView>(R.id.pulse_preview_style)?.text =
@@ -114,7 +115,21 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
         val pulse = renderer ?: return
         val h = height
         if (h <= 0 || width <= 0) return
-        val t = (SystemClock.uptimeMillis() % 60000) * Math.PI / 1250.0
+        val dp = displayDensity()
+        val topInset = minOf(8f * dp, h * 0.1f)
+        val limit = h - topInset
+        // The miniature has a full-size gesture handle. Give 10% a visible beat
+        // above it, then interpolate to the tallest sample without flattening peaks.
+        val sampleHeight = if (navigation) {
+            val low = minOf(52f * dp, limit * 0.65f)
+            val high = limit / 0.81f // maximum of the synthetic frequency mix
+            if (scale <= 0.1f) low * (scale / 0.1f)
+            else low + (high - low) * ((scale - 0.1f) / 1.9f)
+        } else {
+            h * scale
+        }
+        // 12 complete cycles per 50 seconds, at the original redraw cadence.
+        val t = (SystemClock.uptimeMillis() % 50000L) * (24.0 * Math.PI / 50000.0)
         val beat = (1 + sin(4 * t)) * 0.5
         for (i in bars.indices) {
             val x = i.toDouble() / bars.size
@@ -124,12 +139,17 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
                 0.32 + 0.15 * sin(23 * x + 3 * t) + 0.12 * sin(2.3 * i - 7 * t) +
                     0.22 * beat * (1 - x)
             }
-            bars[i] = (h * scale * wave * (0.65 + beat * 0.35)).toFloat().coerceAtMost(h.toFloat())
+            bars[i] = (sampleHeight * wave * (0.65 + beat * 0.35)).toFloat()
+                .coerceIn(0f, limit)
         }
         pulse.updateHeights(bars)
         // SystemUI changes window stacking, not the vertical position of the bars.
         if (overNavigation) drawHandle(canvas)
+        // Bound glow, particles and stroke caps as well as the bar coordinates.
+        val checkpoint = canvas.save()
+        canvas.clipRect(0f, topInset, width.toFloat(), h.toFloat())
         pulse.onDraw(canvas, width, h)
+        canvas.restoreToCount(checkpoint)
         if (!player && !overNavigation) drawHandle(canvas)
         postInvalidateDelayed(33L)
     }

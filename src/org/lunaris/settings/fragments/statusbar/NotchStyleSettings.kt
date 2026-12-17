@@ -23,6 +23,7 @@ import com.android.internal.logging.nano.MetricsProto.MetricsEvent
 import com.android.internal.widget.NotchStyleView
 import com.android.settings.R
 import com.android.settings.SettingsPreferenceFragment
+import com.google.android.material.tabs.TabLayout
 import org.json.JSONObject
 import org.lunaris.settings.preferences.CustomSeekBarPreference
 import org.lunaris.settings.utils.FixedAppearancePreview
@@ -31,7 +32,11 @@ import org.lunaris.settings.utils.toArgb
 class NotchStyleSettings : SettingsPreferenceFragment() {
     private val dock = FixedAppearancePreview()
     private val main = Handler(Looper.getMainLooper())
-    private lateinit var config: JSONObject
+    private lateinit var settings: JSONObject
+    private var lockTab = false
+    private val followsHome get() = settings.optBoolean("followHome", true)
+    private val config: JSONObject
+        get() = if (lockTab && !followsHome) settings.getJSONObject("lockProfile") else settings
     private lateinit var designs: Array<String>
     private var picker: AlertDialog? = null
     private val switches = mapOf(
@@ -41,7 +46,6 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
         "lock" to true,
         "separate" to false,
         "glow" to false,
-        "keyguard" to true,
         "home" to true,
         "apps" to true,
         "shade" to false,
@@ -67,7 +71,7 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
         "end" to 0xff7faaff.toInt())
     private val save = Runnable {
         Settings.Secure.putString(requireContext().contentResolver, NotchStyleView.KEY,
-            config.toString())
+            settings.toString())
     }
 
     private fun row(name: String) = findPreference<Preference>("notch_" + name)!!
@@ -77,24 +81,35 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.notch_style)
-        config = NotchStyleView.parse(Settings.Secure.getString(requireContext().contentResolver,
+        lockTab = savedInstanceState?.getBoolean("lockTab") == true
+        settings = NotchStyleView.parse(Settings.Secure.getString(requireContext().contentResolver,
             NotchStyleView.KEY))
         // Earlier builds used the island switch for both bars.
-        if (!config.has("dynamic")) config.put("dynamic", config.optBoolean("island", true))
+        if (!settings.has("dynamic")) settings.put("dynamic", settings.optBoolean("island", true))
+        // Preserve the old opt-out as an independent, disabled lock screen.
+        if (!settings.has("followHome") && !settings.optBoolean("keyguard", true)) {
+            settings.put("followHome", false)
+            settings.put("lockProfile", copyHome().put("enabled", false))
+        }
+        if (!followsHome && settings.optJSONObject("lockProfile") == null) {
+            settings.put("lockProfile", copyHome())
+        }
         designs = resources.getStringArray(R.array.lunaris_notch_designs)
-        switches.forEach { (key, _) ->
-            val pref = row(key) as TwoStatePreference
-            pref.isChecked = enabled(key)
-            listen(pref, key)
+        row("follow").setOnPreferenceChangeListener { _, value ->
+            if (value == false && settings.optJSONObject("lockProfile") == null) {
+                settings.put("lockProfile", copyHome())
+            }
+            settings.put("followHome", value)
+            bindProfile()
+            main.removeCallbacks(save)
+            save.run()
+            dock.refresh()
+            true
         }
-        sliders.forEach { (key, default) ->
-            val pref = row(key) as CustomSeekBarPreference
-            pref.setValue(config.optInt(key, default))
-            listen(pref, key)
-        }
+        switches.keys.forEach { listen(row(it), it) }
+        sliders.keys.forEach { listen(row(it), it) }
         for (key in listOf("color", "direction", "animation")) {
             val pref = row(key) as ListPreference
-            pref.setValueIndex(config.optInt(key).coerceIn(0, pref.entries.lastIndex))
             pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
             listen(pref, key)
         }
@@ -118,6 +133,25 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
             changed()
             true
         }
+        bindProfile()
+    }
+
+    private fun copyHome() = JSONObject(settings.toString()).apply {
+        remove("followHome")
+        remove("keyguard")
+        remove("lockProfile")
+    }
+
+    private fun bindProfile() {
+        (row("follow") as TwoStatePreference).isChecked = followsHome
+        switches.keys.forEach { (row(it) as TwoStatePreference).isChecked = enabled(it) }
+        sliders.forEach { (key, default) ->
+            (row(key) as CustomSeekBarPreference).setValue(config.optInt(key, default), false)
+        }
+        for (key in listOf("color", "direction", "animation")) {
+            val pref = row(key) as ListPreference
+            pref.setValueIndex(config.optInt(key).coerceIn(0, pref.entries.lastIndex))
+        }
         refresh()
     }
 
@@ -137,7 +171,15 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
     }
 
     private fun refresh() {
-        val on = enabled("enabled")
+        val independent = !lockTab || !followsHome
+        row("follow").isVisible = lockTab
+        row("enabled").isVisible = independent
+        row("enabled").setTitle(if (lockTab) R.string.lunaris_notch_lock_enabled
+            else R.string.lunaris_notch_enabled)
+        row("shuffle").setTitle(if (lockTab) R.string.lunaris_notch_lock_shuffle
+            else R.string.lunaris_notch_shuffle)
+        for (key in listOf("home", "apps", "fullscreen")) row(key).isVisible = !lockTab
+        val on = independent && enabled("enabled")
         for (category in listOf("art", "geometry", "colors", "motion", "visibility")) {
             row(category).isVisible = on
         }
@@ -186,10 +228,34 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
         if (hole == null) row("enabled").summary = getString(R.string.lunaris_notch_incompatible)
         dock.attach(view)
         dock.set(R.layout.notch_preview) { content ->
-            val preview = content as NotchStyleView
+            val preview = content.findViewById<NotchStyleView>(R.id.notch_artwork)!!
             preview.setAnchor(radius, 0f)
             preview.apply(config, selected(), Color.WHITE)
         }
+        // The dock clips the stationary list container. Let Settings spring the rows inside it.
+        val rows = requireNotNull(listView)
+        rows.overScrollMode = View.OVER_SCROLL_ALWAYS
+        rows.itemAnimator = null
+        val tabs = view.findViewById<TabLayout>(R.id.notch_tabs) ?: return
+        tabs.getTabAt(if (lockTab) 1 else 0)?.select()
+        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                rows.stopScroll()
+                lockTab = tab.position == 1
+                bindProfile()
+                rows.adapter?.notifyDataSetChanged()
+                rows.scrollToPosition(0)
+                dock.refresh()
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
+            override fun onTabReselected(tab: TabLayout.Tab) {}
+        })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("lockTab", lockTab)
     }
 
     private fun showDesigns() {

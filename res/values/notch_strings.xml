@@ -69,7 +69,11 @@
     </string-array>
     <string name="lunaris_notch_speed">Animation speed</string>
     <string name="lunaris_notch_visibility">Visibility</string>
-    <string name="lunaris_notch_keyguard">Show on lock screen</string>
+    <string name="lunaris_notch_unlocked">Home &amp; apps</string>
+    <string name="lunaris_notch_lockscreen">Lock screen</string>
+    <string name="lunaris_notch_follow">Follow home screen settings</string>
+    <string name="lunaris_notch_lock_enabled">Enable lock screen decoration</string>
+    <string name="lunaris_notch_lock_shuffle">Shuffle on lock</string>
     <string name="lunaris_notch_home">Show on home screen</string>
     <string name="lunaris_notch_apps">Show in apps</string>
     <string name="lunaris_notch_shade">Show in expanded notification shade</string>

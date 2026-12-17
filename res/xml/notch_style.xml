@@ -3,10 +3,14 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/lunaris_notch_title">
-        <com.android.settingslib.widget.MainSwitchPreference
-            android:key="notch_enabled"
-            android:title="@string/lunaris_notch_enabled"
-            android:persistent="false" />
+    <SwitchPreferenceCompat
+        android:key="notch_follow"
+        android:title="@string/lunaris_notch_follow"
+        android:persistent="false" />
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="notch_enabled"
+        android:title="@string/lunaris_notch_enabled"
+        android:persistent="false" />
     <PreferenceCategory android:key="notch_art" android:title="@string/lunaris_notch_art">
         <Preference
             android:key="notch_style"
@@ -156,10 +160,6 @@
             settings:units="%" />
     </PreferenceCategory>
     <PreferenceCategory android:key="notch_visibility" android:title="@string/lunaris_notch_visibility">
-        <SwitchPreferenceCompat
-            android:key="notch_keyguard"
-            android:title="@string/lunaris_notch_keyguard"
-            android:persistent="false" />
         <SwitchPreferenceCompat
             android:key="notch_home"
             android:title="@string/lunaris_notch_home"

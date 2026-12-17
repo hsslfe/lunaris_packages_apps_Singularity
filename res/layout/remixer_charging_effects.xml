@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipChildren="true"
-    android:orientation="vertical"
-    android:theme="@style/Theme.Material3.DynamicColors.DayNight">
+    android:orientation="vertical">
     <FrameLayout
+        android:theme="@style/Theme.Material3.DynamicColors.DayNight"
         android:id="@+id/effects_stage"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -47,129 +48,140 @@
             android:scaleType="center"
             android:src="@drawable/remixer_ic_chevron" />
     </FrameLayout>
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/charging_effects_scroll"
+    <!-- Clip the spring translation without moving the pinned preview. -->
+    <FrameLayout
+        android:id="@+id/charging_effects_viewport"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="0.46"
-        android:layout_marginTop="16dp">
-        <LinearLayout
-            android:id="@+id/effects_options"
+        android:layout_marginTop="16dp"
+        android:clipChildren="true">
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/charging_effects_scroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="16dp">
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/animation_preference_card"
-                android:clipToOutline="true">
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/effects_enabled"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="64dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:switchPadding="12dp"
-                    android:paddingVertical="10dp"
-                    android:paddingHorizontal="16dp"
-                    android:saveEnabled="false"
-                    android:text="@string/charging_effects_switch"
-                    android:textSize="16sp" />
-            </FrameLayout>
+            android:layout_height="match_parent"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="always">
             <LinearLayout
+                android:id="@+id/effects_options"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/animation_preference_card"
-                android:clipToOutline="true"
                 android:orientation="vertical"
-                android:paddingBottom="12dp">
-                <TextView
-                    android:id="@+id/effects_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="12dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="19sp" />
-                <TextView
-                    android:id="@+id/effects_credit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="13sp" />
-                <HorizontalScrollView
-                    android:layout_marginHorizontal="12dp"
-                    android:overScrollMode="never"
-                    android:id="@+id/effects_styles_scroll"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="16dp">
+                <!-- Inherit the Settings switch theme outside the Material preview and controls. -->
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:scrollbars="none">
-                    <LinearLayout
-                        android:id="@+id/effects_chips"
-                        android:layout_width="wrap_content"
+                    android:background="@drawable/animation_preference_card"
+                    android:clipToOutline="true">
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/effects_enabled"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="4dp" />
-                </HorizontalScrollView>
-                <TextView
-                    android:id="@+id/effects_color_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="16dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.1"
-                    android:text="@string/charging_effects_color"
-                    android:textAllCaps="true"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="13sp" />
-                <HorizontalScrollView
-                    android:layout_marginHorizontal="12dp"
-                    android:overScrollMode="never"
-                    android:id="@+id/effects_colors_scroll"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fillViewport="true"
-                    android:scrollbars="none">
-                    <LinearLayout
-                        android:id="@+id/effects_colors"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingHorizontal="4dp"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-                <HorizontalScrollView
-                    android:layout_marginHorizontal="12dp"
-                    android:overScrollMode="never"
-                    android:id="@+id/effects_images_scroll"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:scrollbars="none">
-                    <LinearLayout
-                        android:id="@+id/effects_images"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="4dp" />
-                </HorizontalScrollView>
+                        android:minHeight="64dp"
+                        android:fontFamily="sans-serif-medium"
+                        app:switchPadding="12dp"
+                        android:paddingVertical="10dp"
+                        android:paddingHorizontal="16dp"
+                        android:saveEnabled="false"
+                        android:text="@string/charging_effects_switch"
+                        android:textSize="16sp" />
+                </FrameLayout>
                 <LinearLayout
-                    android:id="@+id/effects_sliders"
+                    android:theme="@style/Theme.Material3.DynamicColors.DayNight"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:orientation="vertical" />
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/animation_preference_card"
+                    android:clipToOutline="true"
+                    android:orientation="vertical"
+                    android:paddingBottom="12dp">
+                    <TextView
+                        android:id="@+id/effects_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="16dp"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="19sp" />
+                    <TextView
+                        android:id="@+id/effects_credit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="16dp"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+                    <HorizontalScrollView
+                        android:overScrollMode="ifContentScrolls"
+                        android:id="@+id/effects_styles_scroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:scrollbars="none">
+                        <LinearLayout
+                            android:id="@+id/effects_chips"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="10dp" />
+                    </HorizontalScrollView>
+                    <TextView
+                        android:id="@+id/effects_color_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="16dp"
+                        android:layout_marginTop="16dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.1"
+                        android:text="@string/charging_effects_color"
+                        android:textAllCaps="true"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+                    <HorizontalScrollView
+                        android:overScrollMode="ifContentScrolls"
+                        android:id="@+id/effects_colors_scroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fillViewport="true"
+                        android:scrollbars="none">
+                        <LinearLayout
+                            android:id="@+id/effects_colors"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingHorizontal="16dp"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+                    <HorizontalScrollView
+                        android:overScrollMode="ifContentScrolls"
+                        android:id="@+id/effects_images_scroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:scrollbars="none">
+                        <LinearLayout
+                            android:id="@+id/effects_images"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="10dp" />
+                    </HorizontalScrollView>
+                    <LinearLayout
+                        android:id="@+id/effects_sliders"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="16dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+                <include
+                    android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                    android:id="@+id/effects_apply"
+                    layout="@layout/animation_apply_button" />
             </LinearLayout>
-            <include
-                android:id="@+id/effects_apply"
-                layout="@layout/animation_apply_button" />
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+        </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
 </LinearLayout>

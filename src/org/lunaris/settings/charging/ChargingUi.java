@@ -21,7 +21,8 @@ public final class ChargingUi {
     public ChargingUi(Context context) {
         boolean dark = context.getResources().getConfiguration().isNightModeActive();
         foreground = dark ? Color.WHITE : Color.BLACK;
-        controlFill = dark ? 0x22FFFFFF : 0x14000000;
+        // Darken the #222222 preference surface to #181818 for inactive tiles and chips.
+        controlFill = dark ? 0x4B000000 : 0x14000000;
         density = context.getResources().getDisplayMetrics().density;
         float[] hsl = new float[3];
         ColorUtils.colorToHSL(context.getColor(android.R.color.system_accent1_500), hsl);

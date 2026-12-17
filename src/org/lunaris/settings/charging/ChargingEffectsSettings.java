@@ -20,13 +20,13 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.appcompat.widget.SwitchCompat;
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
 import com.android.settings.core.InstrumentedFragment;
 import com.android.settingslib.charging.ChargingAnimationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.slider.Slider;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -99,16 +99,12 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
     public void onViewCreated(View root, Bundle state) {
         super.onViewCreated(root, state);
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), root);
-        org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(R.id.charging_effects_scroll));
+        org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(R.id.charging_effects_viewport));
         requireActivity().setTitle(R.string.charging_effects_title);
         mEffectChips.clear();
         mPlaceChips.clear();
         mColorChips.clear();
         mImageChips.clear();
-        for (int id : new int[] {R.id.effects_styles_scroll, R.id.effects_colors_scroll,
-                R.id.effects_images_scroll}) {
-            org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(id));
-        }
         mUi = new ChargingUi(requireContext());
         root.findViewById(R.id.effects_stage).setBackground(mUi.previewBackground());
         mThemed = new ContextThemeWrapper(requireContext(),
@@ -191,7 +187,7 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
     }
 
     private void bindSwitch() {
-        MaterialSwitch toggle = requireView().findViewById(R.id.effects_enabled);
+        SwitchCompat toggle = requireView().findViewById(R.id.effects_enabled);
         toggle.setShowText(false);
         toggle.setContentDescription(getString(R.string.charging_effects_switch));
         toggle.setChecked(value(KEY_ENABLED) != 0);

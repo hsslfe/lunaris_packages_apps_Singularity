@@ -20,6 +20,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.android.internal.logging.nano.MetricsProto;
@@ -35,7 +36,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.materialswitch.MaterialSwitch;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -89,7 +89,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     private MaterialButton mApply;
     private MaterialButton mTry;
     private TextView mEffectsState;
-    private MaterialSwitch mSwitch;
+    private SwitchCompat mSwitch;
     private String mStyle;
     private String mApplied;
     private String mGroup;
@@ -152,7 +152,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     public void onViewCreated(View root, Bundle state) {
         super.onViewCreated(root, state);
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), root);
-        org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(R.id.charging_scroll));
+        org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(R.id.charging_viewport));
         requireActivity().setTitle(R.string.charging_animation_title);
         mStyles.clear();
         mSpeeds.clear();

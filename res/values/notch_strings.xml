@@ -1,0 +1,137 @@
+<resources>
+    <string name="lunaris_notch_title">Notch style</string>
+    <string name="lunaris_notch_summary">Customize the decoration around the front camera</string>
+    <string name="lunaris_notch_light">Light mode color</string>
+    <string name="lunaris_notch_design_number">Design %1$d</string>
+    <string name="lunaris_notch_incompatible">A camera punch-hole is required for the decoration to appear.</string>
+    <string name="lunaris_notch_enabled">Enable notch style</string>
+    <string name="lunaris_notch_art">Decoration</string>
+    <string name="lunaris_notch_style">Notch design</string>
+    <string name="lunaris_notch_camera_ring">Show notch ring</string>
+    <string name="lunaris_notch_camera_ring_summary">Show the inner ring around the camera on supported designs</string>
+    <string name="lunaris_notch_shuffle">Shuffle on unlock</string>
+    <string name="lunaris_notch_geometry">Size and position</string>
+    <string name="lunaris_notch_size">Overall size</string>
+    <string name="lunaris_notch_lock">Preserve aspect ratio</string>
+    <string name="lunaris_notch_width">Width</string>
+    <string name="lunaris_notch_height">Height</string>
+    <string name="lunaris_notch_x">Horizontal offset</string>
+    <string name="lunaris_notch_y">Vertical offset</string>
+    <string name="lunaris_notch_reset">Reset adjustments</string>
+    <string name="lunaris_notch_colors">Color and glow</string>
+    <string name="lunaris_notch_color">Color mode</string>
+    <string-array name="lunaris_notch_color_entries">
+        <item>System accent</item>
+        <item>Follow status bar icons</item>
+        <item>Custom color</item>
+        <item>Two-color gradient</item>
+    </string-array>
+    <string-array name="lunaris_notch_color_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string name="lunaris_notch_separate">Separate light and dark colors</string>
+    <string name="lunaris_notch_custom">Custom color</string>
+    <string name="lunaris_notch_night">Dark mode color</string>
+    <string name="lunaris_notch_end">Gradient end color</string>
+    <string name="lunaris_notch_direction">Gradient direction</string>
+    <string-array name="lunaris_notch_direction_entries">
+        <item>Horizontal</item>
+        <item>Vertical</item>
+        <item>Diagonal</item>
+    </string-array>
+    <string-array name="lunaris_notch_direction_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="lunaris_notch_opacity">Opacity</string>
+    <string name="lunaris_notch_glow">Glow</string>
+    <string name="lunaris_notch_intensity">Glow intensity</string>
+    <string name="lunaris_notch_radius">Glow radius</string>
+    <string name="lunaris_notch_motion">Animation</string>
+    <string name="lunaris_notch_animation">Animation style</string>
+    <string-array name="lunaris_notch_animation_entries">
+        <item>Static</item>
+        <item>Breathing</item>
+        <item>Color cycle</item>
+        <item>Shimmer</item>
+        <item>Heartbeat</item>
+    </string-array>
+    <string-array name="lunaris_notch_animation_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string name="lunaris_notch_speed">Animation speed</string>
+    <string name="lunaris_notch_visibility">Visibility</string>
+    <string name="lunaris_notch_keyguard">Show on lock screen</string>
+    <string name="lunaris_notch_home">Show on home screen</string>
+    <string name="lunaris_notch_apps">Show in apps</string>
+    <string name="lunaris_notch_shade">Show in expanded notification shade</string>
+    <string name="lunaris_notch_fullscreen">Show in fullscreen</string>
+    <string name="lunaris_notch_landscape">Show in landscape</string>
+    <string name="lunaris_notch_dynamic">Hide when Dynamic Bar is visible</string>
+    <string name="lunaris_notch_ring">Hide when the cutout progress ring is visible</string>
+    <string name="lunaris_notch_island">Hide when Lunaris Island is visible</string>
+    <string name="lunaris_notch_camera">Hide when front camera is in use</string>
+    <string-array name="lunaris_notch_designs">
+        <item>Orbit serpent</item>
+        <item>Twin cobras</item>
+        <item>Pulse serpent</item>
+        <item>Serpent ring</item>
+        <item>Winged serpents</item>
+        <item>Coil</item>
+        <item>Cobra hood</item>
+        <item>Twin vipers</item>
+        <item>Dragon</item>
+        <item>Steel serpent</item>
+        <item>Bat wings</item>
+        <item>Phoenix</item>
+        <item>Wolf</item>
+        <item>Voltage</item>
+        <item>Heartbeat</item>
+        <item>Double ring</item>
+        <item>Tribal</item>
+        <item>Wings</item>
+        <item>Crosshair</item>
+        <item>Orbit</item>
+        <item>Waveform</item>
+        <item>Katana</item>
+        <item>DNA</item>
+        <item>Dial</item>
+        <item>Feather wings</item>
+        <item>Lightning wings</item>
+        <item>Sound bars</item>
+        <item>Circuit ring</item>
+        <item>Gauge</item>
+        <item>Eagle</item>
+        <item>Diamond</item>
+        <item>Twin dragons</item>
+        <item>Arc</item>
+        <item>Crown</item>
+        <item>Infinity</item>
+        <item>Target</item>
+        <item>Halo</item>
+        <item>Circuit</item>
+        <item>Tech frame</item>
+        <item>Soft ring</item>
+        <item>Wing badge</item>
+        <item>Hexagon</item>
+        <item>Laurel</item>
+        <item>Crystal</item>
+        <item>Speedometer</item>
+        <item>Swirl</item>
+        <item>Traces</item>
+        <item>Flame wings</item>
+        <item>Shield</item>
+        <item>Panel</item>
+        <item>Sky wings</item>
+        <item>Streak</item>
+        <item>Banner</item>
+    </string-array>
+</resources>

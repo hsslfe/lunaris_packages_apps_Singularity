@@ -50,6 +50,7 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
         return LinearLayout(inflater.context).apply {
             orientation = LinearLayout.VERTICAL
             org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), this)
+            // Clip the stationary parent, since the Settings spring translates the list itself.
             org.lunaris.settings.utils.PreviewPage.clip(preferences)
             val header = PreviewHeader(context)
             inflater.inflate(R.layout.edge_light_preview, header, true)
@@ -60,7 +61,10 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        listView?.let { org.lunaris.settings.utils.PreviewPage.clip(it) }
+        listView?.apply {
+            isNestedScrollingEnabled = false
+            overScrollMode = View.OVER_SCROLL_ALWAYS
+        }
     }
 
     // Scale the whole phone together, including its buttons, punch hole and animated path.

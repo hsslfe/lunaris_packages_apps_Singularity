@@ -74,6 +74,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -94,6 +95,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.settings.R
+import com.android.settings.widget.setSettingsContent
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
@@ -132,7 +134,7 @@ class BootAnimation : Fragment() {
         isNestedScrollingEnabled = false
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), this)
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent {
+        setSettingsContent {
             SettingsTheme {
                 BootAnimationScreen(context = requireContext(), lifecycle = viewLifecycleOwner.lifecycle)
             }
@@ -379,9 +381,10 @@ private fun StyleSelectorCard(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
     ) {
+        // Clip outside the Settings spring so the rows stay inside the pinned layout.
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().clipToBounds(),
         ) {
             items(count = styleNames.size, key = { it }) { index ->
                 StyleListItem(

@@ -674,6 +674,17 @@
         <item>@string/screen_off_animation_thermal</item>
         <item>@string/screen_off_animation_peel</item>
         <item>@string/screen_off_animation_ripple</item>
+        <item>@string/lunaris_off_ember</item>
+        <item>@string/lunaris_off_pulse</item>
+        <item>@string/lunaris_off_glitch</item>
+        <item>@string/lunaris_off_melt</item>
+        <item>@string/lunaris_off_warp</item>
+        <item>@string/lunaris_off_tiles</item>
+        <item>@string/lunaris_off_equalizer</item>
+        <item>@string/lunaris_off_scan</item>
+        <item>@string/lunaris_off_blink</item>
+        <item>@string/lunaris_off_dust</item>
+        <item>@string/lunaris_off_afterglow</item>
     </string-array>
 
     <string-array name="screen_off_animation_values" translatable="false">
@@ -693,6 +704,17 @@
         <item>13</item>
         <item>14</item>
         <item>15</item>
+        <item>100</item>
+        <item>101</item>
+        <item>102</item>
+        <item>103</item>
+        <item>104</item>
+        <item>105</item>
+        <item>106</item>
+        <item>107</item>
+        <item>108</item>
+        <item>109</item>
+        <item>110</item>
     </string-array>
 
     <!-- Face Unlock -->

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lunaris_off_speed">Speed</string>
+    <string name="lunaris_off_quick">Quick</string>
+    <string name="lunaris_off_normal">Normal</string>
+    <string name="lunaris_off_slow">Slow</string>
+    <string name="lunaris_off_shuffle">Shuffle</string>
+    <string name="lunaris_off_failure">Could not save screen-off settings</string>
+    <string name="lunaris_off_unavailable">Preview unavailable</string>
+    <string-array name="lunaris_off_descriptions">
+        <item>The display fades to black</item>
+        <item>The screen collapses into a bright line, then a dot</item>
+        <item>The picture shrinks toward the center</item>
+        <item>A circle closes around the center</item>
+        <item>Colors drain away before the screen fades</item>
+        <item>Two shutters close over the screen</item>
+        <item>The picture pulls toward the power button</item>
+        <item>A glowing edge burns across the screen</item>
+        <item>The picture breaks into drifting particles</item>
+        <item>The screen splits into falling shards</item>
+        <item>Glowing outlines fade into black</item>
+        <item>The picture dissolves into a pattern of dots</item>
+        <item>A flash of light fades to black</item>
+        <item>Colors cool into darkness</item>
+        <item>The picture peels away from one corner</item>
+        <item>A ripple spreads from the power button</item>
+        <item>A glowing edge spreads from the power button</item>
+        <item>A ring bends the picture and leaves darkness behind</item>
+        <item>The picture flickers and breaks up</item>
+        <item>The picture melts down the screen</item>
+        <item>Streaks of light rush toward a single point</item>
+        <item>Tiles turn edge-on in a wave</item>
+        <item>The screen fades out in bars that fall to silence</item>
+        <item>A beam sweeps down the screen</item>
+        <item>The picture blurs as two eyelids close</item>
+        <item>The picture crumbles into grains and blows away</item>
+        <item>Bright shapes linger and slowly fade</item>
+    </string-array>
+    <string name="lunaris_off_ember">Ember</string>
+    <string name="lunaris_off_pulse">Pulse</string>
+    <string name="lunaris_off_glitch">Glitch</string>
+    <string name="lunaris_off_melt">Melt</string>
+    <string name="lunaris_off_warp">Warp</string>
+    <string name="lunaris_off_tiles">Tiles</string>
+    <string name="lunaris_off_equalizer">Equalizer</string>
+    <string name="lunaris_off_scan">Scan</string>
+    <string name="lunaris_off_blink">Blink</string>
+    <string name="lunaris_off_dust">Dust</string>
+    <string name="lunaris_off_afterglow">Afterglow</string>
+</resources>

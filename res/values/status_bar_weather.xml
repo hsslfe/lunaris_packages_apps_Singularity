@@ -3,8 +3,21 @@
     <string name="sb_weather_category">Weather</string>
     <string name="sb_weather_title">Weather in the status bar</string>
     <string name="sb_weather_position_title">Weather position</string>
-    <string name="sb_weather_vertical_offset">Vertical offset</string>
-    <string name="sb_weather_start_margin">Start margin</string>
+    <string name="sb_weather_screens">Show weather on</string>
+    <string-array name="sb_weather_screen_entries">
+        <item>Home screen</item>
+        <item>Lock screen</item>
+        <item>Both</item>
+    </string-array>
+    <string-array name="sb_weather_screen_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="sb_weather_horizontal_offset">Home screen horizontal offset</string>
+    <string name="sb_weather_vertical_offset">Home screen vertical offset</string>
+    <string name="sb_weather_lock_horizontal_offset">Lock screen horizontal offset</string>
+    <string name="sb_weather_lock_vertical_offset">Lock screen vertical offset</string>
     <string-array name="sb_weather_entries">
         <item>Off</item>
         <item>Icon and temperature</item>

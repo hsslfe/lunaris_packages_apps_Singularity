@@ -11,7 +11,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import androidx.core.view.doOnLayout
+import androidx.core.view.doOnPreDraw
 import androidx.preference.CheckBoxPreference
 import androidx.preference.PreferenceCategory
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
@@ -87,7 +87,6 @@ class SystemAnimationSettings : SettingsPreferenceFragment() {
         val player = TransitionPreview(scene.context)
         preview = player
         scene.addView(player, MATCH_PARENT, MATCH_PARENT)
-        player.doOnLayout { if (pending && preview === player) replay() }
         view.requireViewById<View>(R.id.unlock_replay).setOnClickListener { replay() }
     }
 
@@ -102,7 +101,14 @@ class SystemAnimationSettings : SettingsPreferenceFragment() {
         super.onResume()
         select(Settings.System.getIntForUser(requireContext().contentResolver,
             "system_animation_style", 0, UserHandle.USER_CURRENT))
-        if (pending) replay()
+        val player = preview ?: return
+        if (!pending) return
+        // Present the initial scene before starting the clock. A tap can consume pending first.
+        player.doOnPreDraw {
+            player.postOnAnimation {
+                if (pending && preview === player && player.isShown) replay()
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

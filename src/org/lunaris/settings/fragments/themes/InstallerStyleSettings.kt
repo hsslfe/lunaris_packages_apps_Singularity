@@ -65,7 +65,7 @@ class InstallerStyleSettings : SettingsPreferenceFragment() {
             orientation = LinearLayout.VERTICAL
             PreviewPage.attach(requireActivity(), this)
             PreviewPage.clip(preferences)
-            val phone = PhoneHeader(context)
+            val phone = PhoneHeader(context, listView, maxScale = 1.32f)
             inflater.inflate(R.layout.unlock_phone, phone, true)
             addView(phone, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             inflater.inflate(R.layout.system_animation_replay, this, true)

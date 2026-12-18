@@ -208,9 +208,8 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
         val compact = maxHeight < 540.dp ||
             androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
         val header: @Composable ColumnScope.() -> Unit = {
-            Preview(frame, current, wallpaper, Modifier.weight(1f).fillMaxWidth().padding(vertical = 6.dp))
-            Text(selected.name, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
+            Preview(frame, selected.name, current, wallpaper,
+                Modifier.weight(1f).fillMaxWidth().padding(vertical = 6.dp))
             FrameControls(current.enabled, setEnabled, openMore)
         }
         val list: @Composable ColumnScope.() -> Unit = {
@@ -260,7 +259,9 @@ private fun homeWallpaper(context: Context): Bitmap? = try {
 }
 
 @Composable
-private fun Preview(frame: Frames.Frame, options: Options, wallpaper: Bitmap?, modifier: Modifier) {
+private fun Preview(
+    frame: Frames.Frame, deviceName: String, options: Options, wallpaper: Bitmap?, modifier: Modifier
+) {
     var image by remember { mutableStateOf<Bitmap?>(null) }
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(frame.id, wallpaper, options.caption, options.margin, options.background, options.hideNotch) {
@@ -278,13 +279,18 @@ private fun Preview(frame: Frames.Frame, options: Options, wallpaper: Bitmap?, m
     }
     // Draw behind the sample only. Keep the frame bitmap and saved screenshots untouched.
     val context = LocalContext.current
-    Box(modifier.drawWithCache {
+    Column(modifier.drawWithCache {
         val backdrop = PreviewBackdrop(context)
         backdrop.setBounds(0, 0, size.width.toInt(), size.height.toInt())
         onDrawBehind { drawIntoCanvas { backdrop.draw(it.nativeCanvas) } }
-    }.padding(12.dp), contentAlignment = Alignment.Center) {
-        image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
-        if (failed) Text(stringResource(R.string.shot_frames_error))
+    }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.weight(1f).fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+            image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
+            if (failed) Text(stringResource(R.string.shot_frames_error))
+        }
+        Text(deviceName, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+            color = androidx.compose.ui.graphics.Color.White,
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
     }
 }
 

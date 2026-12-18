@@ -116,6 +116,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        migrateWeatherPosition(requireContext().getContentResolver());
         addPreferencesFromResource(R.xml.lunaris_settings_status_bar);
 
         // The switch shares a JSON document with the detailed editor. Always merge
@@ -140,11 +141,6 @@ public class StatusBar extends SettingsPreferenceFragment implements
         final PreferenceScreen prefScreen = getPreferenceScreen();
 
         ListPreference weather = findPreference("status_bar_weather");
-        ListPreference position = findPreference("status_bar_weather_position");
-        position.setOnPreferenceChangeListener((preference, value) -> {
-            updateWeatherOrder(weather.getValue(), String.valueOf(value));
-            return true;
-        });
         updateWeatherVisibility(weather.getValue());
         weather.setOnPreferenceChangeListener((preference, value) -> {
             updateWeatherVisibility(String.valueOf(value));
@@ -248,7 +244,6 @@ public class StatusBar extends SettingsPreferenceFragment implements
                 : R.string.sb_weather_service_missing);
         findPreference("status_bar_weather").setEnabled(available);
         findPreference("status_bar_weather_position").setEnabled(available);
-        findPreference("status_bar_weather_order").setEnabled(available);
         findPreference("status_bar_weather_start_margin").setEnabled(available);
         findPreference("status_bar_weather_text_size").setEnabled(available);
         findPreference("status_bar_weather_icon_size").setEnabled(available);
@@ -502,14 +497,22 @@ public class StatusBar extends SettingsPreferenceFragment implements
         return MetricsProto.MetricsEvent.LUNARIS;
     }
 
-    private void updateWeatherOrder(String mode, String position) {
-        findPreference("status_bar_weather_order").setVisible(
-                !"0".equals(mode) && !"1".equals(position));
+    // The old order applied only on the start side. Migrate before inflating the list
+    // so its summary and checked entry agree with SystemUI on the first visit.
+    private static void migrateWeatherPosition(ContentResolver resolver) {
+        final int user = UserHandle.USER_CURRENT;
+        final String legacyKey = "status_bar_weather_order";
+        final String positionKey = "status_bar_weather_position";
+        int order = Settings.System.getIntForUser(resolver, legacyKey, 0, user);
+        if (order != 1 && order != 2) return;
+        if (Settings.System.getIntForUser(resolver, positionKey, 0, user) == 0) {
+            int position = order == 1 ? 3 : 2;
+            if (!Settings.System.putIntForUser(resolver, positionKey, position, user)) return;
+        }
+        Settings.System.putIntForUser(resolver, legacyKey, 0, user);
     }
 
     private void updateWeatherVisibility(String mode) {
-        ListPreference position = findPreference("status_bar_weather_position");
-        updateWeatherOrder(mode, position.getValue());
         findPreference("status_bar_weather_position").setVisible(!"0".equals(mode));
         findPreference("status_bar_weather_start_margin").setVisible(!"0".equals(mode));
         findPreference("status_bar_weather_text_size").setVisible("1".equals(mode) || "2".equals(mode));
@@ -526,10 +529,6 @@ public class StatusBar extends SettingsPreferenceFragment implements
                     int mode = Settings.System.getIntForUser(context.getContentResolver(),
                             "status_bar_weather", 0, UserHandle.USER_CURRENT);
                     if (mode == 0) keys.add("status_bar_weather_position");
-                    if (mode == 0 || Settings.System.getIntForUser(context.getContentResolver(),
-                            "status_bar_weather_position", 0, UserHandle.USER_CURRENT) == 1) {
-                        keys.add("status_bar_weather_order");
-                    }
                     if (mode == 0) keys.add("status_bar_weather_start_margin");
                     if (mode == 0 || mode == 3) keys.add("status_bar_weather_text_size");
                     if (mode == 0 || mode == 2) keys.add("status_bar_weather_icon_size");

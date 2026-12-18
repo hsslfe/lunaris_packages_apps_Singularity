@@ -208,14 +208,16 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
     BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding()) {
         val compact = maxHeight < 540.dp ||
             androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
+        val controlGap = 12.dp
+        val chipTouchPadding = 8.dp
         val header: @Composable ColumnScope.() -> Unit = {
             Preview(frame, selected.name, current, wallpaper,
-                Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp))
+                Modifier.weight(1f).fillMaxWidth().padding(vertical = controlGap))
             FrameControls(current.enabled, setEnabled, openMore)
         }
         val list: @Composable ColumnScope.() -> Unit = {
             // Keep the scroll viewport full width. Inset the content, not the clipping edge.
-            BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = controlGap - chipTouchPadding)) {
                 Row(
                     Modifier.horizontalScroll(rememberScrollState())
                         .widthIn(min = maxWidth).padding(horizontal = 8.dp),
@@ -226,8 +228,9 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
                         val active = category == index
                         val colors = MaterialTheme.colorScheme
                         Box(
-                            Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
-                                .selectable(active, role = Role.Tab) { category = index },
+                            Modifier.widthIn(min = 48.dp)
+                                .selectable(active, role = Role.Tab) { category = index }
+                                .padding(vertical = chipTouchPadding),
                             contentAlignment = Alignment.Center,
                         ) {
                             Surface(

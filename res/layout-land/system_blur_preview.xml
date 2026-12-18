@@ -9,7 +9,7 @@
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:paddingHorizontal="16dp"
-    android:paddingVertical="12dp">
+    android:paddingTop="12dp">
 
     <include
         layout="@layout/system_blur_preview_stage"

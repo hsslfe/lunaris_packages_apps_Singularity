@@ -67,13 +67,14 @@
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingBottom="16dp">
-                <!-- Inherit the Settings switch theme outside the Material preview and controls. -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/animation_preference_card"
                     android:clipToOutline="true">
                     <androidx.appcompat.widget.SwitchCompat
+                        android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                        android:background="@null"
                         android:id="@+id/charging_enabled"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

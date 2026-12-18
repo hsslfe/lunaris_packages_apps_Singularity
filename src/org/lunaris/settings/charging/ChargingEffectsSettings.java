@@ -100,6 +100,7 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         super.onViewCreated(root, state);
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), root);
         org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(R.id.charging_effects_viewport));
+        root.findViewById(R.id.charging_effects_scroll).setNestedScrollingEnabled(false);
         requireActivity().setTitle(R.string.charging_effects_title);
         mEffectChips.clear();
         mPlaceChips.clear();

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_preview_off">Power off</string>
+    <string name="power_preview_restart">Restart</string>
+    <string name="power_preview_options">Power options</string>
+    <string name="power_preview_system_ui">SystemUI</string>
+    <string name="power_preview_recovery">Recovery</string>
+    <string name="power_preview_restart_options">Restart options</string>
+    <string name="power_preview_more">More actions</string>
+</resources>

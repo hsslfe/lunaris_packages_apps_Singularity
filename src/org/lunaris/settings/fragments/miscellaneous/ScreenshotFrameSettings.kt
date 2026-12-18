@@ -310,19 +310,25 @@ private fun Preview(
     }
     // Draw behind the sample only. Keep the frame bitmap and saved screenshots untouched.
     val context = LocalContext.current
+    val previewGap = 8.dp
     Column(modifier.drawWithCache {
         val backdrop = PreviewBackdrop(context)
         backdrop.setBounds(0, 0, size.width.toInt(), size.height.toInt())
         onDrawBehind { drawIntoCanvas { backdrop.draw(it.nativeCanvas) } }
-    }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp),
-            contentAlignment = Alignment.BottomCenter) {
-            image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), alignment = Alignment.BottomCenter) }
+    }.padding(horizontal = 12.dp, vertical = previewGap),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(Modifier.weight(1f, fill = false).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            image?.let { bitmap ->
+                Image(bitmap.asImageBitmap(), null,
+                    Modifier.aspectRatio(bitmap.width.toFloat() / bitmap.height))
+            }
             if (failed) Text(stringResource(R.string.shot_frames_error))
         }
         Text(deviceName, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
             color = androidx.compose.ui.graphics.Color.White,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            modifier = Modifier.padding(top = previewGap))
     }
 }
 

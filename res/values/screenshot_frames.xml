@@ -10,7 +10,9 @@
     <string name="shot_frames_all">All</string>
     <string name="shot_frames_rear">Show the back of the phone</string>
     <string name="shot_frames_rear_info">Available for iPhone frames</string>
-    <string name="shot_frames_caption">Include device name in screenshot</string>
+    <string name="shot_frames_caption">Device name in screenshot</string>
+    <string name="shot_frames_caption_summary">Show the model below the frame.</string>
+    <string name="shot_frames_margin_summary">Add padding around the phone.</string>
     <string name="shot_frames_margin">Add space around the frame</string>
     <string name="shot_frames_background">Export background</string>
     <string name="shot_frames_clear">Transparent</string>

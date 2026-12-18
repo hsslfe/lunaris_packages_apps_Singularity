@@ -13,6 +13,7 @@ import android.provider.Settings.Secure
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -147,10 +148,10 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
                 R.string.shot_frames_recordings_summary) {
                 save(Frames.RECORDINGS, it, current.copy(recordings = it))
             }
-            FrameSwitch(R.string.shot_frames_caption, current.caption) {
+            FrameSwitch(R.string.shot_frames_caption, current.caption, R.string.shot_frames_caption_summary) {
                 save(Frames.LABEL, it, current.copy(caption = it))
             }
-            FrameSwitch(R.string.shot_frames_margin, current.margin, last = true) {
+            FrameSwitch(R.string.shot_frames_margin, current.margin, R.string.shot_frames_margin_summary, last = true) {
                 save(Frames.MARGIN, it, current.copy(margin = it))
             }
             SectionTitle(R.string.shot_frames_background)
@@ -204,26 +205,53 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
         if (category == 0) front else front.filter { it.name.contains(categories[category]) }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 16.dp)) {
+    BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding()) {
         val compact = maxHeight < 540.dp ||
             androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
         val header: @Composable ColumnScope.() -> Unit = {
             Preview(frame, selected.name, current, wallpaper,
-                Modifier.weight(1f).fillMaxWidth().padding(vertical = 6.dp))
+                Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp))
             FrameControls(current.enabled, setEnabled, openMore)
         }
         val list: @Composable ColumnScope.() -> Unit = {
-            Row(Modifier.fillMaxWidth().clipToBounds().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                categories.forEachIndexed { index, title ->
-                    FilterChip(selected = category == index, onClick = { category = index },
-                        label = { Text(title) }, shape = RoundedCornerShape(50))
+            // Keep the scroll viewport full width. Inset the content, not the clipping edge.
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState())
+                        .widthIn(min = maxWidth).padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    categories.forEachIndexed { index, title ->
+                        val active = category == index
+                        val colors = MaterialTheme.colorScheme
+                        Box(
+                            Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
+                                .selectable(active, role = Role.Tab) { category = index },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (active) colors.secondaryContainer
+                                    else androidx.compose.ui.graphics.Color.Transparent,
+                                contentColor = if (active) colors.onSecondaryContainer
+                                    else colors.onSurfaceVariant,
+                                border = if (active) null else BorderStroke(1.dp, colors.outlineVariant),
+                            ) {
+                                Box(Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 32.dp)
+                                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                                    contentAlignment = Alignment.Center) {
+                                    Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
                 }
             }
             key(category) {
                 // Clip outside the spring translation so rows cannot cover the pinned controls.
                 LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).clipToBounds(),
                     verticalArrangement = Arrangement.spacedBy(1.dp),
                 ) {
                     itemsIndexed(filtered, key = { _, item -> item.id }) { index, item ->
@@ -236,12 +264,12 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
         }
         if (compact && maxWidth >= 500.dp) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f).fillMaxHeight(), content = header)
+                Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 16.dp), content = header)
                 if (current.enabled) Column(Modifier.weight(1f).fillMaxHeight(), content = list)
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Column(Modifier.fillMaxHeight(if (compact) .62f else .56f).fillMaxWidth(), content = header)
+                Column(Modifier.fillMaxHeight(if (compact) .62f else .56f).fillMaxWidth().padding(horizontal = 16.dp), content = header)
                 if (current.enabled) Column(Modifier.weight(1f).fillMaxWidth(), content = list)
             }
         }
@@ -284,13 +312,14 @@ private fun Preview(
         backdrop.setBounds(0, 0, size.width.toInt(), size.height.toInt())
         onDrawBehind { drawIntoCanvas { backdrop.draw(it.nativeCanvas) } }
     }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.weight(1f).fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
-            image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
+        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp),
+            contentAlignment = Alignment.BottomCenter) {
+            image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), alignment = Alignment.BottomCenter) }
             if (failed) Text(stringResource(R.string.shot_frames_error))
         }
         Text(deviceName, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
             color = androidx.compose.ui.graphics.Color.White,
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
     }
 }
 

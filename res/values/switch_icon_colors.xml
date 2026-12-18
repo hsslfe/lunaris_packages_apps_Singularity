@@ -10,4 +10,5 @@
     <color name="switch_icon_thumb_on">@color/settingslib_materialColorOnPrimary</color>
     <color name="switch_icon_track_off">@color/settingslib_materialColorSurfaceContainerHighest</color>
     <color name="switch_icon_outline_off">@color/settingslib_materialColorOutline</color>
+    <color name="switch_icon_inset">#0F000000</color>
 </resources>

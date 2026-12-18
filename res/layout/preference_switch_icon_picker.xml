@@ -17,6 +17,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="4dp"
         android:background="@drawable/switch_icon_preview_bg"
         android:orientation="horizontal"
         android:paddingVertical="20dp"
@@ -147,14 +148,15 @@
         android:clickable="true"
         android:drawablePadding="8dp"
         android:drawableStart="@drawable/ic_switch_icon_add"
-        android:drawableTint="@color/settingslib_materialColorOnPrimary"
+        android:drawableTint="@color/settingslib_materialColorPrimary"
         android:focusable="true"
         android:gravity="center"
         android:minHeight="56dp"
-        android:paddingHorizontal="24dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="12dp"
         android:text="@string/switch_icon_upload"
         android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-        android:textColor="@color/settingslib_materialColorOnPrimary" />
+        android:textColor="@color/settingslib_materialColorPrimary" />
 
     <TextView
         android:layout_width="match_parent"

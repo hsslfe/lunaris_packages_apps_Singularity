@@ -1,4 +1,5 @@
 package org.lunaris.settings.charging;
+import org.lunaris.settings.utils.PreviewBackdrop;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -107,7 +108,7 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         mColorChips.clear();
         mImageChips.clear();
         mUi = new ChargingUi(requireContext());
-        root.findViewById(R.id.effects_stage).setBackground(mUi.previewBackground());
+        root.findViewById(R.id.effects_stage).setBackground(new PreviewBackdrop(root.getContext()));
         mThemed = new ContextThemeWrapper(requireContext(),
                 com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
         ContentResolver cr = requireContext().getContentResolver();

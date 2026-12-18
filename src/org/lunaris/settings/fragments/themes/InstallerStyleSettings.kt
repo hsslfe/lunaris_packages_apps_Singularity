@@ -11,7 +11,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import androidx.core.view.doOnLayout
+import androidx.core.view.doOnPreDraw
 import androidx.preference.CheckBoxPreference
 import androidx.preference.PreferenceCategory
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
@@ -87,7 +87,6 @@ class InstallerStyleSettings : SettingsPreferenceFragment() {
         val player = InstallerPreview(scene.context)
         preview = player
         scene.addView(player, MATCH_PARENT, MATCH_PARENT)
-        player.doOnLayout { if (pending && preview === player) replay() }
         view.requireViewById<View>(R.id.unlock_replay).setOnClickListener { replay() }
     }
 
@@ -102,8 +101,15 @@ class InstallerStyleSettings : SettingsPreferenceFragment() {
         super.onResume()
         select(Settings.Secure.getIntForUser(requireContext().contentResolver,
             "package_installer_style", 1, UserHandle.USER_CURRENT))
-        preview?.showConfirmation(selected)
-        if (pending) replay()
+        val player = preview ?: return
+        player.prepare(selected, pending)
+        if (!pending) return
+        // Present the initial scene before starting the clock. A tap can consume pending first.
+        player.doOnPreDraw {
+            player.postOnAnimation {
+                if (pending && preview === player && player.isShown) replay()
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

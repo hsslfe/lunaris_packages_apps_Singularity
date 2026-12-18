@@ -64,13 +64,14 @@ public final class InstallerPreview extends View {
         target = context.getString(R.string.installer_preview_target);
     }
 
-    public void showConfirmation(int selection) {
+    public void prepare(int selection, boolean opening) {
         style = selection;
         stop();
+        if (opening && ValueAnimator.areAnimatorsEnabled()) elapsed = 0;
     }
 
     public void play(int selection) {
-        showConfirmation(selection);
+        prepare(selection, true);
         if (!ValueAnimator.areAnimatorsEnabled()) return;
         clock = ValueAnimator.ofInt(0, END);
         clock.setDuration(END);

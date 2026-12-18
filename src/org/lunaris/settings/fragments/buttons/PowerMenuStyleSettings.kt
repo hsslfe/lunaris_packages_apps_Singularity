@@ -62,7 +62,7 @@ class PowerMenuStyleSettings : SettingsPreferenceFragment() {
             orientation = LinearLayout.VERTICAL
             PreviewPage.attach(requireActivity(), this)
             PreviewPage.clip(preferences)
-            val phone = PhoneHeader(context)
+            val phone = PhoneHeader(context, listView, maxScale = 1.30f)
             inflater.inflate(R.layout.unlock_phone, phone, true)
             // There is no action row here. Keep the gap outside the scaled phone.
             val shell = phone.getChildAt(0)

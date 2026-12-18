@@ -51,13 +51,20 @@
         android:defaultValue="1"
         android:dependency="ax_dynamic_bar_enabled" />
 
-    <org.lunaris.settings.preferences.SystemSettingListPreference
+    <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+        android:key="ax_dynamic_bar_media_squiggle_animation"
+        android:title="@string/media_squiggle_animation_title"
+        android:summary="@string/media_squiggle_animation_summary"
+        android:dependency="ax_dynamic_bar_enabled"
+        android:defaultValue="true" />
+
+    <org.lunaris.settings.media.MediaSeekBarPreference
         android:key="ax_dynamic_bar_media_seekbar_style"
         android:title="@string/media_seekbar_style_title"
-        android:entries="@array/media_seekbar_style_entries"
-        android:entryValues="@array/media_seekbar_style_values"
-        android:defaultValue="0"
-        android:dependency="ax_dynamic_bar_enabled" />
+        android:dependency="ax_dynamic_bar_media_squiggle_animation"
+        android:fragment="org.lunaris.settings.media.MediaSeekBarSettings">
+        <extra android:name="style_setting" android:value="ax_dynamic_bar_media_seekbar_style" />
+    </org.lunaris.settings.media.MediaSeekBarPreference>
 
     <org.lunaris.settings.preferences.SecureSettingListPreference
         android:key="ax_dynamic_bar_chip_style"

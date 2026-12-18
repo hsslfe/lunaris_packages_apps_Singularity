@@ -24,6 +24,21 @@
         android:title="@string/enable"
         android:defaultValue="false" />
 
+    <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+        android:key="nowplaying_media_squiggle_animation"
+        android:title="@string/media_squiggle_animation_title"
+        android:summary="@string/media_squiggle_animation_summary"
+        android:dependency="nowplaying_enabled"
+        android:defaultValue="true" />
+
+    <org.lunaris.settings.media.MediaSeekBarPreference
+        android:key="nowplaying_media_seekbar_style"
+        android:title="@string/media_seekbar_style_title"
+        android:dependency="nowplaying_media_squiggle_animation"
+        android:fragment="org.lunaris.settings.media.MediaSeekBarSettings">
+        <extra android:name="style_setting" android:value="nowplaying_media_seekbar_style" />
+    </org.lunaris.settings.media.MediaSeekBarPreference>
+
     <org.lunaris.settings.preferences.SystemSettingListPreference
         android:key="nowplaying_icon_style"
         android:title="@string/nowplaying_icon_style_title"

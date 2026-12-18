@@ -30,12 +30,13 @@
             android:summary="@string/media_squiggle_animation_summary"
             android:defaultValue="true" />
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <org.lunaris.settings.media.MediaSeekBarPreference
             android:key="media_waveform_seekbar"
             android:title="@string/media_seekbar_style_title"
-            android:entries="@array/media_seekbar_style_entries"
-            android:entryValues="@array/media_seekbar_style_values"
-            android:defaultValue="0" />
+            android:dependency="media_squiggle_animation"
+            android:fragment="org.lunaris.settings.media.MediaSeekBarSettings">
+            <extra android:name="style_setting" android:value="media_waveform_seekbar" />
+        </org.lunaris.settings.media.MediaSeekBarPreference>
 
     </PreferenceCategory>
 

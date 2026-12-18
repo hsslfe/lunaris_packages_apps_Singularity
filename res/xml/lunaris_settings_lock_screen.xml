@@ -81,12 +81,19 @@
             android:entryValues="@array/media_player_appearance_values"
             android:defaultValue="0" />
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="lockscreen_media_squiggle_animation"
+            android:title="@string/media_squiggle_animation_title"
+            android:summary="@string/media_squiggle_animation_summary"
+            android:defaultValue="true" />
+
+        <org.lunaris.settings.media.MediaSeekBarPreference
             android:key="lockscreen_media_seekbar_style"
             android:title="@string/media_seekbar_style_title"
-            android:entries="@array/media_seekbar_style_entries"
-            android:entryValues="@array/media_seekbar_style_values"
-            android:defaultValue="0" />
+            android:dependency="lockscreen_media_squiggle_animation"
+            android:fragment="org.lunaris.settings.media.MediaSeekBarSettings">
+            <extra android:name="style_setting" android:value="lockscreen_media_seekbar_style" />
+        </org.lunaris.settings.media.MediaSeekBarPreference>
 
         <!-- Lockscreen Media Art -->
         <org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference

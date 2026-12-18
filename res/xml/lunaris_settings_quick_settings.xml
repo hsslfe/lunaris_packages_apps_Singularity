@@ -81,6 +81,20 @@
             android:summary="%s"
             android:defaultValue="0" />
 
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="qs_media_squiggle_animation"
+            android:title="@string/media_squiggle_animation_title"
+            android:summary="@string/media_squiggle_animation_summary"
+            android:defaultValue="true" />
+
+        <org.lunaris.settings.media.MediaSeekBarPreference
+            android:key="qs_media_seekbar_style"
+            android:title="@string/media_seekbar_style_title"
+            android:dependency="qs_media_squiggle_animation"
+            android:fragment="org.lunaris.settings.media.MediaSeekBarSettings">
+            <extra android:name="style_setting" android:value="qs_media_seekbar_style" />
+        </org.lunaris.settings.media.MediaSeekBarPreference>
+
         <org.lunaris.settings.preferences.SystemSettingListPreference
             android:key="qs_media_player_appearance"
             android:title="@string/media_player_appearance_title"

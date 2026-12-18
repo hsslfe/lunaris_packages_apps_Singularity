@@ -6,6 +6,7 @@
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/notch_tabs"
+        android:theme="@style/Theme.Material3.DynamicColors.DayNight"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/transparent"

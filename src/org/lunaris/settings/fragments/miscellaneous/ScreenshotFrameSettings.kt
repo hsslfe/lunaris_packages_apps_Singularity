@@ -86,6 +86,7 @@ private data class Options(
     val id: String,
     val rear: Boolean,
     val hideNotch: Boolean,
+    val recordings: Boolean,
     val caption: Boolean,
     val margin: Boolean,
     val background: Int,
@@ -106,7 +107,8 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
                 options = Options(
                     Global.getInt(resolver, Frames.ENABLED, 0) == 1,
                     Secure.getString(resolver, Frames.MODEL) ?: Frames.DEFAULT_ID,
-                    flag(Frames.REAR), flag(Frames.HIDE_NOTCH), flag(Frames.LABEL), flag(Frames.MARGIN),
+                    flag(Frames.REAR), flag(Frames.HIDE_NOTCH), flag(Frames.RECORDINGS),
+                    flag(Frames.LABEL), flag(Frames.MARGIN),
                     Secure.getInt(resolver, Frames.BACKGROUND, 0)
                 )
             }
@@ -140,6 +142,10 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
             FrameSwitch(R.string.shot_frames_hide_notch, current.hideNotch,
                 R.string.shot_frames_hide_notch_summary) {
                 save(Frames.HIDE_NOTCH, it, current.copy(hideNotch = it))
+            }
+            FrameSwitch(R.string.shot_frames_recordings, current.recordings,
+                R.string.shot_frames_recordings_summary) {
+                save(Frames.RECORDINGS, it, current.copy(recordings = it))
             }
             FrameSwitch(R.string.shot_frames_caption, current.caption) {
                 save(Frames.LABEL, it, current.copy(caption = it))

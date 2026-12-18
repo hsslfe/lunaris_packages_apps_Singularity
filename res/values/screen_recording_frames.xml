@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shot_frames_recordings">Apply to screen recordings</string>
+    <string name="shot_frames_recordings_summary">Add the selected frame after recording stops. Saving takes longer. Transparent backgrounds appear black in videos.</string>
+</resources>

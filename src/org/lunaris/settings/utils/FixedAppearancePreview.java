@@ -5,9 +5,6 @@
 package org.lunaris.settings.utils;
 
 import android.content.Context;
-import android.graphics.Color;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,9 +33,9 @@ public final class FixedAppearancePreview {
         attach(fragmentView, true);
     }
 
-    private void attach(View fragmentView, boolean framedIsland) {
+    private void attach(View fragmentView, boolean islandPreview) {
         detach();
-        island = framedIsland;
+        island = islandPreview;
         View container = fragmentView.findViewById(R.id.container_material);
         if (!(container instanceof LinearLayout)) return;
         LinearLayout parent = (LinearLayout) container;
@@ -101,12 +98,6 @@ public final class FixedAppearancePreview {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (island) {
                 lp.setMargins(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
-                // Keep the Pulse stroke above the glow, without covering the Settings surface.
-                Drawable outline = context.getDrawable(R.drawable.pulse_preview_background);
-                if (outline instanceof GradientDrawable) {
-                    ((GradientDrawable) outline.mutate()).setColor(Color.TRANSPARENT);
-                    dock.setForeground(outline);
-                }
             } else {
                 lp.setMargins(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 20));
             }

@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:gravity="center"
     android:paddingHorizontal="24dp"
-    android:paddingBottom="8dp"
+    android:paddingBottom="@dimen/preview_controls_padding_bottom"
     android:theme="@style/Theme.Material3.DynamicColors.DayNight">
 
     <com.google.android.material.button.MaterialButton

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <PreferenceCategory android:layout="@layout/preview_group_header"
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory app:layout="@layout/preview_group_header"
         android:key="volume_styles" />
     <PreferenceCategory android:key="volume_options">
         <androidx.preference.SwitchPreferenceCompat

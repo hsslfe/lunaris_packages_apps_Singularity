@@ -1,0 +1,6 @@
+<resources>
+    <!-- Target 17dp to the first card, including the 2dp Expressive row divider. -->
+    <dimen name="preview_list_gap">15dp</dimen>
+    <!-- Material buttons already contribute a 4dp bottom inset. -->
+    <dimen name="preview_controls_padding_bottom">11dp</dimen>
+</resources>

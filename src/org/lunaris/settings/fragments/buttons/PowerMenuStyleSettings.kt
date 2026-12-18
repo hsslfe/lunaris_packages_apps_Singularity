@@ -64,7 +64,12 @@ class PowerMenuStyleSettings : SettingsPreferenceFragment() {
             PreviewPage.clip(preferences)
             val phone = PhoneHeader(context)
             inflater.inflate(R.layout.unlock_phone, phone, true)
-            addView(phone, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            // There is no action row here. Keep the gap outside the scaled phone.
+            val shell = phone.getChildAt(0)
+            shell.setPaddingRelative(shell.paddingStart, shell.paddingTop, shell.paddingEnd, 0)
+            addView(phone, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                bottomMargin = resources.getDimensionPixelSize(R.dimen.preview_list_gap)
+            })
             addView(preferences, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         }
     }

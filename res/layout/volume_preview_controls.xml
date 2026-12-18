@@ -6,7 +6,7 @@
     android:scrollbars="none"
     android:fillViewport="true"
     android:paddingHorizontal="16dp"
-    android:paddingBottom="8dp"
+    android:paddingBottom="@dimen/preview_controls_padding_bottom"
     android:theme="@style/Theme.Material3.DynamicColors.DayNight">
 
     <LinearLayout

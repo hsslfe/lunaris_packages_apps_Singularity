@@ -77,7 +77,7 @@ class MediaSeekBarSettings : SettingsPreferenceFragment() {
             PreviewPage.clip(preferences)
             val margin = (16 * resources.displayMetrics.density).toInt()
             addView(player, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                setMargins(margin, margin / 2, margin, margin * 3 / 4)
+                setMargins(margin, margin / 2, margin, resources.getDimensionPixelSize(R.dimen.preview_list_gap))
                 gravity = android.view.Gravity.CENTER_HORIZONTAL
             })
             addView(preferences, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))

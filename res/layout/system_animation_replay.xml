@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:paddingHorizontal="24dp"
+    android:paddingBottom="8dp"
+    android:theme="@style/Theme.Material3.DynamicColors.DayNight">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/unlock_replay"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="136dp"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:text="@string/unlock_replay"
+        android:textAllCaps="false" />
+</LinearLayout>

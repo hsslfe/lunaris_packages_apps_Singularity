@@ -161,6 +161,13 @@ public class Themes extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        Preference transitions = findPreference("system_animation_style");
+        if (transitions != null) {
+            int style = Settings.System.getIntForUser(getContentResolver(),
+                    "system_animation_style", 0, UserHandle.USER_CURRENT);
+            CharSequence[] names = getResources().getTextArray(R.array.system_animation_styles_entries);
+            transitions.setSummary(names[style >= 0 && style < names.length ? style : 0]);
+        }
         Preference screenOff = findPreference("screen_off_animation");
         if (screenOff != null) {
             screenOff.setSummary(org.lunaris.settings.screenoff.ScreenOffSettings

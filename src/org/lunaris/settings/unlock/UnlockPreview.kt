@@ -57,8 +57,24 @@ internal class UnlockPreview(
                 is WaterRippleView -> {
                     val wide = fullscreenWater && style == WaterRippleView.EFFECT_WATER
                     effect.visibility = View.VISIBLE
+                    val duration = if (wide) 1400L else 800L
+                    val fallback = Runnable {
+                        scene.post {
+                            if (active !== effect || !host.isAttachedToWindow) return@post
+                            val overlay = WaterPreviewFallback(activity, point,
+                                style == WaterRippleView.EFFECT_WATERCOLOR)
+                            active = overlay
+                            host.removeView(effect)
+                            if (full) overlay.setOnClickListener { stop() }
+                            host.addView(overlay, ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT)
+                            overlay.start(duration) {
+                                scene.post { if (active === overlay) stop() }
+                            }
+                        }
+                    }
                     effect.playUnlock(point.x.toFloat(), point.y.toFloat(),
-                        if (wide) 1400L else 800L, style, highRate, wide, done, done)
+                        duration, style, highRate, wide, done, fallback)
                 }
                 is AuthRippleView -> {
                     effect.setSensorLocation(point)

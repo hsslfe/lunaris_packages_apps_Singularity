@@ -11,6 +11,9 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.MotionEvent
+import android.view.ViewConfiguration
+import androidx.recyclerview.widget.RecyclerView
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -237,11 +240,23 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
         rows.overScrollMode = View.OVER_SCROLL_ALWAYS
         rows.itemAnimator = null
         val tabs = view.findViewById<TabLayout>(R.id.notch_tabs) ?: return
+        val swipe = ProfileSwipe(tabs)
+        rows.addOnItemTouchListener(swipe)
+        view.findViewById<View>(R.id.notch_artwork)?.setOnTouchListener { _, event ->
+            swipe.handle(event)
+            true
+        }
         tabs.getTabAt(if (lockTab) 1 else 0)?.select()
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 rows.stopScroll()
-                lockTab = tab.position == 1
+                val forward = tab.position == 1
+                val rtl = rows.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                rows.animate().cancel()
+                rows.translationX = (if (forward != rtl) 32f else -32f) * density
+                rows.animate().translationX(0f).setDuration(200L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+                lockTab = forward
                 bindProfile()
                 rows.adapter?.notifyDataSetChanged()
                 rows.scrollToPosition(0)
@@ -251,6 +266,66 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
             override fun onTabUnselected(tab: TabLayout.Tab) {}
             override fun onTabReselected(tab: TabLayout.Tab) {}
         })
+    }
+
+    private class ProfileSwipe(private val tabs: TabLayout) :
+        RecyclerView.SimpleOnItemTouchListener() {
+        private val slop = ViewConfiguration.get(tabs.context).scaledTouchSlop
+        private val distance = 48f * tabs.resources.displayMetrics.density
+        private var startX = 0f
+        private var startY = 0f
+        private var tracking = false
+        private var horizontal = false
+
+        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                val row = rv.findChildViewUnder(e.x, e.y)
+                if (row != null && hasSlider(row)) {
+                    tracking = false
+                    return false
+                }
+            }
+            return handle(e)
+        }
+
+        private fun hasSlider(view: View): Boolean = when (view) {
+            is android.widget.SeekBar, is com.google.android.material.slider.Slider -> true
+            is ViewGroup -> (0 until view.childCount).any { hasSlider(view.getChildAt(it)) }
+            else -> false
+        }
+
+        override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {
+            handle(e)
+        }
+
+        fun handle(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = event.x
+                    startY = event.y
+                    tracking = true
+                    horizontal = false
+                }
+                MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> tracking = false
+                MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (tracking) {
+                    val dx = event.x - startX
+                    val dy = kotlin.math.abs(event.y - startY)
+                    if (!horizontal && dy > slop && dy >= kotlin.math.abs(dx)) tracking = false
+                    if (tracking && kotlin.math.abs(dx) > maxOf(slop.toFloat(), dy * 1.5f)) {
+                        horizontal = true
+                    }
+                    if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        if (tracking && horizontal && kotlin.math.abs(dx) >= distance) {
+                            val rtl = tabs.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                            val next = if ((dx < 0) != rtl) 1 else 0
+                            if (tabs.selectedTabPosition != next) tabs.getTabAt(next)?.select()
+                        }
+                        tracking = false
+                    }
+                }
+            }
+            return tracking && horizontal
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

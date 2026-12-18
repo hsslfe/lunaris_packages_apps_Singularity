@@ -141,9 +141,14 @@ public class StatusBar extends SettingsPreferenceFragment implements
         final PreferenceScreen prefScreen = getPreferenceScreen();
 
         ListPreference weather = findPreference("status_bar_weather");
-        updateWeatherVisibility(weather.getValue());
+        ListPreference position = findPreference("status_bar_weather_position");
+        updateWeatherVisibility(weather.getValue(), position.getValue());
+        position.setOnPreferenceChangeListener((preference, value) -> {
+            updateWeatherVisibility(weather.getValue(), String.valueOf(value));
+            return true;
+        });
         weather.setOnPreferenceChangeListener((preference, value) -> {
-            updateWeatherVisibility(String.valueOf(value));
+            updateWeatherVisibility(String.valueOf(value), position.getValue());
             return true;
         });
 
@@ -245,6 +250,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
         findPreference("status_bar_weather").setEnabled(available);
         findPreference("status_bar_weather_position").setEnabled(available);
         findPreference("status_bar_weather_start_margin").setEnabled(available);
+        findPreference("status_bar_weather_vertical_offset").setEnabled(available);
         findPreference("status_bar_weather_text_size").setEnabled(available);
         findPreference("status_bar_weather_icon_size").setEnabled(available);
 
@@ -512,9 +518,11 @@ public class StatusBar extends SettingsPreferenceFragment implements
         Settings.System.putIntForUser(resolver, legacyKey, 0, user);
     }
 
-    private void updateWeatherVisibility(String mode) {
+    private void updateWeatherVisibility(String mode, String position) {
+        boolean centered = "5".equals(position);
         findPreference("status_bar_weather_position").setVisible(!"0".equals(mode));
-        findPreference("status_bar_weather_start_margin").setVisible(!"0".equals(mode));
+        findPreference("status_bar_weather_start_margin").setVisible(!"0".equals(mode) && !centered);
+        findPreference("status_bar_weather_vertical_offset").setVisible(!"0".equals(mode) && centered);
         findPreference("status_bar_weather_text_size").setVisible("1".equals(mode) || "2".equals(mode));
         findPreference("status_bar_weather_icon_size").setVisible("1".equals(mode) || "3".equals(mode));
     }
@@ -529,7 +537,10 @@ public class StatusBar extends SettingsPreferenceFragment implements
                     int mode = Settings.System.getIntForUser(context.getContentResolver(),
                             "status_bar_weather", 0, UserHandle.USER_CURRENT);
                     if (mode == 0) keys.add("status_bar_weather_position");
-                    if (mode == 0) keys.add("status_bar_weather_start_margin");
+                    boolean centered = Settings.System.getIntForUser(context.getContentResolver(),
+                            "status_bar_weather_position", 0, UserHandle.USER_CURRENT) == 5;
+                    if (mode == 0 || centered) keys.add("status_bar_weather_start_margin");
+                    if (mode == 0 || !centered) keys.add("status_bar_weather_vertical_offset");
                     if (mode == 0 || mode == 3) keys.add("status_bar_weather_text_size");
                     if (mode == 0 || mode == 2) keys.add("status_bar_weather_icon_size");
                     if (!TelephonyUtils.isVoiceCapable(context)) {

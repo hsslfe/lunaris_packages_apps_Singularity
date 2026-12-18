@@ -3,6 +3,7 @@
     <string name="sb_weather_category">Weather</string>
     <string name="sb_weather_title">Weather in the status bar</string>
     <string name="sb_weather_position_title">Weather position</string>
+    <string name="sb_weather_vertical_offset">Vertical offset</string>
     <string name="sb_weather_start_margin">Start margin</string>
     <string-array name="sb_weather_entries">
         <item>Off</item>
@@ -22,6 +23,7 @@
         <item>Beside clock</item>
         <item>Before status icons</item>
         <item>After status icons</item>
+        <item>Center below notch</item>
     </string-array>
     <!-- Keep the original default beside the clock and value 1 before status icons. -->
     <string-array name="sb_weather_position_values" translatable="false">
@@ -30,6 +32,7 @@
         <item>0</item>
         <item>1</item>
         <item>4</item>
+        <item>5</item>
     </string-array>
 
     <string name="sb_weather_service">Weather service</string>

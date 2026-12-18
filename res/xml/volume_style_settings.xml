@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:key="volume_styles" />
+    <PreferenceCategory android:key="volume_options">
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+            android:key="show_volume_percentage"
+            android:title="@string/show_volume_percentage_title"
+            android:summary="@string/show_volume_percentage_summary"
+            android:defaultValue="false" />
+
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="compose_volume_style"
+            android:title="@string/compose_volume_style_title"
+            android:summary="%s"
+            android:entries="@array/compose_volume_style_entries"
+            android:entryValues="@array/compose_volume_style_values"
+            android:defaultValue="2" />
+
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+            android:key="compose_volume_compact_pill"
+            android:title="@string/compose_volume_compact_pill_title"
+            android:summary="@string/compose_volume_compact_pill_summary"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

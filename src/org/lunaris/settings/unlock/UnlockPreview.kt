@@ -2,6 +2,8 @@
 package org.lunaris.settings.unlock
 
 import android.graphics.Point
+import android.graphics.drawable.BitmapDrawable
+import com.android.lunaris.waterripple.WaterRipplePreview
 import android.hardware.fingerprint.FingerprintManager
 import android.view.Surface
 import android.view.View
@@ -22,6 +24,7 @@ internal class UnlockPreview(
     private val scene: FrameLayout,
 ) {
     private var active: View? = null
+    private var playback: Any? = null
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = stop()
     }
@@ -35,9 +38,14 @@ internal class UnlockPreview(
         stop()
         val host = if (full) activity.window.decorView as ViewGroup else scene
         if (!host.isAttachedToWindow || host.width == 0 || host.height == 0) return
-        val effect = when (style) {
+        val token = Any()
+        playback = token
+        val done = Runnable { scene.post { if (playback === token) stop() } }
+        val effect: View = when (style) {
             WaterRippleView.EFFECT_WATER, WaterRippleView.EFFECT_WATERCOLOR ->
-                WaterRippleView(activity).apply { setPreviewWindow(activity.window) }
+                WaterRipplePreview(activity, activity.window,
+                    if (full) null else (scene.background as? BitmapDrawable)?.bitmap,
+                    style, highRate, fullscreenWater, done)
             else -> AuthRippleView(activity, null)
         }
         active = effect
@@ -52,29 +60,10 @@ internal class UnlockPreview(
         effect.doOnLayout {
             if (active !== effect) return@doOnLayout
             val point = origin(effect.width, effect.height)
-            val done = Runnable { scene.post { if (active === effect) stop() } }
             when (effect) {
-                is WaterRippleView -> {
-                    val wide = fullscreenWater && style == WaterRippleView.EFFECT_WATER
+                is WaterRipplePreview -> {
                     effect.visibility = View.VISIBLE
-                    val duration = if (wide) 1400L else 800L
-                    val fallback = Runnable {
-                        scene.post {
-                            if (active !== effect || !host.isAttachedToWindow) return@post
-                            val overlay = WaterPreviewFallback(activity, point,
-                                style == WaterRippleView.EFFECT_WATERCOLOR)
-                            active = overlay
-                            host.removeView(effect)
-                            if (full) overlay.setOnClickListener { stop() }
-                            host.addView(overlay, ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT)
-                            overlay.start(duration) {
-                                scene.post { if (active === overlay) stop() }
-                            }
-                        }
-                    }
-                    effect.playUnlock(point.x.toFloat(), point.y.toFloat(),
-                        duration, style, highRate, wide, done, fallback)
+                    effect.play(point.x, point.y)
                 }
                 is AuthRippleView -> {
                     effect.setSensorLocation(point)
@@ -89,9 +78,10 @@ internal class UnlockPreview(
         back.isEnabled = false
         val effect = active ?: return
         active = null
+        playback = null
         when (effect) {
             is AuthRippleView -> effect.cancelUnlockedRipple()
-            is WaterRippleView -> effect.cancel()
+            is WaterRipplePreview -> effect.cancel()
         }
         (effect.parent as? ViewGroup)?.removeView(effect)
     }

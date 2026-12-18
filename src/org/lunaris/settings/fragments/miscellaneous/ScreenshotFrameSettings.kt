@@ -48,8 +48,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.Fragment
 import com.android.internal.util.lunaris.ScreenshotFrames as Frames
 import com.android.settings.R
@@ -330,19 +328,9 @@ private fun PreferenceTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
 }
 
-// Use the Settings theme's switch artwork. The parent owns touch and accessibility.
 @Composable
 private fun PreferenceSwitch(checked: Boolean) {
-    AndroidView(
-        factory = { context ->
-            SwitchCompat(context).apply {
-                isClickable = false
-                isFocusable = false
-                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }
-        },
-        update = { it.isChecked = checked },
-    )
+    Switch(checked = checked, onCheckedChange = null)
 }
 
 @Composable

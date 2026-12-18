@@ -46,8 +46,10 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
 
     fun render(style: Int, appearance: Int, seekbar: MediaSeekBarStyle) {
         art.show(appearance)
-        player.select(seekbar)
-        if (layoutStyle == style) return
+        if (layoutStyle == style) {
+            player.select(seekbar)
+            return
+        }
         layoutStyle = style
         for (child in listOf(player.elapsed, player.track, player.toggle)) {
             (child.parent as? ViewGroup)?.removeView(child)
@@ -55,7 +57,9 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
         player.removeAllViews()
         player.toggle.background = rounded(accent, 24)
         player.toggle.imageTintList = ColorStateList.valueOf(ink)
-        dynamicLayout(style)
+        if (surface == PlayerSurface.LOCKSCREEN) lockLayout(style) else dynamicLayout(style)
+        // Some tracks stop their animators when detached. Bind after the new row is attached.
+        player.select(seekbar, rebind = true)
     }
 
     private fun row() = LinearLayout(context).apply {
@@ -150,5 +154,80 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
         player.addView(timeline())
         player.addView(controls(option(true, circles), skip(false, circles), player.toggle,
             skip(true, circles), option(false, circles)))
+    }
+
+    private fun sourceIcon() = android.widget.ImageView(context).apply {
+        setImageResource(android.R.drawable.ic_media_play)
+        imageTintList = ColorStateList.valueOf(ink)
+        background = rounded(accent, 14)
+        setPadding(dp(4), dp(4), dp(4), dp(4))
+    }
+
+    private fun lockLayout(style: Int) {
+        if (style != 0) {
+            player.toggle.background = rounded(0x35ffffff, 24)
+            player.toggle.imageTintList = ColorStateList.valueOf(Color.WHITE)
+        }
+        when (style) {
+            0 -> {
+                player.addView(row().apply {
+                    addView(sourceIcon(), dp(24), dp(24))
+                    addView(View(context), flexible())
+                    addView(row().apply {
+                        background = rounded(0x30ffffff, 18)
+                        setPadding(dp(10), 0, dp(4), 0)
+                        addView(caption(R.string.lunaris_player_device))
+                        addView(output(), dp(36), dp(36))
+                    })
+                })
+                player.addView(row().apply {
+                    setPadding(0, dp(10), 0, dp(6))
+                    addView(metadata(), flexible())
+                    player.toggle.background = rounded(accent, 16)
+                    addView(player.toggle, dp(64), dp(48))
+                })
+                player.addView(row().apply {
+                    addView(skip(false, false), dp(38), dp(38))
+                    addView(player.track, flexible(dp(48)))
+                    addView(skip(true, false), dp(38), dp(38))
+                    addView(option(true, false), dp(38), dp(38))
+                    addView(option(false, false), dp(38), dp(38))
+                })
+            }
+            1 -> player.addView(row().apply {
+                val cover = dp(if (resources.configuration.screenWidthDp < 360) 86 else 112)
+                addView(artwork(16), cover, cover)
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), 0, 0, 0)
+                    addView(row().apply {
+                        addView(metadata(), flexible())
+                        addView(output(), dp(38), dp(38))
+                    })
+                    addView(controls(skip(false, false), player.toggle, skip(true, false)))
+                    addView(timeline())
+                }, flexible())
+            })
+            2 -> {
+                player.addView(row().apply {
+                    addView(caption(R.string.lunaris_player_device), flexible())
+                    addView(output(), dp(38), dp(38))
+                })
+                player.addView(metadata(single = true))
+                player.addView(timeline())
+                player.addView(controls(option(true, false), skip(false, false),
+                    player.toggle, skip(true, false), option(false, false)))
+            }
+            3 -> {
+                player.addView(row().apply {
+                    addView(artwork(10), dp(44), dp(44))
+                    addView(metadata(), flexible(margin = 12))
+                    addView(sourceIcon(), dp(22), dp(22))
+                })
+                player.addView(timeline())
+                player.addView(controls(View(context), skip(false, false), player.toggle,
+                    skip(true, false), output()))
+            }
+        }
     }
 }

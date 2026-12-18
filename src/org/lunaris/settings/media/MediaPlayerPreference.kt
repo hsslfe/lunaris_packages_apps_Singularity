@@ -17,7 +17,9 @@ internal enum class PlayerSurface(
     val seekbarKey: String,
 ) {
     DYNAMIC("ax_dynamic_bar", R.array.dynamic_bar_media_player_style_entries,
-        R.array.dynamic_bar_media_player_style_values, 1, MediaSeekBarStyle.DYNAMIC_SETTING);
+        R.array.dynamic_bar_media_player_style_values, 1, MediaSeekBarStyle.DYNAMIC_SETTING),
+    LOCKSCREEN("lockscreen", R.array.lockscreen_media_player_style_entries,
+        R.array.lockscreen_media_player_style_values, 0, MediaSeekBarStyle.LOCKSCREEN_SETTING);
 
     val styleKey = prefix + "_media_player_style"
     val appearanceKey = prefix + "_media_player_appearance"

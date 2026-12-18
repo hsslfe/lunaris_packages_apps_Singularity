@@ -66,20 +66,12 @@
             android:dependency="lockscreen_hide_lock_icon"
             android:defaultValue="false" />
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <org.lunaris.settings.media.MediaPlayerPreference
             android:key="lockscreen_media_player_style"
-            android:title="@string/lockscreen_media_player_style_title"
-            android:summary="%s"
-            android:entries="@array/lockscreen_media_player_style_entries"
-            android:entryValues="@array/lockscreen_media_player_style_values"
-            android:defaultValue="0" />
-
-        <org.lunaris.settings.preferences.SystemSettingListPreference
-            android:key="lockscreen_media_player_appearance"
-            android:title="@string/media_player_appearance_title"
-            android:entries="@array/media_player_appearance_entries"
-            android:entryValues="@array/media_player_appearance_values"
-            android:defaultValue="0" />
+            android:title="@string/lunaris_media_player_title"
+            android:fragment="org.lunaris.settings.media.MediaPlayerSettings">
+            <extra android:name="player_surface" android:value="lockscreen" />
+        </org.lunaris.settings.media.MediaPlayerPreference>
 
         <org.lunaris.settings.preferences.SecureSettingSwitchPreference
             android:key="lockscreen_media_squiggle_animation"

@@ -160,8 +160,8 @@ internal class MediaPlayerPreview(context: Context, customLayout: Boolean = fals
         seek(if (forward) (position + 15000) % DURATION else (position - 15000).coerceAtLeast(0))
     }
 
-    fun select(style: MediaSeekBarStyle) {
-        if (selected == style) return
+    fun select(style: MediaSeekBarStyle, rebind: Boolean = false) {
+        if (!rebind && selected == style) return
         selected = style
         dragging = false
         bar?.setOnSeekBarChangeListener(null)

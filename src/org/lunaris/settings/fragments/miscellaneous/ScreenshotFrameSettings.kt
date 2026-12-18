@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lunaris.settings.fragments.miscellaneous
 
-import android.app.WallpaperManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
+import org.lunaris.settings.screenoff.ScreenOffScene
 import android.os.Bundle
 import android.provider.Settings.Global
 import android.provider.Settings.Secure
@@ -247,40 +245,14 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
     }
 }
 
-// Decode the system crop off the UI thread, independently of frame and filter changes.
-private fun homeWallpaper(context: Context): Bitmap? {
-    return try {
-        val manager = WallpaperManager.getInstance(context)
-        manager.wallpaperInfo?.let { info ->
-            // A live wallpaper can supply a static preview without starting its engine.
-            val art = info.loadThumbnail(context.packageManager) ?: return null
-            val w = art.intrinsicWidth
-            val h = art.intrinsicHeight
-            if (w <= 0 || h <= 0) return null
-            val scale = minOf(1f, 1440f / w, 1600f / h)
-            val bitmap = Bitmap.createBitmap((w * scale).toInt().coerceAtLeast(1),
-                (h * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-            art.setBounds(0, 0, bitmap.width, bitmap.height)
-            art.draw(Canvas(bitmap))
-            return bitmap
-        }
-        manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)?.use { file ->
-            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFileDescriptor(file.fileDescriptor, null, opts)
-            if (opts.outWidth <= 0 || opts.outHeight <= 0) return null
-            opts.inJustDecodeBounds = false
-            opts.inSampleSize = 1
-            while (opts.outWidth / opts.inSampleSize > 1440 ||
-                opts.outHeight / opts.inSampleSize > 1600) {
-                opts.inSampleSize *= 2
-            }
-            BitmapFactory.decodeFileDescriptor(file.fileDescriptor, null, opts)
-        }
-    } catch (_: Exception) {
-        null
-    } catch (_: OutOfMemoryError) {
-        null
-    }
+private fun homeWallpaper(context: Context): Bitmap? = try {
+    ScreenOffScene.build(context, 360, 800,
+        context.getColor(android.R.color.system_accent1_600),
+        context.getColor(android.R.color.system_neutral1_900))
+} catch (_: RuntimeException) {
+    null
+} catch (_: OutOfMemoryError) {
+    null
 }
 
 @Composable

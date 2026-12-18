@@ -35,6 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import org.lunaris.settings.utils.PreviewBackdrop
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
@@ -272,7 +276,13 @@ private fun Preview(frame: Frames.Frame, options: Options, wallpaper: Bitmap?, m
         }
         failed = image == null
     }
-    Box(modifier.padding(12.dp), contentAlignment = Alignment.Center) {
+    // Draw behind the sample only. Keep the frame bitmap and saved screenshots untouched.
+    val context = LocalContext.current
+    Box(modifier.drawWithCache {
+        val backdrop = PreviewBackdrop(context)
+        backdrop.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+        onDrawBehind { drawIntoCanvas { backdrop.draw(it.nativeCanvas) } }
+    }.padding(12.dp), contentAlignment = Alignment.Center) {
         image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
         if (failed) Text(stringResource(R.string.shot_frames_error))
     }

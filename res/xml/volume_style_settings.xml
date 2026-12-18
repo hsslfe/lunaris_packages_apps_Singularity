@@ -2,24 +2,31 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory android:key="volume_styles" />
     <PreferenceCategory android:key="volume_options">
-        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="show_volume_percentage"
             android:title="@string/show_volume_percentage_title"
             android:summary="@string/show_volume_percentage_summary"
+            android:persistent="false"
             android:defaultValue="false" />
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <androidx.preference.ListPreference
             android:key="compose_volume_style"
             android:title="@string/compose_volume_style_title"
             android:summary="%s"
             android:entries="@array/compose_volume_style_entries"
             android:entryValues="@array/compose_volume_style_values"
+            android:persistent="false"
             android:defaultValue="2" />
 
-        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="compose_volume_compact_pill"
             android:title="@string/compose_volume_compact_pill_title"
             android:summary="@string/compose_volume_compact_pill_summary"
+            android:persistent="false"
             android:defaultValue="false" />
     </PreferenceCategory>
+    <com.android.settingslib.widget.LayoutPreference
+        android:key="volume_apply"
+        android:selectable="false"
+        android:layout="@layout/volume_apply" />
 </PreferenceScreen>

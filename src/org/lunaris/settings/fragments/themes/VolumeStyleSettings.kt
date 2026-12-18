@@ -15,7 +15,11 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.preference.CheckBoxPreference
+import android.widget.Button
+import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.TwoStatePreference
+import com.android.settingslib.widget.LayoutPreference
 import androidx.preference.PreferenceCategory
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
 import com.android.settings.R
@@ -29,7 +33,12 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
     private lateinit var styles: PreferenceCategory
     private var preview: VolumePanelPreview? = null
     private var expanded = false
-    private var selected = 0
+    private val draft = Bundle()
+    private lateinit var applyButton: Button
+    private val options = listOf("compose_volume_style", "compose_volume_compact_pill",
+        "show_volume_percentage")
+    private val typeKey = "volume_dialog_type"
+
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
             if (isResumed) refresh()
@@ -42,7 +51,17 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
         addPreferencesFromResource(R.xml.volume_style_settings)
         expanded = savedInstanceState?.getBoolean("expanded") ?: false
         styles = requireNotNull(findPreference<PreferenceCategory>("volume_styles"))
-        val resolver = requireContext().contentResolver
+        savedInstanceState?.getBundle("draft")?.let { draft.putAll(it) }
+        applyButton = requireNotNull(findPreference<LayoutPreference>("volume_apply"))
+            .findViewById<Button>(R.id.volume_apply_button)!!
+        applyButton.setOnClickListener { applyChanges() }
+        for (key in options) {
+            requireNotNull(findPreference<Preference>(key)).setOnPreferenceChangeListener { _, value ->
+                val next = if (value is Boolean) (if (value) 1 else 0) else value.toString().toInt()
+                select(key, next)
+                false
+            }
+        }
         resources.getTextArray(R.array.volume_dialog_type_entries).forEachIndexed { index, label ->
             styles.addPreference(CheckBoxPreference(requireContext()).apply {
                 key = "volume_style_$index"
@@ -50,11 +69,7 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
                 isPersistent = false
                 widgetLayoutResource = R.layout.unlock_radio
                 setOnPreferenceChangeListener { _, _ ->
-                    if (selected != index && Settings.System.putIntForUser(resolver,
-                            "volume_dialog_type", index, UserHandle.USER_CURRENT)) {
-                        refresh()
-                        SystemUtils.showSystemUiRestartDialog(requireActivity())
-                    }
+                    select(typeKey, index)
                     false
                 }
             })
@@ -62,11 +77,43 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
         refresh()
     }
 
-    private fun refresh() {
+    private fun current(key: String): Int = Settings.System.getIntForUser(
+        requireContext().contentResolver, key, if (key == "compose_volume_style") 2 else 0,
+        UserHandle.USER_CURRENT)
+
+    private fun select(key: String, value: Int) {
+        if (value == current(key)) draft.remove(key) else draft.putInt(key, value)
+        refresh()
+    }
+
+    private fun applyChanges() {
         val resolver = requireContext().contentResolver
-        fun read(key: String, fallback: Int = 0) =
-            Settings.System.getIntForUser(resolver, key, fallback, UserHandle.USER_CURRENT)
-        selected = read("volume_dialog_type").takeIf { it in 0..2 } ?: 0
+        var restart = false
+        // Write the panel options before making the new panel active.
+        for (key in options + typeKey) {
+            if (!draft.containsKey(key)) continue
+            val value = draft.getInt(key)
+            if (value != current(key)) {
+                if (!Settings.System.putIntForUser(resolver, key, value, UserHandle.USER_CURRENT)) break
+                restart = key == typeKey
+            }
+            draft.remove(key)
+        }
+        refresh()
+        if (restart) SystemUtils.showSystemUiRestartDialog(requireActivity())
+    }
+
+    private fun refresh() {
+        fun read(key: String) = draft.getInt(key, current(key))
+        val selected = read(typeKey).takeIf { it in 0..2 } ?: 0
+        findPreference<ListPreference>("compose_volume_style")?.value =
+            read("compose_volume_style").toString()
+        for (key in options.drop(1)) {
+            findPreference<TwoStatePreference>(key)?.isChecked = read(key) != 0
+        }
+        val pending = draft.keySet().any { read(it) != current(it) }
+        applyButton.isEnabled = pending
+        applyButton.setText(if (pending) R.string.charging_apply else R.string.charging_applied)
         for (i in 0 until styles.preferenceCount) {
             (styles.getPreference(i) as CheckBoxPreference).isChecked = i == selected
         }
@@ -74,7 +121,7 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
         findPreference<Preference>("compose_volume_style")?.isVisible = selected == 0
         findPreference<Preference>("compose_volume_compact_pill")?.isVisible = selected == 0
         findPreference<Preference>("show_volume_percentage")?.isVisible = selected == 1
-        preview?.configure(selected, read("compose_volume_style", 2),
+        preview?.configure(selected, read("compose_volume_style"),
             read("compose_volume_compact_pill") != 0, read("show_volume_percentage") != 0, expanded)
     }
 
@@ -112,9 +159,6 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
                 player.switchMode(expanded)
             }
         }
-        view.requireViewById<View>(R.id.volume_preview_replay).setOnClickListener {
-            player.replay()
-        }
     }
 
     override fun onResume() {
@@ -132,6 +176,7 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBundle("draft", Bundle(draft))
         outState.putBoolean("expanded", expanded)
     }
 

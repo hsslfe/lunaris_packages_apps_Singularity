@@ -54,7 +54,7 @@ public final class VolumePanelPreview extends View {
     private int start, end;
     private final Matrix matrix = new Matrix();
     private LinearGradient fill;
-    private float expansion, visibilityFraction = 1f;
+    private float expansion;
     private ValueAnimator animator;
 
     public VolumePanelPreview(Context context) {
@@ -97,7 +97,6 @@ public final class VolumePanelPreview extends View {
     public void stop() {
         if (animator != null) animator.cancel();
         animator = null;
-        visibilityFraction = 1f;
         showPill = compact;
         expansion = expanded ? 1f : 0f;
         invalidate();
@@ -127,24 +126,8 @@ public final class VolumePanelPreview extends View {
         expanded = wide;
         showPill = compact;
         float from = expansion;
-        visibilityFraction = 1f;
         animate(300, a -> {
             expansion = from + ((wide ? 1f : 0f) - from) * ease(a.getAnimatedFraction());
-            invalidate();
-        });
-    }
-
-    public void replay() {
-        animate(3000, a -> {
-            float ms = 3000f * a.getAnimatedFraction();
-            showPill = compact && (ms < 420 || ms >= 2600);
-            if (ms < 2600) {
-                visibilityFraction = ease(ms / 240) - ease((ms - 2250) / 240);
-                expansion = ease((ms - 700) / 320) - ease((ms - 1650) / 320);
-            } else {
-                visibilityFraction = ease((ms - 2600) / 400);
-                expansion = expanded ? 1f : 0f;
-            }
             invalidate();
         });
     }
@@ -162,7 +145,6 @@ public final class VolumePanelPreview extends View {
             box(c, 87, y + 50, 84, 7, 4, 0xff414249);
         }
         box(c, 138, 700, 84, 4, 2, TEXT);
-        c.translate((1 - visibilityFraction) * 360, 0);
         if (expansion < 1f) drawLayer(c, false, 1 - expansion);
         if (expansion > 0f) drawLayer(c, true, expansion);
         c.restoreToCount(save);

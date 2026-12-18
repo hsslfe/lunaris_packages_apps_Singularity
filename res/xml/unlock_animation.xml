@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/lockscreen_unlock_animation_title">
-    <PreferenceCategory android:key="unlock_options">
+    <PreferenceCategory android:layout="@layout/preview_group_header"
+        android:key="unlock_options">
         <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="enable_ripple_effect"
             android:title="@string/enable_fingerprint_ripple_effect_title"

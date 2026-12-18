@@ -143,6 +143,8 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
         super.onViewCreated(view, savedInstanceState)
         requireActivity().setTitle(R.string.volume_dialog_type_title)
         listView?.apply {
+            setPaddingRelative(paddingStart, 0, paddingEnd, paddingBottom)
+            clipToPadding = true
             isNestedScrollingEnabled = false
             overScrollMode = View.OVER_SCROLL_ALWAYS
             itemAnimator = null

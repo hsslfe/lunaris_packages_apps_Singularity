@@ -77,6 +77,8 @@ class SystemAnimationSettings : SettingsPreferenceFragment() {
         super.onViewCreated(view, savedInstanceState)
         requireActivity().setTitle(R.string.system_animation_style_title)
         listView?.apply {
+            setPaddingRelative(paddingStart, 0, paddingEnd, paddingBottom)
+            clipToPadding = true
             isNestedScrollingEnabled = false
             overScrollMode = View.OVER_SCROLL_ALWAYS
             itemAnimator = null

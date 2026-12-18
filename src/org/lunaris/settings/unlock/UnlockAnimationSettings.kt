@@ -112,6 +112,8 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
         super.onViewCreated(view, savedInstanceState)
         requireActivity().setTitle(R.string.lockscreen_unlock_animation_title)
         listView?.apply {
+            setPaddingRelative(paddingStart, 0, paddingEnd, paddingBottom)
+            clipToPadding = true
             isNestedScrollingEnabled = false
             overScrollMode = View.OVER_SCROLL_ALWAYS
             itemAnimator = null

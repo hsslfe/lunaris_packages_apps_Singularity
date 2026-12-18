@@ -1,4 +1,5 @@
 package org.lunaris.settings.charging;
+import org.lunaris.settings.utils.PreviewBackdrop;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -160,7 +161,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         mSpeeds.clear();
         mSpeedChips.clear();
         mUi = new ChargingUi(requireContext());
-        root.findViewById(R.id.charging_stage).setBackground(mUi.previewBackground());
+        root.findViewById(R.id.charging_stage).setBackground(new PreviewBackdrop(root.getContext()));
         mThemed = new ContextThemeWrapper(requireContext(),
                 com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
         for (Style style : STYLES) {

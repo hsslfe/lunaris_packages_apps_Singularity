@@ -13,6 +13,8 @@ internal class PhoneHeader(context: Context) : FrameLayout(context) {
         val scale = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) 1f
             else minOf(1f, MeasureSpec.getSize(heightMeasureSpec) * .49f / height)
         getChildAt(0).apply {
+            // Setting pivotY makes both axes explicit. Scale about the measured center.
+            pivotX = measuredWidth / 2f
             pivotY = 0f
             scaleX = scale
             scaleY = scale

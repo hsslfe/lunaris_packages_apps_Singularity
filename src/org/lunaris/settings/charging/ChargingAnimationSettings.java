@@ -153,6 +153,8 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         super.onViewCreated(root, state);
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), root);
         org.lunaris.settings.utils.PreviewPage.clip(root.findViewById(R.id.charging_viewport));
+        root.findViewById(R.id.charging_scroll).setNestedScrollingEnabled(false);
+        root.findViewById(R.id.charging_grid).setNestedScrollingEnabled(false);
         requireActivity().setTitle(R.string.charging_animation_title);
         mStyles.clear();
         mSpeeds.clear();

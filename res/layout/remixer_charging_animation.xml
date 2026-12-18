@@ -60,7 +60,6 @@
             android:id="@+id/charging_scroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:nestedScrollingEnabled="false"
             android:overScrollMode="always">
             <LinearLayout
                 android:layout_width="match_parent"
@@ -174,8 +173,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:overScrollMode="never"
-                        android:nestedScrollingEnabled="false" />
+                        android:overScrollMode="never" />
                 </LinearLayout>
                 <com.google.android.material.card.MaterialCardView
                     android:theme="@style/Theme.Material3.DynamicColors.DayNight"

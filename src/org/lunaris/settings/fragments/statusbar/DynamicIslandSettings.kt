@@ -455,35 +455,6 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         paint.shader = null
         paint.alpha = 255
         if (flag("inner_glow")) drawGlow(true)
-        val inheritedBorder = editor.config.outline(night)
-        val width = if (outline == 0 && inheritedBorder) editor.config.outlineWidth
-            else if (outline in 2..6) number("fx_outline_width", 10).coerceIn(0, 30) / 10f else 0f
-        if (width > 0f) {
-            canvas.save()
-            canvas.clipPath(path)
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = width * 2f
-            paint.color = if (outline == 6) tint("track_color", 0xFF404040.toInt()) else inheritedOutline
-            if (outline in 2..4) paint.shader = outlineShader
-            paint.alpha = if (outline == 0) 255 else number("fx_outline_opacity", 100).coerceIn(0, 100) * 255 / 100
-            canvas.drawPath(path, paint)
-            if (outline == 6) {
-                val measure = android.graphics.PathMeasure(path, true)
-                val segment = android.graphics.Path()
-                val length = measure.length
-                val reverse = flag("progress_reverse")
-                measure.getSegment(if (reverse) length * 0.42f else 0f,
-                    if (reverse) length else length * 0.58f, segment, true)
-                paint.color = progressColor
-                paint.alpha = number("fx_outline_opacity", 100).coerceIn(0, 100) * 255 / 100
-                canvas.drawPath(segment, paint)
-            }
-            paint.shader = null
-            paint.alpha = 255
-            paint.style = Paint.Style.FILL
-            canvas.restore()
-        }
-
         // A clean, representative activity with readable dp-sized controls.
         // The sample is intentionally local; it never starts media polling.
         val iconSize = if (mini) 30f else 42f

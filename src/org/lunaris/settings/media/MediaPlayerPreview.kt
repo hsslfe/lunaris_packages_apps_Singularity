@@ -31,14 +31,14 @@ import com.android.systemui.media.controls.ui.view.WaveformTrack
 import kotlin.math.roundToInt
 
 /** A local timeline. No session, audio focus, artwork lookup or media transport commands. */
-internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
+internal class MediaPlayerPreview(context: Context, customLayout: Boolean = false) : LinearLayout(context),
     SeekBar.OnSeekBarChangeListener {
     private val density = resources.displayMetrics.density
     private fun dp(n: Int) = (n * density).roundToInt()
     private val accent = context.getColor(android.R.color.system_accent1_100)
-    private val track = FrameLayout(context)
-    private val elapsed = timeLabel()
-    private val toggle: ImageButton
+    val track = FrameLayout(context)
+    val elapsed = timeLabel()
+    val toggle: ImageButton
     private var bar: SeekBar? = null
     private var selected: MediaSeekBarStyle? = null
     private var active = false
@@ -51,7 +51,7 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
     var playing = true
         private set
 
-    private fun timeLabel() = TextView(context).apply {
+    fun timeLabel() = TextView(context).apply {
         textSize = 12f
         setTextColor(0xffededed.toInt())
         fontFeatureSettings = "tnum"
@@ -65,7 +65,7 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
         }
     }
 
-    private fun control(icon: Int, label: Int, circle: Boolean = true) =
+    fun control(icon: Int, label: Int, circle: Boolean = true) =
         ImageButton(context).apply {
             setImageResource(icon)
             imageTintList = ColorStateList.valueOf(Color.WHITE)
@@ -81,6 +81,16 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
     init {
         orientation = VERTICAL
         setPadding(dp(14), dp(14), dp(14), dp(10))
+        toggle = control(android.R.drawable.ic_media_pause, R.string.seek_preview_pause)
+        toggle.setOnClickListener {
+            playing = !playing
+            sync()
+        }
+        if (!customLayout) buildSeekbarCard()
+        seek(position)
+    }
+
+    private fun buildSeekbarCard() {
         val tint = context.getColor(android.R.color.system_accent1_300)
         val dark = 0xff101115.toInt()
         background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
@@ -119,11 +129,6 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
             })
             addView(timeLabel().apply { text = DateUtils.formatElapsedTime(DURATION / 1000L) })
         }, MATCH_PARENT, WRAP_CONTENT)
-        toggle = control(android.R.drawable.ic_media_pause, R.string.seek_preview_pause)
-        toggle.setOnClickListener {
-            playing = !playing
-            sync()
-        }
         val buttons = LinearLayout(context).apply {
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             gravity = Gravity.CENTER
@@ -141,15 +146,18 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
         }
         button(option(R.drawable.seek_preview_like, R.string.seek_preview_like))
         button(control(android.R.drawable.ic_media_previous, R.string.seek_preview_back).apply {
-            setOnClickListener { seek((position - 15000).coerceAtLeast(0)) }
+            setOnClickListener { skip(false) }
         })
         button(toggle)
         button(control(android.R.drawable.ic_media_next, R.string.seek_preview_forward).apply {
-            setOnClickListener { seek((position + 15000) % DURATION) }
+            setOnClickListener { skip(true) }
         })
         button(option(R.drawable.seek_preview_shuffle, R.string.seek_preview_shuffle))
         addView(buttons, MATCH_PARENT, WRAP_CONTENT)
-        seek(position)
+    }
+
+    fun skip(forward: Boolean) {
+        seek(if (forward) (position + 15000) % DURATION else (position - 15000).coerceAtLeast(0))
     }
 
     fun select(style: MediaSeekBarStyle) {
@@ -160,6 +168,7 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
         animateTrack(false)
         track.removeAllViews()
         val next = when (style) {
+            MediaSeekBarStyle.PLAIN -> SeekBar(context)
             MediaSeekBarStyle.WAVEFORM -> WaveformTrack(context).apply {
                 setWaveformColor(accent)
                 setThumbColor(accent)
@@ -279,7 +288,7 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
         sync()
     }
 
-    private companion object {
+    companion object {
         const val DURATION = 216_000
     }
 }

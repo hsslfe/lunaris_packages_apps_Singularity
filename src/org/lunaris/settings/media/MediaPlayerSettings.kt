@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.preference.CheckBoxPreference
 import androidx.preference.PreferenceCategory
@@ -85,12 +86,15 @@ class MediaPlayerSettings : SettingsPreferenceFragment() {
         return LinearLayout(inflater.context).apply {
             orientation = LinearLayout.VERTICAL
             PreviewPage.attach(requireActivity(), this)
-            PreviewPage.clip(preferences)
+            val viewport = FrameLayout(context).apply {
+                PreviewPage.clip(this)
+                addView(preferences, MATCH_PARENT, MATCH_PARENT)
+            }
             val margin = (16 * resources.displayMetrics.density).toInt()
             addView(player, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 setMargins(margin, margin / 2, margin, 0)
             })
-            addView(preferences, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            addView(viewport, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         }
     }
 
@@ -101,6 +105,7 @@ class MediaPlayerSettings : SettingsPreferenceFragment() {
             setPaddingRelative(paddingStart, 0, paddingEnd, paddingBottom)
             clipToPadding = true
             isNestedScrollingEnabled = false
+            overScrollMode = View.OVER_SCROLL_ALWAYS
             itemAnimator = null
         }
         position = state?.getInt("position", position) ?: position

@@ -27,6 +27,7 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
     private val accent = context.getColor(android.R.color.system_accent1_200)
     private val ink = context.getColor(android.R.color.system_accent1_900)
     private val art = PlayerArtwork(context)
+    private val scrim = View(context).apply { setBackgroundColor(0x78000000) }
     val player = MediaPlayerPreview(context, customLayout = true)
     private var layoutStyle = -1
 
@@ -39,9 +40,20 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
         background = rounded(Color.BLACK, 26)
         clipToOutline = true
         addView(art, MATCH_PARENT, MATCH_PARENT)
-        addView(View(context).apply { setBackgroundColor(0x78000000) }, MATCH_PARENT, MATCH_PARENT)
+        addView(scrim, MATCH_PARENT, MATCH_PARENT)
         addView(player, MATCH_PARENT, WRAP_CONTENT)
         foreground = rounded(Color.TRANSPARENT, 26).apply { setStroke(dp(1), 0x32ffffff) }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // A plain MATCH_PARENT view consumes the entire AT_MOST height in FrameLayout.
+        // Only the controls determine the card size. Both decorative layers follow it.
+        measureChildWithMargins(player, widthMeasureSpec, 0, heightMeasureSpec, 0)
+        setMeasuredDimension(player.measuredWidthAndState, player.measuredHeightAndState)
+        val width = MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY)
+        val height = MeasureSpec.makeMeasureSpec(measuredHeight, MeasureSpec.EXACTLY)
+        art.measure(width, height)
+        scrim.measure(width, height)
     }
 
     fun render(style: Int, appearance: Int, seekbar: MediaSeekBarStyle) {

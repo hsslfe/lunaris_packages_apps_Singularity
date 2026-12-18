@@ -97,7 +97,7 @@ public final class FixedAppearancePreview {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (island) {
-                lp.setMargins(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
+                lp.setMargins(dp(context, 16), dp(context, 8), dp(context, 16), 0);
             } else {
                 lp.setMargins(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 20));
             }

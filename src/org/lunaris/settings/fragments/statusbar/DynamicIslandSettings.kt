@@ -356,9 +356,9 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         // Transparent canvas: show the Island directly on the Settings surface.
         // Reserve space for the maximum 24dp halo without shrinking the artwork
         // into the old fixed-height bitmap.
-        val bounds = if (mini) RectF(48f, 26f, 296f, 74f)
-            else RectF(24f, 24f, 320f, 174f)
-        val radius = if (mini) 24f else 28f
+        val bounds = if (mini) RectF(48f, 26f, 296f, 80f)
+            else RectF(24f, 24f, 320f, 182f)
+        val radius = if (mini) 27f else 28f
         val cx = bounds.centerX()
         val cy = bounds.centerY()
         val path = android.graphics.Path().apply {
@@ -459,7 +459,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         // The sample is intentionally local; it never starts media polling.
         val iconSize = if (mini) 30f else 42f
         val iconX = bounds.left + if (mini) 10f else 14f
-        val iconY = bounds.top + if (mini) 9f else 12f
+        val iconY = bounds.top + if (mini) 12f else 14f
         paint.color = androidx.core.graphics.ColorUtils.blendARGB(0xFF5A73AD.toInt(), accent, 0.35f)
         canvas.drawRoundRect(RectF(iconX, iconY, iconX + iconSize, iconY + iconSize), 9f, 9f, paint)
         paint.color = Color.WHITE

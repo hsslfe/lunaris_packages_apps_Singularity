@@ -56,12 +56,6 @@
         android:key="volume_panel"
         android:title="@string/volume_panel_category" >
 
-        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
-            android:key="lunaris_volume_panel_animations"
-            android:title="@string/lunaris_volume_panel_animations"
-            android:summary="@string/lunaris_volume_panel_animations_summary"
-            android:defaultValue="true" />
-
         <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="volume_panel_show_on_lockscreen"
             android:title="@string/volume_panel_show_on_lockscreen"

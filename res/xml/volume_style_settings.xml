@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
+    <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+        android:key="lunaris_volume_panel_animations"
+        android:title="@string/lunaris_volume_panel_animations"
+        android:summary="@string/lunaris_volume_panel_animations_summary"
+        android:defaultValue="true" />
+
     <PreferenceCategory app:layout="@layout/preview_group_header"
         android:key="volume_styles" />
     <PreferenceCategory android:key="volume_options">

@@ -30,6 +30,7 @@ import org.lunaris.settings.utils.PreviewPage
 import org.lunaris.settings.utils.SystemUtils
 
 class VolumeStyleSettings : SettingsPreferenceFragment() {
+    private lateinit var animations: TwoStatePreference
     private lateinit var styles: PreferenceCategory
     private var preview: VolumePanelPreview? = null
     private var expanded = false
@@ -50,6 +51,11 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.volume_style_settings)
         expanded = savedInstanceState?.getBoolean("expanded") ?: false
+        animations = requireNotNull(findPreference<TwoStatePreference>("lunaris_volume_panel_animations"))
+        animations.setOnPreferenceChangeListener { _, enabled ->
+            preview?.setMotionEnabled(enabled == true)
+            true
+        }
         styles = requireNotNull(findPreference<PreferenceCategory>("volume_styles"))
         savedInstanceState?.getBundle("draft")?.let { draft.putAll(it) }
         applyButton = requireNotNull(findPreference<LayoutPreference>("volume_apply"))
@@ -84,6 +90,7 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
     private fun select(key: String, value: Int) {
         if (value == current(key)) draft.remove(key) else draft.putInt(key, value)
         refresh()
+        preview?.setMotionEnabled(animations.isChecked)
     }
 
     private fun applyChanges() {
@@ -174,6 +181,7 @@ class VolumeStyleSettings : SettingsPreferenceFragment() {
                 UserHandle.USER_CURRENT)
         }
         refresh()
+        preview?.setMotionEnabled(animations.isChecked)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

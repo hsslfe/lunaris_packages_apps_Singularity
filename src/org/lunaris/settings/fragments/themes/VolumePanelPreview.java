@@ -17,6 +17,7 @@ import android.view.animation.LinearInterpolator;
 import androidx.core.graphics.PathParser;
 
 import com.android.settings.R;
+import org.lunaris.settings.utils.PreviewSpring;
 
 /** A silent illustration. The only moving parts are the panel surfaces. */
 public final class VolumePanelPreview extends View {
@@ -31,6 +32,8 @@ public final class VolumePanelPreview extends View {
     private static final int[] STREAMS = {MUSIC, CALL, BELL, ALARM};
     private static final int[] SHEET_ICONS = {MUSIC, CALL, CALL, BELL, ALARM};
     private static final int[] SHEET_LEVELS = {46, 93, 71, 71, 83};
+    private final PreviewSpring spring = new PreviewSpring(this);
+    private boolean motionEnabled;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path[] icons = {
@@ -94,7 +97,14 @@ public final class VolumePanelPreview extends View {
         stop();
     }
 
+    public void setMotionEnabled(boolean enabled) {
+        motionEnabled = enabled;
+        stop();
+        if (enabled) spring.play();
+    }
+
     public void stop() {
+        spring.stop();
         if (animator != null) animator.cancel();
         animator = null;
         showPill = compact;
@@ -125,6 +135,10 @@ public final class VolumePanelPreview extends View {
     public void switchMode(boolean wide) {
         expanded = wide;
         showPill = compact;
+        if (motionEnabled || !ValueAnimator.areAnimatorsEnabled()) {
+            setMotionEnabled(motionEnabled);
+            return;
+        }
         float from = expansion;
         animate(300, a -> {
             expansion = from + ((wide ? 1f : 0f) - from) * ease(a.getAnimatedFraction());
@@ -163,9 +177,24 @@ public final class VolumePanelPreview extends View {
             }
             c.saveLayerAlpha(0, 0, 360, 720, Math.round(progress * 255));
         }
+        float offset = spring.offset(wide);
+        float alpha = spring.opacity();
+        if (alpha < 1f) c.saveLayerAlpha(null, Math.round(alpha * 255));
+        if (wide && style == Style.REDESIGNED) {
+            c.drawColor(0x99000000);
+            c.translate(0, 84f * offset);
+        } else if (wide && style == Style.MOTO) {
+            c.drawColor(0x77000000);
+            c.scale(1f - .24f * offset, 1f - .16f * offset, 180, 360);
+        } else {
+            c.translate(40f * offset, 0);
+            c.scale(1f - (wide ? .48f : .32f) * offset,
+                    1f - (wide ? .10f : .21f) * offset, 344, 330);
+        }
         if (!wide && showPill) {
             box(c, 344, 301, 7, 118, 4, MUTED);
-            box(c, 344, 365, 7, 54, 4, TEXT);
+            float height = 118 * spring.level(46);
+            box(c, 344, 419 - height, 7, height, 4, TEXT);
         } else if (!wide) {
             normal(c);
         } else if (style == Style.REDESIGNED) {
@@ -192,7 +221,7 @@ public final class VolumePanelPreview extends View {
             box(c, 288, 182, 60, percentage ? 374 : 334, 30, PANEL);
             button(c, BELL, 318, 211, true);
             box(c, 300, 244, 36, 212, 12, TRACK);
-            int y = 456 - Math.round(212 * LEVELS[3] / 100f);
+            int y = 456 - Math.round(212 * spring.level(LEVELS[3]));
             colorBox(c, 300, y, 36, 456 - y, 10, false);
             box(c, 296, y - 4, 44, 4, 2, start);
             icon(c, MUSIC, 318, 267, TEXT);
@@ -219,8 +248,10 @@ public final class VolumePanelPreview extends View {
             normal(c);
             for (int i = 0; i < 3; i++) {
                 int x = 108 + i * 60;
+                int item = spring.beginItem(c, 2 - i, x + 28, 368, 10);
                 box(c, x, 242, 56, 253, 28, PANEL);
                 level(c, x + 9, 260, 38, 218, i, false);
+                c.restoreToCount(item);
             }
             box(c, 296, 510, 44, 42, 20, PANEL);
             c.save();
@@ -248,21 +279,24 @@ public final class VolumePanelPreview extends View {
         button(c, SILENT, 297, row, false);
         for (int i = 0; i < 4; i++) {
             int x = 164 + i * 50;
+            int item = spring.beginItem(c, i, x, 340, 10);
             label(c, percentages[i], x, axion ? 232 : 252);
             level(c, x - (axion ? 7 : 19), axion ? 249 : 265,
                     axion ? 14 : 38, axion ? 158 : 178, i, axion);
             icon(c, i, x, axion ? 431 : 468, TEXT);
+            c.restoreToCount(item);
         }
     }
 
     private void moto(Canvas c) {
-        c.drawColor(0x77000000);
         box(c, 24, 192, 312, 336, 28, PANEL);
         label(c, labels[5], 180, 230);
         for (int i = 0; i < STREAMS.length; i++) {
             int x = 72 + i * 72;
+            int item = spring.beginItem(c, i, x, 340, 10);
             level(c, x - 5, 260, 10, 142, STREAMS[i], false);
             icon(c, STREAMS[i], x, 427, TEXT);
+            c.restoreToCount(item);
         }
         icon(c, GEAR, 60, 488, TEXT);
         box(c, 220, 468, 92, 40, 20, TRACK);
@@ -270,12 +304,12 @@ public final class VolumePanelPreview extends View {
     }
 
     private void sheet(Canvas c) {
-        c.drawColor(0x99000000);
         box(c, 0, 174, 360, 546, 26, PANEL);
         label(c, labels[7], 80, 222);
         for (int i = 0; i < 5; i++) {
             int y = 270 + i * 72;
-            int width = 296 * SHEET_LEVELS[i] / 100;
+            int item = spring.beginItem(c, i, 180, y + 26, 10);
+            int width = Math.round(296 * spring.level(SHEET_LEVELS[i]));
             paint.setTextAlign(Paint.Align.LEFT);
             paint.setColor(TEXT);
             paint.setTextSize(14);
@@ -284,6 +318,7 @@ public final class VolumePanelPreview extends View {
             colorBox(c, 32, y + 10, width, 32, 8, true);
             box(c, 30 + width, y + 6, 4, 40, 2, TEXT);
             icon(c, SHEET_ICONS[i], 308, y + 26, TEXT);
+            c.restoreToCount(item);
         }
         box(c, 30, 630, 106, 40, 20, TRACK);
         label(c, labels[8], 83, 655);
@@ -293,7 +328,7 @@ public final class VolumePanelPreview extends View {
     }
 
     private void level(Canvas c, int x, int y, int w, int h, int index, boolean dotted) {
-        int amount = Math.round(h * LEVELS[index] / 100f);
+        int amount = Math.round(h * spring.level(LEVELS[index]));
         if (dotted) {
             for (int dy = 0; dy < h - amount; dy += 7) {
                 box(c, x + w / 2f - 2, y + dy, 4, 4, 2, TRACK);

@@ -178,21 +178,22 @@ public final class PowerMenuPreview extends View {
 
     private void sliders(Canvas c) {
         label(c, options, 180, 94, 26, 300, WHITE);
-        int sliders = spring.beginItem(c, 0, 180, 296, 20);
-        slider(c, 105, RED, OFF, actions[RESTART], actions[OFF]);
-        slider(c, 255, BLUE, ROBOT, systemUi, recovery);
-        c.restoreToCount(sliders);
-        pill(c, 1, restartOptions, 475, 212, accent, onAccent);
-        pill(c, 2, more, 541, 196, accent, onAccent);
-        pill(c, 3, actions[EMERGENCY], 607, 161, RED, WHITE);
+        slider(c, 0, 105, RED, OFF, actions[RESTART], actions[OFF]);
+        slider(c, 1, 255, BLUE, ROBOT, systemUi, recovery);
+        pill(c, 2, restartOptions, 475, 212, accent, onAccent);
+        pill(c, 3, more, 541, 196, accent, onAccent);
+        pill(c, 4, actions[EMERGENCY], 607, 161, RED, WHITE);
     }
 
-    private void slider(Canvas c, int x, int color, int symbol, String top, String bottom) {
+    private void slider(Canvas c, int index, int x, int color, int symbol, String top, String bottom) {
+        int track = spring.beginItem(c, index, x, 296, 20);
         label(c, top, x, 151, 16, 134, WHITE);
         box(c, x - 40, 169, 80, 254, 40, color & 0x40ffffff);
         outline(c, x - 40, 169, 80, 254, 40, color & 0xafffffff);
         box(c, x - 36, 260, 72, 72, 36, color);
+        int icon = spring.beginItem(c, index + 1, x, 296, 5);
         glyph(c, symbol, x, 296, WHITE);
+        c.restoreToCount(icon);
         stroke.setColor(color);
         for (int i = 0; i < 2; i++) {
             int y = 191 + i * 8;
@@ -203,6 +204,7 @@ public final class PowerMenuPreview extends View {
             c.drawLine(x, y, x + 7, y - 6, stroke);
         }
         label(c, bottom, x, 450, 16, 134, WHITE);
+        c.restoreToCount(track);
     }
 
     private void pill(Canvas c, int index, String text, int y, int width, int color, int foreground) {

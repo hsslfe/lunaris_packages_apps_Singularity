@@ -48,6 +48,10 @@ public final class PreviewPage {
     }
 
     public static void clip(View list, int contentInsetDp) {
+        clip(list, contentInsetDp, 24);
+    }
+
+    public static void clip(View list, int contentInsetDp, int cornerDp) {
         list.setNestedScrollingEnabled(false);
         list.setOverScrollMode(View.OVER_SCROLL_NEVER);
         list.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
@@ -65,7 +69,7 @@ public final class PreviewPage {
                 int height = view.getHeight();
                 float inset = Math.round(contentInsetDp * density);
                 float top = view.getPaddingTop();
-                float radius = Math.min(24 * density, Math.min(width / 2f - inset, height - top));
+                float radius = Math.min(cornerDp * density, Math.min(width / 2f - inset, height - top));
                 if (radius <= 0) {
                     outline.setRect(0, 0, width, height);
                     return;

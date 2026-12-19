@@ -65,6 +65,7 @@ class ScreenOffSettings : InstrumentedFragment() {
         val rows = child<GridLayout>(R.id.off_list)
         val scroll = child<ScrollView>(R.id.off_scroll)
         scroll.isSaveEnabled = false
+        val options = child<LinearLayout>(R.id.off_options)
         val viewport = child<ViewGroup>(R.id.off_viewport)
         val applyButton = child<Button>(R.id.off_apply)
         val content = child<LinearLayout>(R.id.off_content)
@@ -76,18 +77,19 @@ class ScreenOffSettings : InstrumentedFragment() {
             else android.R.color.system_accent1_600)
         val outline = if (night) 0x45ffffff else 0x33000000
         val onAccent = if (night) context.getColor(android.R.color.system_accent1_800) else Color.WHITE
-        tabs.background = ui.shape(Color.TRANSPARENT, outline, 28f, 1f)
+        val cornerDp = 28
+        tabs.background = ui.shape(Color.TRANSPARENT, outline, cornerDp.toFloat(), 1f)
         tabs.setPadding(0, dp(4), 0, dp(4))
         val gridColor = context.getColor(if (night) android.R.color.system_surface_bright_dark else android.R.color.system_surface_bright_light)
         val surface = if (night) {
             androidx.core.graphics.ColorUtils.blendARGB(gridColor, Color.BLACK, 0.20f)
         } else gridColor
-        rows.background = ui.shape(surface, 0, 20f, 0f)
+        rows.background = ui.shape(surface, 0, cornerDp.toFloat(), 0f)
         // Pair the outer padding with the thumbnail margins for equal gaps.
         val halfGap = dp(10)
         rows.setPadding(halfGap, 0, halfGap, 0)
         stage.background = PreviewBackdrop.forAnimation(stage.context)
-        PreviewPage.clip(viewport, 0)
+        PreviewPage.clip(viewport, 0, cornerDp)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
         display.background = ui.shape(Color.BLACK, 0, 15f, 0f)
         for (action in listOf(shuffle, tryFull)) {
@@ -116,12 +118,12 @@ class ScreenOffSettings : InstrumentedFragment() {
                 content.orientation = target
                 stage.layoutParams = LinearLayout.LayoutParams(
                     if (wide) (w * 0.58f).roundToInt() else -1, if (wide) -1 else -2)
-                viewport.layoutParams = LinearLayout.LayoutParams(
+                options.layoutParams = LinearLayout.LayoutParams(
                     if (wide) 0 else -1, if (wide) -1 else 0, 1f).apply {
                     if (wide) marginStart = dp(12) else topMargin = dp(12)
                 }
             }
-            val available = if (wide) h - dp(30) else h - dp(154)
+            val available = if (wide) h - dp(30) else h - dp(190)
             val ph = available.coerceIn(dp(96), dp(255))
             val pw = (ph * 115f / 255f).roundToInt()
             if (display.layoutParams.height != ph || display.layoutParams.width != pw) {

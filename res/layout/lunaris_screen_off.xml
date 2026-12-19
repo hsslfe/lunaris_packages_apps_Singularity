@@ -117,47 +117,53 @@
             </FrameLayout>
         </LinearLayout>
 
-        <!-- Settings translates the ScrollView itself during spring overscroll.
-             Keep a stationary clipping parent below the preview. -->
-        <FrameLayout
-            android:id="@+id/off_viewport"
+        <LinearLayout
+            android:id="@+id/off_options"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginTop="12dp"
-            android:clipChildren="true"
-            android:clipToPadding="true">
-            <ScrollView
-                android:id="@+id/off_scroll"
+            android:orientation="vertical">
+            <LinearLayout
+                android:id="@+id/off_tabs"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:nestedScrollingEnabled="false"
-                android:overScrollMode="always"
-                android:scrollbars="none">
-                <LinearLayout
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <!-- Keep the spring translation inside the rounded edge below the tabs. -->
+            <FrameLayout
+                android:id="@+id/off_viewport"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="12dp"
+                android:clipChildren="true">
+                <ScrollView
+                    android:id="@+id/off_scroll"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingBottom="16dp">
+                    android:layout_height="match_parent"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="always"
+                    android:scrollbars="none">
                     <LinearLayout
-                        android:id="@+id/off_tabs"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                    <GridLayout
-                        android:id="@+id/off_list"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:columnCount="4" />
-                    <include
-                        android:id="@+id/off_apply"
-                        layout="@layout/animation_apply_button"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp" />
-                </LinearLayout>
-            </ScrollView>
-        </FrameLayout>
+                        android:orientation="vertical"
+                        android:paddingBottom="16dp">
+                        <GridLayout
+                            android:id="@+id/off_list"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:columnCount="4" />
+                        <include
+                            android:id="@+id/off_apply"
+                            layout="@layout/animation_apply_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp" />
+                    </LinearLayout>
+                </ScrollView>
+            </FrameLayout>
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

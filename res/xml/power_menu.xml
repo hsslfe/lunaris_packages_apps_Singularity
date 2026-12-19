@@ -25,6 +25,12 @@
         android:title="@string/power_menu_compose_style_title"
         android:fragment="org.lunaris.settings.fragments.buttons.PowerMenuStyleSettings" />
 
+    <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+        android:key="lunaris_power_menu_animations"
+        android:title="@string/lunaris_power_menu_animations"
+        android:summary="@string/lunaris_power_menu_animations_summary"
+        android:defaultValue="true" />
+
     <PreferenceCategory
         android:key="power_menu_items"
         android:title="@string/power_menu_actions_title" >

@@ -169,7 +169,7 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
     }
 
     private fun sourceIcon() = android.widget.ImageView(context).apply {
-        setImageResource(android.R.drawable.ic_media_play)
+        setImageResource(R.drawable.seek_preview_play)
         imageTintList = ColorStateList.valueOf(ink)
         background = rounded(accent, 14)
         setPadding(dp(4), dp(4), dp(4), dp(4))

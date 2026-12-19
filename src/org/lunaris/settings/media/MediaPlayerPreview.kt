@@ -81,7 +81,7 @@ internal class MediaPlayerPreview(context: Context, customLayout: Boolean = fals
     init {
         orientation = VERTICAL
         setPadding(dp(14), dp(14), dp(14), dp(10))
-        toggle = control(android.R.drawable.ic_media_pause, R.string.seek_preview_pause)
+        toggle = control(R.drawable.seek_preview_pause, R.string.seek_preview_pause)
         toggle.setOnClickListener {
             playing = !playing
             sync()
@@ -239,7 +239,7 @@ internal class MediaPlayerPreview(context: Context, customLayout: Boolean = fals
 
     private fun sync() {
         removeCallbacks(tick)
-        toggle.setImageResource(if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
+        toggle.setImageResource(if (playing) R.drawable.seek_preview_pause else R.drawable.seek_preview_play)
         toggle.contentDescription = context.getString(
             if (playing) R.string.seek_preview_pause else R.string.seek_preview_play)
         animateTrack(running && android.animation.ValueAnimator.areAnimatorsEnabled())

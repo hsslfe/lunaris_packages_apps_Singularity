@@ -78,7 +78,7 @@ public class PulseSettings extends SettingsPreferenceFragment implements
         getListView().setOverScrollMode(View.OVER_SCROLL_ALWAYS);
         final android.view.View header = setPinnedHeaderView(R.layout.pulse_live_preview);
         final View card = header.findViewById(R.id.pulse_preview_card);
-        card.setBackground(new PreviewBackdrop(card.getContext()));
+        card.setBackground(PreviewBackdrop.forAnimation(card.getContext()));
         mPreview = header.findViewById(R.id.pulse_preview_view);
         final PulsePreviewView preview = mPreview;
         final int fullHeight = preview.getLayoutParams().height;

@@ -12,6 +12,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.preference.CheckBoxPreference
+import androidx.preference.TwoStatePreference
 import androidx.preference.PreferenceCategory
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
 import com.android.settings.R
@@ -20,6 +21,7 @@ import org.lunaris.settings.utils.PhoneHeader
 import org.lunaris.settings.utils.PreviewPage
 
 class PowerMenuStyleSettings : SettingsPreferenceFragment() {
+    private lateinit var animations: TwoStatePreference
     private lateinit var styles: PreferenceCategory
     private var preview: PowerMenuPreview? = null
     private var selected = 1
@@ -28,6 +30,11 @@ class PowerMenuStyleSettings : SettingsPreferenceFragment() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.power_menu_style_settings)
+        animations = requireNotNull(findPreference<TwoStatePreference>("lunaris_power_menu_animations"))
+        animations.setOnPreferenceChangeListener { _, enabled ->
+            preview?.setMotionEnabled(enabled == true)
+            true
+        }
         styles = requireNotNull(findPreference<PreferenceCategory>("power_menu_styles"))
         val resolver = requireContext().contentResolver
         val labels = resources.getTextArray(R.array.power_menu_compose_style_entries)
@@ -94,6 +101,7 @@ class PowerMenuStyleSettings : SettingsPreferenceFragment() {
         super.onResume()
         select(Settings.Secure.getIntForUser(requireContext().contentResolver,
             "power_menu_compose_style", 1, UserHandle.USER_CURRENT))
+        preview?.setMotionEnabled(animations.isChecked)
     }
 
     override fun onPause() {

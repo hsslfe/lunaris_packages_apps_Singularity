@@ -12,6 +12,7 @@ import android.view.animation.DecelerateInterpolator;
 import androidx.core.graphics.PathParser;
 
 import com.android.settings.R;
+import org.lunaris.settings.utils.PreviewSpring;
 
 /** Decorative power menu samples. No buttons, gestures or global actions are registered. */
 public final class PowerMenuPreview extends View {
@@ -22,6 +23,8 @@ public final class PowerMenuPreview extends View {
     private static final int TILE = 0xff24242b;
     private static final int EMERGENCY = 0, LOCK = 1, OFF = 2, RESTART = 3, CAPTURE = 4, ROBOT = 5;
 
+    private final PreviewSpring spring = new PreviewSpring(this);
+    private boolean motionEnabled;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path[] icons = {
@@ -73,12 +76,20 @@ public final class PowerMenuPreview extends View {
         return PathParser.createPathFromPathData(data);
     }
 
+    public void setMotionEnabled(boolean enabled) {
+        motionEnabled = enabled;
+        showStyle(selected, false);
+        if (enabled) spring.play();
+    }
+
     public void showStyle(int style, boolean animate) {
         if (animate && style == selected) return;
         transition.cancel();
+        spring.stop();
         selected = style;
-        if (!animate || !ValueAnimator.areAnimatorsEnabled()) {
+        if (!animate || motionEnabled || !ValueAnimator.areAnimatorsEnabled()) {
             blend(1f);
+            if (animate && motionEnabled) spring.play();
             return;
         }
         System.arraycopy(weights, 0, initial, 0, weights.length);
@@ -122,6 +133,10 @@ public final class PowerMenuPreview extends View {
         float weight = weights[style];
         if (weight <= 0f) return;
         int save = c.save();
+        float offset = spring.offset(false);
+        c.translate(48f * offset, -24f * offset);
+        c.scale(1f - .32f * offset, 1f - .21f * offset, 270, 327);
+        weight *= spring.opacity();
         if (weight < 1f) {
             float scale = .975f + .025f * weight;
             c.scale(scale, scale, 180, 360);
@@ -139,12 +154,15 @@ public final class PowerMenuPreview extends View {
         for (int i = 0; i < 4; i++) {
             int x = 117 + (i % 2) * 126;
             int y = 207 + (i / 2) * (legacy ? 144 : 158);
+            int action = spring.beginItem(c, i, x, y, 20);
             box(c, x - side / 2, y - side / 2, side, side, legacy ? 47 : 29,
                     i == EMERGENCY ? RED : TILE);
             if (i == EMERGENCY && !legacy) box(c, x - 25, y - 25, 50, 50, 25, WHITE);
             glyph(c, i, x, y, i == EMERGENCY ? (legacy ? 0xff481318 : RED) : WHITE);
             label(c, actions[i], x, y + side / 2 + 25, 16, 119, WHITE);
+            c.restoreToCount(action);
         }
+        int capture = spring.beginItem(c, 4, 180, legacy ? 495 : 525, 20);
         if (legacy) {
             box(c, 133, 448, 94, 94, 47, TILE);
             glyph(c, CAPTURE, 180, 495, WHITE);
@@ -155,15 +173,18 @@ public final class PowerMenuPreview extends View {
             glyph(c, CAPTURE, 104, 525, WHITE);
             label(c, actions[CAPTURE], 201, 531, 17, 149, WHITE);
         }
+        c.restoreToCount(capture);
     }
 
     private void sliders(Canvas c) {
         label(c, options, 180, 94, 26, 300, WHITE);
+        int sliders = spring.beginItem(c, 0, 180, 296, 20);
         slider(c, 105, RED, OFF, actions[RESTART], actions[OFF]);
         slider(c, 255, BLUE, ROBOT, systemUi, recovery);
-        pill(c, restartOptions, 475, 212, accent, onAccent);
-        pill(c, more, 541, 196, accent, onAccent);
-        pill(c, actions[EMERGENCY], 607, 161, RED, WHITE);
+        c.restoreToCount(sliders);
+        pill(c, 1, restartOptions, 475, 212, accent, onAccent);
+        pill(c, 2, more, 541, 196, accent, onAccent);
+        pill(c, 3, actions[EMERGENCY], 607, 161, RED, WHITE);
     }
 
     private void slider(Canvas c, int x, int color, int symbol, String top, String bottom) {
@@ -184,9 +205,11 @@ public final class PowerMenuPreview extends View {
         label(c, bottom, x, 450, 16, 134, WHITE);
     }
 
-    private void pill(Canvas c, String text, int y, int width, int color, int foreground) {
+    private void pill(Canvas c, int index, String text, int y, int width, int color, int foreground) {
+        int action = spring.beginItem(c, index, 180, y + 25, 20);
         box(c, 180 - width / 2f, y, width, 50, 25, color);
         label(c, text, 180, y + 31, 17, width - 24, foreground);
+        c.restoreToCount(action);
     }
 
     private void glyph(Canvas c, int id, int x, int y, int color) {

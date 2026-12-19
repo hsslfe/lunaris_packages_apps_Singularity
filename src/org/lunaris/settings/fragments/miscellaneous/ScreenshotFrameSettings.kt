@@ -356,7 +356,19 @@ private fun PreferenceTitle(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun PreferenceSwitch(checked: Boolean) {
-    Switch(checked = checked, onCheckedChange = null)
+    // Keep the Compose row as the single toggle and accessibility target.
+    androidx.compose.ui.viewinterop.AndroidView(
+        factory = { context ->
+            LayoutInflater.from(context).inflate(
+                com.android.settingslib.widget.theme.R.layout.settingslib_expressive_preference_switch,
+                null
+            ).apply {
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                isSaveEnabled = false
+            } as com.android.settingslib.widget.SwitchThumbIconSwitch
+        },
+        update = { it.isChecked = checked }
+    )
 }
 
 @Composable

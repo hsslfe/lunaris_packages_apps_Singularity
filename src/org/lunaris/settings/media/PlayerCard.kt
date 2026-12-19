@@ -184,7 +184,7 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
             0 -> {
                 player.addView(row().apply {
                     addView(sourceIcon(), dp(24), dp(24))
-                    addView(View(context), flexible())
+                    addView(android.widget.Space(context), flexible(height = 0))
                     addView(row().apply {
                         background = rounded(0x30ffffff, 18)
                         setPadding(dp(10), 0, dp(4), 0)

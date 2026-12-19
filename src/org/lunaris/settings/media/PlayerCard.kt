@@ -28,7 +28,7 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
     private val ink = context.getColor(android.R.color.system_accent1_900)
     private val art = PlayerArtwork(context)
     private val scrim = View(context).apply { setBackgroundColor(0x78000000) }
-    val player = MediaPlayerPreview(context, customLayout = true)
+    val player = MediaPlayerPreview(context)
     private var layoutStyle = -1
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {

@@ -69,8 +69,9 @@ class MediaSeekBarSettings : SettingsPreferenceFragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         val preferences = super.onCreateView(inflater, container, state)
-        val player = MediaPlayerPreview(inflater.context)
-        preview = player
+        val player = PlayerCard(inflater.context, PlayerSurface.DYNAMIC)
+        player.render(style = 1, appearance = 1, seekbar = MediaSeekBarStyle.PLAIN)
+        preview = player.player
         return LinearLayout(inflater.context).apply {
             orientation = LinearLayout.VERTICAL
             PreviewPage.attach(requireActivity(), this)

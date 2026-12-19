@@ -4,21 +4,15 @@ package org.lunaris.settings.media
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.RenderEffect
-import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.text.format.DateUtils
-import android.view.Gravity
-import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import com.android.internal.graphics.ColorUtils
 import com.android.settings.R
 import com.android.systemui.media.controls.shared.MediaSeekBarStyle
 import com.android.systemui.media.controls.ui.drawable.SquigglyProgress
@@ -31,7 +25,7 @@ import com.android.systemui.media.controls.ui.view.WaveformTrack
 import kotlin.math.roundToInt
 
 /** A local timeline. No session, audio focus, artwork lookup or media transport commands. */
-internal class MediaPlayerPreview(context: Context, customLayout: Boolean = false) : LinearLayout(context),
+internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
     SeekBar.OnSeekBarChangeListener {
     private val density = resources.displayMetrics.density
     private fun dp(n: Int) = (n * density).roundToInt()
@@ -58,13 +52,6 @@ internal class MediaPlayerPreview(context: Context, customLayout: Boolean = fals
         setSingleLine()
     }
 
-    private fun placeholder() = View(context).apply {
-        background = GradientDrawable().apply {
-            cornerRadius = dp(9).toFloat()
-            setColor(0x42ffffff)
-        }
-    }
-
     fun control(icon: Int, label: Int, circle: Boolean = true) =
         ImageButton(context).apply {
             setImageResource(icon)
@@ -86,74 +73,7 @@ internal class MediaPlayerPreview(context: Context, customLayout: Boolean = fals
             playing = !playing
             sync()
         }
-        if (!customLayout) buildSeekbarCard()
         seek(position)
-    }
-
-    private fun buildSeekbarCard() {
-        val tint = context.getColor(android.R.color.system_accent1_300)
-        val dark = 0xff101115.toInt()
-        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
-            ColorUtils.blendARGB(dark, tint, .26f),
-            ColorUtils.blendARGB(dark, tint, .08f),
-            dark,
-        )).apply {
-            cornerRadius = dp(26).toFloat()
-            setStroke(dp(1), ColorUtils.setAlphaComponent(accent, 66))
-        }
-        val info = LinearLayout(context).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setRenderEffect(RenderEffect.createBlurEffect(2f * density, 2f * density, Shader.TileMode.DECAL))
-            addView(placeholder(), dp(44), dp(44))
-            val lines = LinearLayout(context).apply {
-                orientation = VERTICAL
-                addView(placeholder(), LayoutParams(MATCH_PARENT, dp(10)))
-                val second = LinearLayout(context).apply {
-                    addView(placeholder(), LayoutParams(0, dp(8), .55f))
-                    weightSum = 1f
-                }
-                addView(second, LayoutParams(MATCH_PARENT, dp(8)).apply { topMargin = dp(7) })
-            }
-            addView(lines, LayoutParams(0, WRAP_CONTENT, 1f).apply {
-                marginStart = dp(12)
-                marginEnd = dp(28)
-            })
-        }
-        addView(info, MATCH_PARENT, WRAP_CONTENT)
-        addView(LinearLayout(context).apply {
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-            gravity = Gravity.CENTER_VERTICAL
-            addView(elapsed)
-            addView(track, LayoutParams(0, dp(48), 1f).apply {
-                setMargins(dp(8), 0, dp(8), 0)
-            })
-            addView(timeLabel().apply { text = DateUtils.formatElapsedTime(DURATION / 1000L) })
-        }, MATCH_PARENT, WRAP_CONTENT)
-        val buttons = LinearLayout(context).apply {
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-            gravity = Gravity.CENTER
-        }
-        fun button(view: ImageButton) {
-            buttons.addView(FrameLayout(context).apply {
-                addView(view, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.CENTER))
-            }, LayoutParams(0, dp(48), 1f))
-        }
-        fun option(icon: Int, label: Int) = control(icon, label, false).apply {
-            setOnClickListener {
-                isSelected = !isSelected
-                imageTintList = ColorStateList.valueOf(if (isSelected) accent else Color.WHITE)
-            }
-        }
-        button(option(R.drawable.seek_preview_like, R.string.seek_preview_like))
-        button(control(android.R.drawable.ic_media_previous, R.string.seek_preview_back).apply {
-            setOnClickListener { skip(false) }
-        })
-        button(toggle)
-        button(control(android.R.drawable.ic_media_next, R.string.seek_preview_forward).apply {
-            setOnClickListener { skip(true) }
-        })
-        button(option(R.drawable.seek_preview_shuffle, R.string.seek_preview_shuffle))
-        addView(buttons, MATCH_PARENT, WRAP_CONTENT)
     }
 
     fun skip(forward: Boolean) {

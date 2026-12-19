@@ -29,6 +29,7 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.SwitchPreferenceCompat;
 import org.lunaris.settings.utils.DeviceUtils;
+import org.lunaris.settings.utils.PreviewBackdrop;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
@@ -76,6 +77,8 @@ public class PulseSettings extends SettingsPreferenceFragment implements
         getListView().setNestedScrollingEnabled(false);
         getListView().setOverScrollMode(View.OVER_SCROLL_ALWAYS);
         final android.view.View header = setPinnedHeaderView(R.layout.pulse_live_preview);
+        final View card = header.findViewById(R.id.pulse_preview_card);
+        card.setBackground(new PreviewBackdrop(card.getContext()));
         mPreview = header.findViewById(R.id.pulse_preview_view);
         final PulsePreviewView preview = mPreview;
         final int fullHeight = preview.getLayoutParams().height;

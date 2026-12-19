@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@drawable/pulse_preview_background"
+        android:id="@+id/pulse_preview_card"
         android:clipToOutline="true">
 
         <TextView
@@ -18,7 +18,7 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="18dp"
             android:text="@string/pulse_preview_title"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="#DEFFFFFF"
             android:textSize="14sp" />
 
         <TextView
@@ -28,7 +28,7 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="4dp"
             android:fontFamily="sans-serif-medium"
-            android:textColor="?android:attr/textColorPrimary"
+            android:textColor="@android:color/white"
             android:textSize="18sp" />
 
         <org.lunaris.settings.fragments.lockscreen.PulsePreviewView

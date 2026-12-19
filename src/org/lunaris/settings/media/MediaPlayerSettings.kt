@@ -92,7 +92,8 @@ class MediaPlayerSettings : SettingsPreferenceFragment() {
             }
             val margin = (16 * resources.displayMetrics.density).toInt()
             addView(player, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                setMargins(margin, margin / 2, margin, 0)
+                setMargins(margin, margin / 2, margin,
+                    resources.getDimensionPixelSize(R.dimen.preview_list_gap))
             })
             addView(viewport, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         }

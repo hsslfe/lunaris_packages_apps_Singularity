@@ -109,7 +109,7 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         mImageChips.clear();
         mUi = new ChargingUi(requireContext());
         root.findViewById(R.id.effects_stage).setBackground(
-                new PreviewBackdrop(root.getContext(), root.findViewById(R.id.effects_phone)));
+                PreviewBackdrop.forAnimation(root.getContext()));
         mThemed = new ContextThemeWrapper(requireContext(),
                 com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
         ContentResolver cr = requireContext().getContentResolver();

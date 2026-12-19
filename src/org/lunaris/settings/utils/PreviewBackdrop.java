@@ -2,38 +2,33 @@
 package org.lunaris.settings.utils;
 
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.Rect;
-import android.view.View;
 import android.graphics.drawable.GradientDrawable;
 
-/** Liquid Island's outer preview surface, independent of the simulated display. */
+/** Outer preview surface, independent of the simulated display. */
 public final class PreviewBackdrop extends GradientDrawable {
-    private final View phone;
-    private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final float radius;
+    private final boolean animationCard;
 
     public PreviewBackdrop(Context context) {
-        this(context, null);
+        this(context, false);
     }
 
-    public PreviewBackdrop(Context context, View phone) {
-        this.phone = phone;
+    public static PreviewBackdrop forAnimation(Context context) {
+        return new PreviewBackdrop(context, true);
+    }
+
+    private PreviewBackdrop(Context context, boolean animationCard) {
+        this.animationCard = animationCard;
         float density = context.getResources().getDisplayMetrics().density;
         setGradientType(RADIAL_GRADIENT);
         int tone = context.getColor(android.R.color.system_accent1_600);
-        radius = 18f * density;
-        if (phone != null) {
-            glow.setColor(0x10ffffff);
-            glow.setShadowLayer(10f * density, 0f, 0f, 0x24ffffff);
-            phone.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> invalidateSelf());
-            // Keep a tinted floor even at the far corners of tall charging cards.
-            setGradientCenter(.5f, .42f);
+        if (animationCard) {
+            // Keep a muted violet center and navy edges even with a neutral system palette.
+            setGradientCenter(.46f, .36f);
             setColors(new int[] {
-                    androidx.core.graphics.ColorUtils.blendARGB(0xff0b0e14, tone, .38f),
-                    androidx.core.graphics.ColorUtils.blendARGB(0xff0b0e14, tone, .21f),
-                    androidx.core.graphics.ColorUtils.blendARGB(0xff0b0e14, tone, .12f)
+                    androidx.core.graphics.ColorUtils.blendARGB(0xff25203f, tone, .12f),
+                    androidx.core.graphics.ColorUtils.blendARGB(0xff141b34, tone, .09f),
+                    androidx.core.graphics.ColorUtils.blendARGB(0xff0c1123, tone, .06f)
             });
         } else {
             setGradientCenter(.5f, .13f);
@@ -45,17 +40,8 @@ public final class PreviewBackdrop extends GradientDrawable {
     }
 
     @Override
-    public void draw(Canvas canvas) {
-        super.draw(canvas);
-        if (phone == null || phone.getVisibility() != View.VISIBLE || phone.getWidth() == 0) return;
-        // The miniature phone is a direct child of the card. Leave its content untouched.
-        canvas.drawRoundRect(phone.getLeft(), phone.getTop(), phone.getRight(), phone.getBottom(),
-                radius, radius, glow);
-    }
-
-    @Override
     protected void onBoundsChange(Rect bounds) {
-        setGradientRadius(Math.max(1f, phone != null
+        setGradientRadius(Math.max(1f, animationCard
                 ? Math.max(bounds.width(), bounds.height()) * .9f : bounds.width() * .58f));
         super.onBoundsChange(bounds);
     }

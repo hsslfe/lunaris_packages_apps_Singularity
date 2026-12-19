@@ -161,7 +161,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         mSpeeds.clear();
         mSpeedChips.clear();
         mUi = new ChargingUi(requireContext());
-        root.findViewById(R.id.charging_stage).setBackground(new PreviewBackdrop(root.getContext()));
+        root.findViewById(R.id.charging_stage).setBackground(new PreviewBackdrop(root.getContext(), true));
         mThemed = new ContextThemeWrapper(requireContext(),
                 com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
         for (Style style : STYLES) {

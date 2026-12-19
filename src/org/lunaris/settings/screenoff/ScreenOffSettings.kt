@@ -87,7 +87,7 @@ class ScreenOffSettings : InstrumentedFragment() {
         val halfGap = dp(10)
         rows.setPadding(halfGap, 0, halfGap, 0)
         stage.background = PreviewBackdrop(stage.context, child<View>(R.id.off_frame))
-        PreviewPage.clip(viewport)
+        PreviewPage.clip(viewport, 0)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
         display.background = ui.shape(Color.BLACK, 0, 15f, 0f)
         for (action in listOf(shuffle, tryFull)) {

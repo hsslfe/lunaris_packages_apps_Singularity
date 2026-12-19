@@ -254,7 +254,8 @@ private fun FramePage(advanced: Boolean, lifecycle: androidx.lifecycle.Lifecycle
             key(category) {
                 // Clip outside the spring translation so rows cannot cover the pinned controls.
                 LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).clipToBounds(),
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
                     verticalArrangement = Arrangement.spacedBy(1.dp),
                 ) {
                     itemsIndexed(filtered, key = { _, item -> item.id }) { index, item ->

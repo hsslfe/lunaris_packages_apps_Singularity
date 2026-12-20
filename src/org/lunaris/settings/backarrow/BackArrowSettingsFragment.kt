@@ -71,6 +71,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
         ctx.getColor(android.R.color.system_surface_bright_dark), Color.BLACK, .20f)
         else ctx.getColor(android.R.color.system_surface_bright_light)
     private val tileColor = ColorUtils.blendARGB(surface, Color.BLACK, if (night) .32f else .06f)
+    private val styles = BackArrowStyle.entries.filterNot { it == BackArrowStyle.NONE }
     private val names = res.getStringArray(R.array.lba_names)
     private val details = res.getStringArray(R.array.lba_details)
     private val colors = res.getStringArray(R.array.lba_colors)
@@ -164,9 +165,9 @@ private class ArrowPicker(root: View, state: Bundle?) {
         list.removeView(applyButton)
         if (!enabled) list.addView(label(14, accent).apply { setText(R.string.lba_disabled) })
         group(0, column().apply {
-            for (styles in BackArrowStyle.entries.chunked(3)) {
+            for (rowStyles in styles.chunked(3)) {
                 val row = LinearLayout(ctx)
-                styles.forEach { style ->
+                rowStyles.forEach { style ->
                     val icon = ArrowPreview(ctx, true)
                     val caption = label(14).apply {
                         text = names[style.ordinal]
@@ -188,7 +189,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
                         setMargins(dp(4), dp(4), dp(4), dp(4))
                     })
                 }
-                repeat(3 - styles.size) {
+                repeat(3 - rowStyles.size) {
                     row.addView(Space(ctx), LinearLayout.LayoutParams(0, 0, 1f))
                 }
                 addView(row)
@@ -235,7 +236,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
                             draft = draft.copy(color = chosen or Color.BLACK)
                             render()
                         }
-                        show()
+                        showWithTheme()
                     }
                 }
             }
@@ -269,7 +270,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
         slowButton.background = shape(if (slow) accent else 0x44000000, 24, 0x55ffffff)
         slowButton.setTextColor(if (slow) onAccent else Color.WHITE)
         tiles.forEachIndexed { index, (tile, icon, caption) ->
-            val style = BackArrowStyle.entries[index]
+            val style = styles[index]
             val selected = draft.style == style
             tile.isSelected = selected
             tile.background = shape(if (selected) accent else tileColor, 18)
@@ -304,15 +305,16 @@ private class ArrowPicker(root: View, state: Bundle?) {
             setPaddingRelative(dp(8), dp(12), dp(8), dp(10))
         })
         body.background = shape(surface, 28)
-        body.pad(10)
+        val vertical = dp(if (name == 0) 10 else 4)
+        body.setPadding(dp(10), vertical, dp(10), vertical)
         list.addView(body, params())
     }
 
     private fun LinearLayout.choice(name: Int, value: TextView, clicked: () -> Unit) {
         val row = column().apply {
-            minimumHeight = dp(72)
+            minimumHeight = dp(62)
             gravity = Gravity.CENTER_VERTICAL
-            pad(10)
+            setPadding(dp(10), dp(6), dp(10), dp(6))
             addView(label(16).apply { setText(name) })
             addView(value, params(3))
             isFocusable = true
@@ -321,18 +323,26 @@ private class ArrowPicker(root: View, state: Bundle?) {
         addView(row, params())
     }
 
+    private fun Dialog.showWithTheme() {
+        show()
+        if (night) {
+            window?.setBackgroundDrawable(android.graphics.drawable.InsetDrawable(
+                shape(Color.BLACK, 28), dp(16)))
+        }
+    }
+
     private fun select(name: Int, values: Array<String>, index: Int, change: (Int) -> Unit) {
         dialog = AlertDialog.Builder(ctx).setTitle(name)
             .setSingleChoiceItems(values, index) { d, which ->
                 d.dismiss()
                 change(which)
-            }.setNegativeButton(android.R.string.cancel, null).show()
+            }.setNegativeButton(android.R.string.cancel, null).create().also { it.showWithTheme() }
     }
 
     private fun LinearLayout.slider(name: Int, low: Int, high: Int, initial: Int,
             format: (Int) -> String, change: (Int) -> Unit) {
         val row = column()
-        row.pad(10)
+        row.setPadding(dp(10), dp(6), dp(10), dp(6))
         row.addView(label(16).apply { setText(name) })
         val value = label(14, accent).apply { text = format(initial) }
         row.addView(value, params(3))

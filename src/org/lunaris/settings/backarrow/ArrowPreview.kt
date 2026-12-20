@@ -84,17 +84,7 @@ internal class ArrowPreview(context: Context, private val tile: Boolean = false)
                     2 * dp, 2 * dp, paint)
             }
         }
-        if (options.style == BackArrowStyle.NONE) {
-            if (tile) {
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 2 * dp
-                paint.color = palette.mono
-                val x = width / 2f
-                canvas.drawCircle(x, middle, 11 * dp, paint)
-                canvas.drawLine(x - 8 * dp, middle + 8 * dp, x + 8 * dp, middle - 8 * dp, paint)
-            }
-            return
-        }
+        if (options.style == BackArrowStyle.NONE || width == 0 || height == 0) return
         val unit = if (tile) minOf(.67f * dp, width / 105f)
             else minOf(dp * options.size / 100f, width / 100f, height / 64f)
         frame.room = width / unit
@@ -102,6 +92,7 @@ internal class ArrowPreview(context: Context, private val tile: Boolean = false)
         val inset = if (tile && options.style != BackArrowStyle.WAVE) width / 2f - unit *
             (center + if (options.style == BackArrowStyle.ARROW) 13f else 0f) else 0f
         canvas.save()
+        if (tile) canvas.clipRect(0, 0, width, height)
         canvas.translate(if (left) inset else width - inset, middle)
         canvas.scale(if (left) unit else -unit, unit)
         renderer.draw(canvas, options.style, frame, palette, left != (layoutDirection == LAYOUT_DIRECTION_RTL))

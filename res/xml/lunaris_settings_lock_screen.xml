@@ -60,19 +60,26 @@
             android:dependency="lockscreen_hide_lock_icon"
             android:defaultValue="false" />
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <org.lunaris.settings.media.MediaPlayerPreference
             android:key="lockscreen_media_player_style"
-            android:title="@string/lockscreen_media_player_style_title"
-            android:summary="%s"
-            android:entries="@array/lockscreen_media_player_style_entries"
-            android:entryValues="@array/lockscreen_media_player_style_values"
-            android:defaultValue="0" />
+            android:title="@string/lunaris_media_player_title"
+            android:fragment="org.lunaris.settings.media.MediaPlayerSettings">
+            <extra android:name="player_surface" android:value="lockscreen" />
+        </org.lunaris.settings.media.MediaPlayerPreference>
 
-        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
-            android:key="lockscreen_media_artwork_gradient"
-            android:title="@string/lockscreen_media_artwork_gradient_title"
-            android:summary="@string/lockscreen_media_artwork_gradient_summary"
-            android:defaultValue="false" />
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="lockscreen_media_squiggle_animation"
+            android:title="@string/media_squiggle_animation_title"
+            android:summary="@string/media_squiggle_animation_summary"
+            android:defaultValue="true" />
+
+        <org.lunaris.settings.media.MediaSeekBarPreference
+            android:key="lockscreen_media_seekbar_style"
+            android:title="@string/media_seekbar_style_title"
+            android:dependency="lockscreen_media_squiggle_animation"
+            android:fragment="org.lunaris.settings.media.MediaSeekBarSettings">
+            <extra android:name="style_setting" android:value="lockscreen_media_seekbar_style" />
+        </org.lunaris.settings.media.MediaSeekBarPreference>
 
         <!-- Lockscreen Media Art -->
         <org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference

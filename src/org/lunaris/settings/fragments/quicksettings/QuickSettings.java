@@ -65,6 +65,7 @@ public class QuickSettings extends SettingsPreferenceFragment implements
     public static final String TAG = "QuickSettings";
 
     private static final String KEY_QS_MIST_ENABLED = "qs_mist_enabled";
+    private static final String KEY_QS_MEDIA_APPEARANCE = "qs_media_player_appearance";
     // These controls belong to the original design. Preserve their saved values while using Mist.
     private static final String[] ORIGINAL_DESIGN_KEYS = {
         "qs_widget_category", "quick_settings_media_category", "qs_panel_style",
@@ -298,6 +299,8 @@ public class QuickSettings extends SettingsPreferenceFragment implements
     }
 
     private void updateMistDesignPreferences(boolean enabled) {
+        Preference mediaAppearance = findPreference(KEY_QS_MEDIA_APPEARANCE);
+        if (mediaAppearance != null) mediaAppearance.setVisible(!enabled);
         for (String key : ORIGINAL_DESIGN_KEYS) {
             Preference preference = findPreference(key);
             if (preference != null) preference.setEnabled(!enabled);
@@ -513,6 +516,11 @@ public class QuickSettings extends SettingsPreferenceFragment implements
                     List<String> keys = super.getNonIndexableKeys(context);
                     final Resources res = context.getResources();
                     final ContentResolver resolver = context.getContentResolver();
+
+                    if (Settings.System.getIntForUser(resolver, KEY_QS_MIST_ENABLED, 0,
+                            UserHandle.USER_CURRENT) == 1) {
+                        keys.add(KEY_QS_MEDIA_APPEARANCE);
+                    }
 
                     if (!isSplitQsEnabled(resolver)) {
                         keys.add(Settings.System.QS_SPLIT_NOTIFICATION);

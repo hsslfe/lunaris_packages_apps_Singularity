@@ -40,6 +40,7 @@
         android:title="@string/now_bar_live"
         android:summary="@string/now_bar_live_summary"
         android:defaultValue="true" />
+
     <Preference
         android:key="now_bar_live_apps"
         android:title="@string/now_bar_live_apps"

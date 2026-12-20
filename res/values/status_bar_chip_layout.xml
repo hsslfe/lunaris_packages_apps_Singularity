@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_chip_merge_logo">Merge logo</string>
+    <string name="clock_chip_merge_logo_summary">Include the logo when the clock and logo are at the start of the status bar</string>
+    <string name="clock_chip_merge_weather">Merge weather</string>
+    <string name="clock_chip_merge_weather_summary">Include weather when the clock and weather are at the start of the status bar</string>
+    <string name="clock_chip_layout">Chip layout</string>
+    <string-array name="clock_chip_layout_entries">
+        <item>Unified</item>
+        <item>Separate pills</item>
+        <item>Segmented</item>
+        <item>Detached weather</item>
+        <item>Detached logo</item>
+    </string-array>
+    <string-array name="clock_chip_layout_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+</resources>

@@ -24,6 +24,26 @@
         android:title="@string/statusbar_clock_chip_title"
         android:summary="@string/statusbar_clock_chip_summary" />
 
+    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        android:key="statusbar_clock_chip_logo"
+        android:title="@string/clock_chip_merge_logo"
+        android:summary="@string/clock_chip_merge_logo_summary"
+        android:defaultValue="false" />
+
+    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        android:key="statusbar_clock_chip_weather"
+        android:title="@string/clock_chip_merge_weather"
+        android:summary="@string/clock_chip_merge_weather_summary"
+        android:defaultValue="false" />
+
+    <org.lunaris.settings.preferences.SystemSettingListPreference
+        android:key="statusbar_clock_chip_layout"
+        android:title="@string/clock_chip_layout"
+        android:summary="%s"
+        android:entries="@array/clock_chip_layout_entries"
+        android:entryValues="@array/clock_chip_layout_values"
+        android:defaultValue="0" />
+
     <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
         android:key="statusbar_clock_chip_gradient_start_color"
         android:defaultValue="-38037"

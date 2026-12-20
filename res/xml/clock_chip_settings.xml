@@ -26,12 +26,14 @@
 
     <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
         android:key="statusbar_clock_chip_gradient_start_color"
+        android:defaultValue="-38037"
         android:title="@string/clock_chip_gradient_start_color_title"
         android:summary="@string/clock_chip_gradient_start_color_summary"
         android:visible="false" />
 
     <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
         android:key="statusbar_clock_chip_gradient_end_color"
+        android:defaultValue="-11612732"
         android:title="@string/clock_chip_gradient_end_color_title"
         android:summary="@string/clock_chip_gradient_end_color_summary"
         android:visible="false" />
@@ -55,5 +57,379 @@
         android:entryValues="@array/clock_chip_gradient_mask_text_values"
         android:defaultValue="0"
         android:visible="false" />
+
+    <PreferenceCategory
+        android:key="clock_chip_appearance_preset"
+        android:title="@string/clock_chip_appearance_preset_title">
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="statusbar_clock_chip_appearance_shape"
+            android:title="@string/clock_chip_appearance_shape_title"
+            android:defaultValue="0"
+            android:entries="@array/clock_chip_appearance_shape_entries"
+            android:entryValues="@array/clock_chip_appearance_shape_values"
+            android:summary="%s" />
+
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="statusbar_clock_chip_appearance_background_mode"
+            android:title="@string/clock_chip_appearance_background_mode_title"
+            android:defaultValue="0"
+            android:entries="@array/clock_chip_appearance_background_entries"
+            android:entryValues="@array/clock_chip_appearance_background_values"
+            android:summary="%s" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_appearance_background_color"
+            android:title="@string/clock_chip_appearance_background_color_title"
+            android:defaultValue="-12232092" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_appearance_fill_start"
+            android:title="@string/clock_chip_appearance_fill_start_title"
+            android:defaultValue="-38037" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_appearance_fill_end"
+            android:title="@string/clock_chip_appearance_fill_end_title"
+            android:defaultValue="-11612732" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_fill_angle"
+            android:title="@string/clock_chip_appearance_fill_angle_title"
+            android:defaultValue="0"
+            android:max="360"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="°" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_background_opacity"
+            android:title="@string/clock_chip_appearance_background_opacity_title"
+            android:defaultValue="100"
+            android:max="100"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="%" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_radius"
+            android:title="@string/clock_chip_appearance_radius_title"
+            android:defaultValue="-1"
+            android:max="28"
+            settings:min="-1"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp"
+            settings:defaultValueText="@string/clock_chip_appearance_default" />
+
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+            android:key="statusbar_clock_chip_appearance_outline_enabled"
+            android:title="@string/clock_chip_appearance_outline_enabled_title"
+            android:defaultValue="false" />
+
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="statusbar_clock_chip_appearance_outline_mode"
+            android:title="@string/clock_chip_appearance_outline_mode_title"
+            android:defaultValue="0"
+            android:entries="@array/clock_chip_appearance_outline_entries"
+            android:entryValues="@array/clock_chip_appearance_outline_values"
+            android:summary="%s"
+            android:dependency="statusbar_clock_chip_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_appearance_outline_color"
+            android:title="@string/clock_chip_appearance_outline_color_title"
+            android:defaultValue="-16722451"
+            android:dependency="statusbar_clock_chip_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_appearance_outline_start"
+            android:title="@string/clock_chip_appearance_outline_start_title"
+            android:defaultValue="-16719635"
+            android:dependency="statusbar_clock_chip_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_appearance_outline_end"
+            android:title="@string/clock_chip_appearance_outline_end_title"
+            android:defaultValue="-16740921"
+            android:dependency="statusbar_clock_chip_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_outline_angle"
+            android:title="@string/clock_chip_appearance_outline_angle_title"
+            android:defaultValue="0"
+            android:max="360"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="°"
+            android:dependency="statusbar_clock_chip_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_outline_width"
+            android:title="@string/clock_chip_appearance_outline_width_title"
+            android:defaultValue="4"
+            android:max="10"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="× 0.5 dp"
+            android:dependency="statusbar_clock_chip_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_outline_opacity"
+            android:title="@string/clock_chip_appearance_outline_opacity_title"
+            android:defaultValue="100"
+            android:max="100"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="%"
+            android:dependency="statusbar_clock_chip_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="statusbar_clock_chip_appearance_outline_pattern"
+            android:title="@string/clock_chip_appearance_outline_pattern_title"
+            android:defaultValue="0"
+            android:entries="@array/clock_chip_appearance_pattern_entries"
+            android:entryValues="@array/clock_chip_appearance_pattern_values"
+            android:summary="%s"
+            android:dependency="statusbar_clock_chip_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_padding_x"
+            android:title="@string/clock_chip_appearance_padding_x_title"
+            android:defaultValue="-1"
+            android:max="32"
+            settings:min="-1"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp"
+            settings:defaultValueText="@string/clock_chip_appearance_default" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_padding_y"
+            android:title="@string/clock_chip_appearance_padding_y_title"
+            android:defaultValue="-1"
+            android:max="12"
+            settings:min="-1"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp"
+            settings:defaultValueText="@string/clock_chip_appearance_default" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_offset_x"
+            android:title="@string/clock_chip_appearance_offset_x_title"
+            android:defaultValue="0"
+            android:max="20"
+            settings:min="-20"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_appearance_offset_y"
+            android:title="@string/clock_chip_appearance_offset_y_title"
+            android:defaultValue="0"
+            android:max="10"
+            settings:min="-10"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp" />
+
+        <Preference
+            android:key="clock_chip_reset_preset"
+            android:title="@string/clock_chip_appearance_reset_title"
+            android:summary="@string/clock_chip_appearance_reset_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="clock_chip_appearance_custom"
+        android:title="@string/clock_chip_appearance_custom_title">
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="statusbar_clock_chip_custom_appearance_shape"
+            android:title="@string/clock_chip_appearance_shape_title"
+            android:defaultValue="0"
+            android:entries="@array/clock_chip_appearance_shape_entries"
+            android:entryValues="@array/clock_chip_appearance_shape_values"
+            android:summary="%s" />
+
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="statusbar_clock_chip_custom_appearance_background_mode"
+            android:title="@string/clock_chip_appearance_background_mode_title"
+            android:defaultValue="0"
+            android:entries="@array/clock_chip_appearance_background_entries"
+            android:entryValues="@array/clock_chip_appearance_background_values"
+            android:summary="%s" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_custom_appearance_background_color"
+            android:title="@string/clock_chip_appearance_background_color_title"
+            android:defaultValue="-12232092" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_custom_appearance_fill_start"
+            android:title="@string/clock_chip_appearance_fill_start_title"
+            android:defaultValue="-38037" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_custom_appearance_fill_end"
+            android:title="@string/clock_chip_appearance_fill_end_title"
+            android:defaultValue="-11612732" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_fill_angle"
+            android:title="@string/clock_chip_appearance_fill_angle_title"
+            android:defaultValue="0"
+            android:max="360"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="°" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_background_opacity"
+            android:title="@string/clock_chip_appearance_background_opacity_title"
+            android:defaultValue="100"
+            android:max="100"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="%" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_radius"
+            android:title="@string/clock_chip_appearance_radius_title"
+            android:defaultValue="-1"
+            android:max="28"
+            settings:min="-1"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp"
+            settings:defaultValueText="@string/clock_chip_appearance_default" />
+
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_enabled"
+            android:title="@string/clock_chip_appearance_outline_enabled_title"
+            android:defaultValue="false" />
+
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_mode"
+            android:title="@string/clock_chip_appearance_outline_mode_title"
+            android:defaultValue="0"
+            android:entries="@array/clock_chip_appearance_outline_entries"
+            android:entryValues="@array/clock_chip_appearance_outline_values"
+            android:summary="%s"
+            android:dependency="statusbar_clock_chip_custom_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_color"
+            android:title="@string/clock_chip_appearance_outline_color_title"
+            android:defaultValue="-16722451"
+            android:dependency="statusbar_clock_chip_custom_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_start"
+            android:title="@string/clock_chip_appearance_outline_start_title"
+            android:defaultValue="-16719635"
+            android:dependency="statusbar_clock_chip_custom_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_end"
+            android:title="@string/clock_chip_appearance_outline_end_title"
+            android:defaultValue="-16740921"
+            android:dependency="statusbar_clock_chip_custom_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_angle"
+            android:title="@string/clock_chip_appearance_outline_angle_title"
+            android:defaultValue="0"
+            android:max="360"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="°"
+            android:dependency="statusbar_clock_chip_custom_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_width"
+            android:title="@string/clock_chip_appearance_outline_width_title"
+            android:defaultValue="4"
+            android:max="10"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="× 0.5 dp"
+            android:dependency="statusbar_clock_chip_custom_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_opacity"
+            android:title="@string/clock_chip_appearance_outline_opacity_title"
+            android:defaultValue="100"
+            android:max="100"
+            settings:min="0"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="%"
+            android:dependency="statusbar_clock_chip_custom_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="statusbar_clock_chip_custom_appearance_outline_pattern"
+            android:title="@string/clock_chip_appearance_outline_pattern_title"
+            android:defaultValue="0"
+            android:entries="@array/clock_chip_appearance_pattern_entries"
+            android:entryValues="@array/clock_chip_appearance_pattern_values"
+            android:summary="%s"
+            android:dependency="statusbar_clock_chip_custom_appearance_outline_enabled" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_padding_x"
+            android:title="@string/clock_chip_appearance_padding_x_title"
+            android:defaultValue="-1"
+            android:max="32"
+            settings:min="-1"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp"
+            settings:defaultValueText="@string/clock_chip_appearance_default" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_padding_y"
+            android:title="@string/clock_chip_appearance_padding_y_title"
+            android:defaultValue="-1"
+            android:max="12"
+            settings:min="-1"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp"
+            settings:defaultValueText="@string/clock_chip_appearance_default" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_offset_x"
+            android:title="@string/clock_chip_appearance_offset_x_title"
+            android:defaultValue="0"
+            android:max="20"
+            settings:min="-20"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp" />
+
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="statusbar_clock_chip_custom_appearance_offset_y"
+            android:title="@string/clock_chip_appearance_offset_y_title"
+            android:defaultValue="0"
+            android:max="10"
+            settings:min="-10"
+            settings:interval="1"
+            settings:continuousUpdates="true"
+            settings:units="dp" />
+
+        <Preference
+            android:key="clock_chip_reset_custom"
+            android:title="@string/clock_chip_appearance_reset_title"
+            android:summary="@string/clock_chip_appearance_reset_summary" />
+    </PreferenceCategory>
 
 </PreferenceScreen>

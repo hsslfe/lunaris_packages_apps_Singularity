@@ -46,6 +46,54 @@
         android:title="@string/lunaris_bar_equalizer"
         android:persistent="false" />
 
+    <ListPreference
+        android:key="equalizer_style"
+        android:title="@string/lunaris_bar_equalizer_style"
+        android:persistent="false" />
+
+    <ListPreference
+        android:key="equalizer_count"
+        android:title="@string/lunaris_bar_equalizer_count"
+        android:persistent="false" />
+
+    <SwitchPreferenceCompat
+        android:key="equalizer_glow"
+        android:title="@string/lunaris_bar_equalizer_glow"
+        android:summary="@string/lunaris_bar_equalizer_glow_description"
+        android:persistent="false" />
+
+    <org.lunaris.settings.preferences.LunarisBarSeekBarPreference
+        android:key="equalizer_bar_height"
+        android:title="@string/lunaris_bar_equalizer_bar_height"
+        android:summary="@string/lunaris_bar_equalizer_bar_height_description"
+        android:persistent="false"
+        android:defaultValue="13"
+        settings:min="6"
+        android:max="20"
+        settings:interval="1" />
+
+    <org.lunaris.settings.preferences.LunarisBarSeekBarPreference
+        android:key="equalizer_bar_offset_x"
+        android:title="@string/lunaris_bar_equalizer_bar_offset_x"
+        android:summary="@string/lunaris_bar_equalizer_bar_offset_x_description"
+        android:persistent="false"
+        android:defaultValue="0"
+        settings:min="-2"
+        android:max="2"
+        settings:interval="1" />
+
+    <ListPreference
+        android:key="equalizer_bar_color_mode"
+        android:title="@string/lunaris_bar_equalizer_bar_color_mode"
+        android:persistent="false" />
+
+    <org.lunaris.settings.preferences.colorpicker.LunarisBarColorPickerPreference
+        android:key="equalizer_bar_color"
+        android:title="@string/lunaris_bar_equalizer_bar_color"
+        android:persistent="false"
+        android:defaultValue="-1"
+        opaqueDialog="true" />
+
     <SwitchPreferenceCompat
         android:key="media_slider"
         android:title="@string/lunaris_bar_media_slider"

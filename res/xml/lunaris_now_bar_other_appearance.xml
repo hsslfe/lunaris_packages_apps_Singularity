@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/now_bar_fx_other_page">
+    <PreferenceCategory android:title="@string/now_bar_fx_contour_outline_heading">
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="now_bar_fx_other_outline_style"
+            android:title="@string/now_bar_fx_contour_outline_style"
+            android:defaultValue="0"
+            android:entries="@array/now_bar_fx_contour_outline_entries"
+            android:entryValues="@array/now_bar_fx_contour_outline_values" />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_other_outline_width"
+            android:title="@string/now_bar_fx_contour_outline_width"
+            android:defaultValue="10"
+            android:max="30"
+            app:min="0"
+            app:interval="1"
+            app:units="× 0.1 dp"
+            app:updatesContinuously="true" />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_other_outline_opacity"
+            android:title="@string/now_bar_fx_contour_outline_opacity"
+            android:defaultValue="100"
+            android:max="100"
+            app:min="0"
+            app:interval="1"
+            app:units="%"
+            app:updatesContinuously="true" />
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_fx_other_outline_auto"
+            android:title="@string/now_bar_fx_contour_outline_auto"
+            android:defaultValue="true" />
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="now_bar_fx_other_outline_start"
+            android:title="@string/now_bar_fx_contour_outline_start"
+            android:defaultValue="-8795928" />
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="now_bar_fx_other_outline_end"
+            android:title="@string/now_bar_fx_contour_outline_end"
+            android:defaultValue="-5402139" />
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="now_bar_fx_other_outline_gradient_type"
+            android:title="@string/now_bar_fx_contour_outline_gradient_type"
+            android:defaultValue="0"
+            android:entries="@array/now_bar_fx_contour_gradient_entries"
+            android:entryValues="@array/now_bar_fx_contour_gradient_values" />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_other_outline_angle"
+            android:title="@string/now_bar_fx_contour_outline_angle"
+            android:defaultValue="135"
+            android:max="360"
+            app:min="0"
+            app:interval="1"
+            app:units="°"
+            app:updatesContinuously="true" />
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_fx_other_outline_animated"
+            android:title="@string/now_bar_fx_contour_outline_animated"
+            android:defaultValue="false" />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_other_outline_speed"
+            android:title="@string/now_bar_fx_contour_outline_speed"
+            android:defaultValue="5"
+            android:max="10"
+            app:min="1"
+            app:interval="1"
+            app:units="s"
+            app:updatesContinuously="true" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/now_bar_fx_contour_inner_glow">
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_fx_other_inner_glow"
+            android:title="@string/now_bar_fx_contour_inner_glow"
+            android:defaultValue="false" />
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_fx_other_inner_glow_follows_outline"
+            android:title="@string/now_bar_fx_contour_inner_glow_follows_outline"
+            android:defaultValue="false" />
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_fx_other_inner_glow_auto"
+            android:title="@string/now_bar_fx_contour_inner_glow_auto"
+            android:defaultValue="true" />
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="now_bar_fx_other_inner_glow_color"
+            android:title="@string/now_bar_fx_contour_inner_glow_color"
+            android:defaultValue="-8795928" />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_other_inner_glow_strength"
+            android:title="@string/now_bar_fx_contour_inner_glow_strength"
+            android:defaultValue="45"
+            android:max="100"
+            app:min="0"
+            app:interval="1"
+            app:units="%"
+            app:updatesContinuously="true" />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_other_inner_glow_radius"
+            android:title="@string/now_bar_fx_contour_inner_glow_radius"
+            android:defaultValue="8"
+            android:max="24"
+            app:min="0"
+            app:interval="1"
+            app:units="dp"
+            app:updatesContinuously="true" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/now_bar_fx_contour_outer_glow">
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_fx_other_outer_glow"
+            android:title="@string/now_bar_fx_contour_outer_glow"
+            android:defaultValue="false" />
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_fx_other_outer_glow_follows_outline"
+            android:title="@string/now_bar_fx_contour_outer_glow_follows_outline"
+            android:defaultValue="false" />
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="now_bar_fx_other_outer_glow_auto"
+            android:title="@string/now_bar_fx_contour_outer_glow_auto"
+            android:defaultValue="true" />
+        <org.lunaris.settings.preferences.colorpicker.SystemSettingColorPickerPreference
+            android:key="now_bar_fx_other_outer_glow_color"
+            android:title="@string/now_bar_fx_contour_outer_glow_color"
+            android:defaultValue="-8795928" />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_other_outer_glow_strength"
+            android:title="@string/now_bar_fx_contour_outer_glow_strength"
+            android:defaultValue="45"
+            android:max="100"
+            app:min="0"
+            app:interval="1"
+            app:units="%"
+            app:updatesContinuously="true" />
+        <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+            android:key="now_bar_fx_other_outer_glow_radius"
+            android:title="@string/now_bar_fx_contour_outer_glow_radius"
+            android:defaultValue="8"
+            android:max="24"
+            app:min="0"
+            app:interval="1"
+            app:units="dp"
+            app:updatesContinuously="true" />
+    </PreferenceCategory>
+</PreferenceScreen>

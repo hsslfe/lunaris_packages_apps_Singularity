@@ -182,6 +182,11 @@ public class Themes extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        Preference screenOff = findPreference("screen_off_animation");
+        if (screenOff != null) {
+            screenOff.setSummary(org.lunaris.settings.screenoff.ScreenOffSettings
+                    .summary(requireContext()));
+        }
         Preference charging = findPreference("charging_animation_settings");
         if (charging != null) {
             charging.setSummary(org.lunaris.settings.charging.ChargingAnimationSettings

@@ -316,13 +316,10 @@
             android:defaultValue="false" />
 
         <!-- Screen Off animation -->
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <Preference
             android:key="screen_off_animation"
             android:title="@string/screen_off_animation_title"
-            android:dialogTitle="@string/screen_off_animation_title"
-            android:entries="@array/screen_off_animation_entries"
-            android:entryValues="@array/screen_off_animation_values"
-            android:defaultValue="0" />
+            android:fragment="org.lunaris.settings.screenoff.ScreenOffSettings" />
 
         <!-- Smart Pixels -->
         <org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference

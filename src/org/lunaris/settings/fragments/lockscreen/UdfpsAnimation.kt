@@ -5,6 +5,7 @@
 
 package org.lunaris.settings.fragments.lockscreen
 
+import android.animation.ValueAnimator
 import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
@@ -19,7 +20,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.annotation.DrawableRes
+import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -33,10 +34,12 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
     private var udfpsPkg = "com.lunaris.udfps.animations"
     private var udfpsRes: Resources? = null
 
+    private var playOnEntry = false
     private val items = ArrayList<AnimItem>(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        playOnEntry = savedInstanceState == null
         requireActivity().setTitle(R.string.udfps_recog_animation_effect_title)
         loadResources()
     }
@@ -100,6 +103,31 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
         return view
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (!playOnEntry) return
+        playOnEntry = false
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        val rv = requireView().requireViewById<RecyclerView>(R.id.recycler_view)
+        val adapter = rv.adapter as? UdfpsAnimAdapter ?: return
+        if (adapter.selectedPos !in items.indices) return
+        // Bring the saved tile into view without clicking it or changing the setting.
+        rv.scrollToPosition(adapter.selectedPos)
+        rv.doOnPreDraw {
+            if (isResumed && rv.isShown) adapter.previewSelection(rv)
+        }
+    }
+
+    override fun onPause() {
+        val rv = requireView().requireViewById<RecyclerView>(R.id.recycler_view)
+        val adapter = rv.adapter as? UdfpsAnimAdapter
+        if (adapter != null) {
+            val holder = rv.findViewHolderForAdapterPosition(adapter.selectedPos)
+            (holder as? UdfpsAnimAdapter.VH)?.clearAnimation()
+        }
+        super.onPause()
+    }
+
     override fun getMetricsCategory(): Int = MetricsEvent.LUNARIS
 
     private fun getDrawableByName(drawableName: String): Drawable? {
@@ -138,7 +166,24 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
         private val drawableLoader: (String) -> Drawable?
     ) : ListAdapter<AnimItem, UdfpsAnimAdapter.VH>(DIFF) {
 
-        private var selectedPos: Int = -1
+        var selectedPos = Settings.System.getIntForUser(
+            contentResolver,
+            Settings.System.UDFPS_ANIM_STYLE,
+            0,
+            UserHandle.USER_CURRENT
+        )
+            private set
+
+        fun previewSelection(rv: RecyclerView) {
+            val holder = rv.findViewHolderForAdapterPosition(selectedPos) as? VH ?: return
+            val animation = drawableLoader(getItem(selectedPos).animDrawableName)
+            if (animation is AnimationDrawable) holder.play(animation)
+        }
+
+        override fun onViewRecycled(holder: VH) {
+            holder.clearAnimation()
+            super.onViewRecycled(holder)
+        }
 
         init {
             setHasStableIds(true)
@@ -154,15 +199,7 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
         override fun onBindViewHolder(holder: VH, position: Int) {
             val item = getItem(position)
 
-            if (selectedPos == -1) {
-                selectedPos = Settings.System.getIntForUser(
-                    contentResolver,
-                    Settings.System.UDFPS_ANIM_STYLE,
-                    0,
-                    UserHandle.USER_CURRENT
-                )
-            }
-
+            if (position != selectedPos) holder.clearAnimation()
             holder.image.setImageDrawable(drawableLoader(item.previewDrawableName))
             holder.name.text = item.title
 
@@ -174,13 +211,7 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
                 if (old != -1) notifyItemChanged(old)
                 notifyItemChanged(selectedPos)
 
-                val bg = drawableLoader(item.animDrawableName)
-                holder.image.background = bg
-                (bg as? AnimationDrawable)?.let { ad ->
-                    ad.isOneShot = true
-                    ad.stop()
-                    ad.start()
-                }
+                holder.play(drawableLoader(item.animDrawableName))
 
                 Settings.System.putIntForUser(
                     contentResolver,
@@ -194,6 +225,21 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
         class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
             val name: TextView = itemView.findViewById(R.id.option_label)
             val image: ImageView = itemView.findViewById(R.id.option_thumbnail)
+
+            fun clearAnimation() {
+                (image.background as? AnimationDrawable)?.stop()
+                image.background = null
+            }
+
+            fun play(drawable: Drawable?) {
+                clearAnimation()
+                image.background = drawable
+                if (drawable is AnimationDrawable) {
+                    drawable.isOneShot = true
+                    drawable.stop()
+                    drawable.start()
+                }
+            }
         }
 
         private companion object {

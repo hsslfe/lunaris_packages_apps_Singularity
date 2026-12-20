@@ -12,6 +12,14 @@ public final class NavigationSettings extends SystemNavigationGestureSettings {
     @Override
     public void updateCandidates() {
         super.updateCandidates();
+        Preference arrow = new Preference(getPreferenceScreen().getContext());
+        arrow.setKey("lunaris_back_arrow_picker");
+        arrow.setTitle(R.string.lba_title);
+        arrow.setSummary(R.string.lba_summary);
+        arrow.setFragment(org.lunaris.settings.backarrow.BackArrowSettingsFragment.class.getName());
+        arrow.setOrder(199);
+        getPreferenceScreen().addPreference(arrow);
+
         Preference pulse = new Preference(getPreferenceScreen().getContext());
         pulse.setKey("navigation_pulse");
         pulse.setTitle(R.string.pulse_settings_title);

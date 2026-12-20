@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="lba_title">Back arrow</string>
+    <string name="lba_summary">Customize the back gesture indicator</string>
+    <string name="lba_preview">Play back gesture preview</string>
+    <string name="lba_left">Left edge</string>
+    <string name="lba_right">Right edge</string>
+    <string name="lba_slow">Slow preview</string>
+    <string name="lba_speed">Animation speed</string>
+    <string-array name="lba_speeds">
+        <item>Slow</item>
+        <item>Normal</item>
+        <item>Quick</item>
+    </string-array>
+    <string name="lba_more">More options</string>
+    <string name="lba_color">Arrow color</string>
+    <string name="lba_size">Arrow size</string>
+    <string name="lba_outline">Background outline</string>
+    <string name="lba_rim">Outline style</string>
+    <string name="lba_width">Stroke width</string>
+    <string name="lba_paint">Outline color</string>
+    <string name="lba_accent">Accent color</string>
+    <string name="lba_custom">Custom color</string>
+    <string name="lba_hidden">Turn on the back gesture background to use outlines.</string>
+    <string name="lba_bare">This style has no background to outline.</string>
+    <string name="lba_disabled">The back gesture arrow is disabled in system settings.</string>
+    <string name="lba_error">Could not apply back arrow settings</string>
+    <string-array name="lba_names">
+        <item>Stock</item>
+        <item>Classic</item>
+        <item>Ring</item>
+        <item>Wave</item>
+        <item>Glass</item>
+        <item>Neon</item>
+        <item>Arrow</item>
+        <item>Wedge</item>
+        <item>Dot Trail</item>
+        <item>None</item>
+    </string-array>
+    <string-array name="lba_details">
+        <item>A chevron on a rounded background</item>
+        <item>A bare arrow that bends as you swipe</item>
+        <item>A ring that fills as you pull</item>
+        <item>A wave that follows your finger</item>
+        <item>A translucent glass pill</item>
+        <item>A chevron with a soft glow</item>
+        <item>An arrow that stretches as you pull</item>
+        <item>A solid triangular pointer</item>
+        <item>Dots that form a chevron</item>
+        <item>Hide the indicator and keep the gesture</item>
+    </string-array>
+    <string-array name="lba_colors">
+        <item>Automatic</item>
+        <item>Monet</item>
+        <item>Black and white</item>
+        <item>RR red</item>
+    </string-array>
+    <string-array name="lba_rims">
+        <item>Off</item>
+        <item>Solid</item>
+        <item>Dashed</item>
+        <item>Dotted</item>
+    </string-array>
+</resources>

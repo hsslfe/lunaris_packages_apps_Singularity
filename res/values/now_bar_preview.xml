@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="now_bar_demo_title">Music name</string>
+    <string name="now_bar_demo_artist">Artist name</string>
+    <string name="now_bar_demo_hotspot">Hotspot · 2</string>
+    <string name="now_bar_demo_toggle">Toggle music preview</string>
+    <string name="now_bar_demo_notifications">Notifications</string>
+</resources>

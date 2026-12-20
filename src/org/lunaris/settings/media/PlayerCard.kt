@@ -56,6 +56,10 @@ internal class PlayerCard(context: Context, private val surface: PlayerSurface) 
         scrim.measure(width, height)
     }
 
+    fun setPreviewDim(percent: Int) {
+        scrim.setBackgroundColor(Color.argb(66 + percent.coerceIn(0, 100) * 17 / 10, 0, 0, 0))
+    }
+
     fun render(style: Int, appearance: Int, seekbar: MediaSeekBarStyle) {
         art.show(appearance)
         if (layoutStyle == style) {

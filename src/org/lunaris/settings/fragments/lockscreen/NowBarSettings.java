@@ -15,10 +15,11 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
 
 /** Independent Lock Screen Now Bar looks and custom appearance settings. */
-public class NowBarSettings extends SettingsPreferenceFragment {
+public class NowBarSettings extends NowBarPreviewFragment {
+    @Override protected String previewProfile() { return "main"; }
+
     static final String MATERIAL = "now_bar_material";
     static final String COLOR = "now_bar_color";
     static final String OPACITY = "now_bar_opacity";

@@ -71,8 +71,6 @@ public class Themes extends SettingsPreferenceFragment implements
     private static final String KEY_SHOW_VOLUME_PERCENTAGE = "show_volume_percentage";
     private static final String KEY_AXION_VOLUME_STYLE = "compose_volume_style";
     private static final String KEY_UNLOCK_ANIMATION = "lockscreen_unlock_animation";
-    private static final String KEY_UNLOCK_EFFECT_HFR = "lockscreen_unlock_effect_hfr";
-    private static final String KEY_WATER_RIPPLE_FULLSCREEN = "lockscreen_water_ripple_fullscreen";
     private static final String KEY_LOCK_SOUND = "lock_sound";
     private static final String KEY_UNLOCK_SOUND = "unlock_sound";
 
@@ -92,9 +90,6 @@ public class Themes extends SettingsPreferenceFragment implements
     private SystemSettingSwitchPreference mCompactVolumePill;
     private SystemSettingListPreference mAxionVolumeStyle;
     private SystemSettingSwitchPreference mShowVolumePercentage;
-    private SystemSettingListPreference mUnlockAnimation;
-    private Preference mUnlockEffectHfr;
-    private Preference mWaterRippleFullscreen;
     private ThemeUtils mThemeUtils;
     private SoundPickerPreference mLockSound;
     private SoundPickerPreference mUnlockSound;
@@ -103,7 +98,6 @@ public class Themes extends SettingsPreferenceFragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        final int unlockAnimation = getCurrentUnlockAnimation();
         addPreferencesFromResource(R.xml.lunaris_settings_themes);
 
         final SystemSettingSeekBarPreference headerHeight = findPreference(KEY_ONEUI_HEADER_HEIGHT);
@@ -168,14 +162,6 @@ public class Themes extends SettingsPreferenceFragment implements
 
         updateVolumeRelatedVisibility(getCurrentVolumeDialogType());
 
-        mUnlockAnimation = findPreference(KEY_UNLOCK_ANIMATION);
-        mUnlockEffectHfr = findPreference(KEY_UNLOCK_EFFECT_HFR);
-        mWaterRippleFullscreen = findPreference(KEY_WATER_RIPPLE_FULLSCREEN);
-        if (mUnlockAnimation != null) {
-            mUnlockAnimation.setValue(Integer.toString(unlockAnimation));
-            mUnlockAnimation.setOnPreferenceChangeListener(this);
-        }
-        updateUnlockRelatedVisibility(unlockAnimation);
         updateSwitchIconSummary();
     }
 
@@ -206,11 +192,11 @@ public class Themes extends SettingsPreferenceFragment implements
         if (smartPixels != null) {
             smartPixels.loadValue();
         }
-        final int unlockAnimation = getCurrentUnlockAnimation();
-        if (mUnlockAnimation != null) {
-            mUnlockAnimation.setValue(Integer.toString(unlockAnimation));
+        Preference unlock = findPreference(KEY_UNLOCK_ANIMATION);
+        if (unlock != null) {
+            unlock.setSummary(getResources().getTextArray(
+                    R.array.lockscreen_unlock_animation_entries)[getCurrentUnlockAnimation()]);
         }
-        updateUnlockRelatedVisibility(unlockAnimation);
     }
 
     private void refreshOneUiHeaderVisibility() {
@@ -241,15 +227,6 @@ public class Themes extends SettingsPreferenceFragment implements
         return selected >= 0 && selected <= 4 ? selected : 0;
     }
 
-    private void updateUnlockRelatedVisibility(int style) {
-        if (mUnlockEffectHfr != null) {
-            mUnlockEffectHfr.setVisible(style >= 1 && style <= 4);
-        }
-        if (mWaterRippleFullscreen != null) {
-            mWaterRippleFullscreen.setVisible(style == 1);
-        }
-    }
-
     private int getCurrentVolumeDialogType() {
         return Settings.System.getIntForUser(
                 getContext().getContentResolver(),
@@ -275,10 +252,7 @@ public class Themes extends SettingsPreferenceFragment implements
         final Context context = getContext();
         final ContentResolver resolver = context.getContentResolver();
 
-        if (preference == mUnlockAnimation) {
-            updateUnlockRelatedVisibility(Integer.parseInt((String) newValue));
-            return true;
-        } else if (preference == mVolumeDialogType) {
+        if (preference == mVolumeDialogType) {
             SystemUtils.showSystemUiRestartDialog(getActivity());
             int val = Integer.parseInt((String) newValue);
             updateVolumeRelatedVisibility(val);

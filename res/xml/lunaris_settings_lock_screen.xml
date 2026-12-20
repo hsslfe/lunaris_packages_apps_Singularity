@@ -29,6 +29,12 @@
             android:fragment="com.android.settings.notification.LockScreenNotificationsPreferencePageFragment" />
 
         <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="disable_lockscreen_notification_shade"
+            android:title="@string/disable_lockscreen_notification_shade_title"
+            android:summary="@string/disable_lockscreen_notification_shade_summary"
+            android:defaultValue="false" />
+
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
             android:key="lunaris_lockscreen_cos_tile_bg"
             android:title="@string/lockscreen_cos_tile_bg_title"
             android:summary="@string/lockscreen_cos_tile_bg_summary"

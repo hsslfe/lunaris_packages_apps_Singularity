@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import com.android.settings.R
+import com.android.settings.custom.utils.AppPickerFilter
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -456,7 +457,9 @@ private fun AddAppDialog(
 
     val filtered = allApps.filter { app ->
         if (app.packageName in selectedPackages) return@filter false
-        if (!showSystemApps && app.isSystem) return@filter false
+        if (!showSystemApps && AppPickerFilter.hiddenByDefault(app.packageName, app.isSystem)) {
+            return@filter false
+        }
         if (searchQuery.isBlank()) return@filter true
         app.label.contains(searchQuery, ignoreCase = true) ||
                 app.packageName.contains(searchQuery, ignoreCase = true)

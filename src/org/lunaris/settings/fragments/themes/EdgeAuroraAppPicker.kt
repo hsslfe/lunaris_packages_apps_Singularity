@@ -54,10 +54,14 @@ import android.widget.ListView
 import android.widget.Switch
 import android.widget.TextView
 import com.android.settings.R
+import com.android.settings.custom.utils.AppPickerFilter
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 internal data class AuroraApp(val info: ApplicationInfo, val label: String, val user: UserHandle) {
+    val hiddenByDefault: Boolean
+        get() = AppPickerFilter.hiddenByDefault(info.packageName, isSystem)
+
     val isSystem: Boolean
         get() =
             info.flags and
@@ -272,7 +276,7 @@ internal object AuroraAppPicker {
                 setPadding(px(24), px(24), px(24), px(24))
             }
         var query = ""
-        var filtered = apps.filter { !it.isSystem }
+        var filtered = apps.filter { !it.hiddenByDefault }
         val duplicateLabels = apps.groupingBy { it.label }.eachCount().filterValues { it > 1 }.keys
         fun updateCount() {
             val available =
@@ -377,7 +381,7 @@ internal object AuroraAppPicker {
             query = search.text.toString().trim()
             filtered =
                 apps.filter {
-                    (showSystem.isChecked || !it.isSystem) &&
+                    (showSystem.isChecked || !it.hiddenByDefault) &&
                         (it.label.contains(query, true) ||
                             it.info.packageName.contains(query, true))
                 }

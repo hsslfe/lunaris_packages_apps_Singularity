@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/lunaris_notch_title">
+    <SwitchPreferenceCompat
+        android:key="notch_follow"
+        android:title="@string/lunaris_notch_follow"
+        android:persistent="false" />
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="notch_enabled"
+        android:title="@string/lunaris_notch_enabled"
+        android:persistent="false" />
+    <PreferenceCategory android:key="notch_art" android:title="@string/lunaris_notch_art">
+        <Preference
+            android:key="notch_style"
+            android:title="@string/lunaris_notch_style"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_camera_ring"
+            android:title="@string/lunaris_notch_camera_ring"
+            android:summary="@string/lunaris_notch_camera_ring_summary"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_shuffle"
+            android:title="@string/lunaris_notch_shuffle"
+            android:persistent="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="notch_geometry" android:title="@string/lunaris_notch_geometry">
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_size"
+            android:title="@string/lunaris_notch_size"
+            android:persistent="false"
+            android:defaultValue="100"
+            android:max="200"
+            settings:min="25"
+            app:continuousUpdates="true"
+            settings:units="%" />
+        <SwitchPreferenceCompat
+            android:key="notch_lock"
+            android:title="@string/lunaris_notch_lock"
+            android:persistent="false" />
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_width"
+            android:title="@string/lunaris_notch_width"
+            android:persistent="false"
+            android:defaultValue="100"
+            android:max="200"
+            settings:min="50"
+            app:continuousUpdates="true"
+            settings:units="%" />
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_height"
+            android:title="@string/lunaris_notch_height"
+            android:persistent="false"
+            android:defaultValue="100"
+            android:max="200"
+            settings:min="50"
+            app:continuousUpdates="true"
+            settings:units="%" />
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_x"
+            android:title="@string/lunaris_notch_x"
+            android:persistent="false"
+            android:defaultValue="0"
+            android:max="100"
+            settings:min="-100"
+            app:continuousUpdates="true"
+            settings:units="dp" />
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_y"
+            android:title="@string/lunaris_notch_y"
+            android:persistent="false"
+            android:defaultValue="0"
+            android:max="30"
+            settings:min="-30"
+            app:continuousUpdates="true"
+            settings:units="dp" />
+        <Preference
+            android:key="notch_reset"
+            android:title="@string/lunaris_notch_reset"
+            android:persistent="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="notch_colors" android:title="@string/lunaris_notch_colors">
+        <ListPreference
+            android:key="notch_color"
+            android:title="@string/lunaris_notch_color"
+            android:persistent="false"
+            android:entries="@array/lunaris_notch_color_entries"
+            android:entryValues="@array/lunaris_notch_color_values" />
+        <SwitchPreferenceCompat
+            android:key="notch_separate"
+            android:title="@string/lunaris_notch_separate"
+            android:persistent="false" />
+        <Preference
+            android:key="notch_custom"
+            android:title="@string/lunaris_notch_custom"
+            android:persistent="false" />
+        <Preference
+            android:key="notch_night"
+            android:title="@string/lunaris_notch_night"
+            android:persistent="false" />
+        <Preference
+            android:key="notch_end"
+            android:title="@string/lunaris_notch_end"
+            android:persistent="false" />
+        <ListPreference
+            android:key="notch_direction"
+            android:title="@string/lunaris_notch_direction"
+            android:persistent="false"
+            android:entries="@array/lunaris_notch_direction_entries"
+            android:entryValues="@array/lunaris_notch_direction_values" />
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_opacity"
+            android:title="@string/lunaris_notch_opacity"
+            android:persistent="false"
+            android:defaultValue="100"
+            android:max="100"
+            settings:min="0"
+            app:continuousUpdates="true"
+            settings:units="%" />
+        <SwitchPreferenceCompat
+            android:key="notch_glow"
+            android:title="@string/lunaris_notch_glow"
+            android:persistent="false" />
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_intensity"
+            android:title="@string/lunaris_notch_intensity"
+            android:persistent="false"
+            android:defaultValue="55"
+            android:max="100"
+            settings:min="0"
+            app:continuousUpdates="true"
+            settings:units="%" />
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_radius"
+            android:title="@string/lunaris_notch_radius"
+            android:persistent="false"
+            android:defaultValue="8"
+            android:max="24"
+            settings:min="1"
+            app:continuousUpdates="true"
+            settings:units="px" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="notch_motion" android:title="@string/lunaris_notch_motion">
+        <ListPreference
+            android:key="notch_animation"
+            android:title="@string/lunaris_notch_animation"
+            android:persistent="false"
+            android:entries="@array/lunaris_notch_animation_entries"
+            android:entryValues="@array/lunaris_notch_animation_values" />
+        <org.lunaris.settings.preferences.CustomSeekBarPreference
+            android:key="notch_speed"
+            android:title="@string/lunaris_notch_speed"
+            android:persistent="false"
+            android:defaultValue="100"
+            android:max="300"
+            settings:min="25"
+            app:continuousUpdates="true"
+            settings:units="%" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="notch_visibility" android:title="@string/lunaris_notch_visibility">
+        <SwitchPreferenceCompat
+            android:key="notch_home"
+            android:title="@string/lunaris_notch_home"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_apps"
+            android:title="@string/lunaris_notch_apps"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_shade"
+            android:title="@string/lunaris_notch_shade"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_fullscreen"
+            android:title="@string/lunaris_notch_fullscreen"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_landscape"
+            android:title="@string/lunaris_notch_landscape"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_dynamic"
+            android:title="@string/lunaris_notch_dynamic"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_ring"
+            android:title="@string/lunaris_notch_ring"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_island"
+            android:title="@string/lunaris_notch_island"
+            android:persistent="false" />
+        <SwitchPreferenceCompat
+            android:key="notch_camera"
+            android:title="@string/lunaris_notch_camera"
+            android:persistent="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

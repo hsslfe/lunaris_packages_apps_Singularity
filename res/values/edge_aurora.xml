@@ -4,9 +4,15 @@
     <string name="edge_aurora_title">Edge Aurora</string>
     <string name="edge_aurora_enable">Use Edge Aurora</string>
     <string name="edge_aurora_summary">Each app glows in its own color. Tap or hold to peek.</string>
-    <string name="edge_aurora_instructions">Add apps or groups below. Use the selected tap or hold action to open a glow’s notification panel, expand a notification to read, and reply when the app supports it. With Tap selected, hold a glow to move it. You can also move glows in their settings preview. Pull a panel inward or tap Float to make a movable bubble; drag it back onto its glow to dock it, or onto Clear to dismiss its notifications. Edge Aurora can run alongside Edge Light and pauses automatically while GameSpace is active.</string>
+    <string name="edge_aurora_instructions">Enable glows for all apps or add individual apps and groups below. Use the selected tap or hold action to open a glow’s notification panel, expand a notification to read, and reply when the app supports it. With Tap selected, hold a glow to move it. You can also move glows in their settings preview. Pull a panel inward or tap Float to make a movable bubble; drag it back onto its glow to dock it, or onto Clear to dismiss its notifications. Edge Aurora can run alongside Edge Light and pauses automatically while GameSpace is active.</string>
     <string name="edge_aurora_glows">Your glows</string>
     <string name="edge_aurora_add">Add a glow</string>
+    <string name="edge_aurora_all_apps">Show for all apps</string>
+    <string name="edge_aurora_all_apps_summary">Use this glow for apps without an individual or group glow</string>
+    <string name="edge_aurora_defaults">All apps</string>
+    <string name="edge_aurora_excluded">Excluded apps</string>
+    <string name="edge_aurora_app_color">Use app icon colors</string>
+    <string name="edge_aurora_app_color_summary">Use the selected color for previews and when an icon has no suitable color</string>
     <string name="edge_aurora_add_app">Add an app</string>
     <string name="edge_aurora_add_group">New group</string>
     <string name="edge_aurora_group_summary">Give several apps one color and one place on the edge</string>

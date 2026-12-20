@@ -89,14 +89,16 @@ class EdgeAuroraProfileSettings : SettingsPreferenceFragment() {
             }
         }
         findPreference<Preference>("members")!!.apply {
-            isVisible = profile.isGroup
+            isVisible = profile.isGroup || profile.isAllApps
+            if (profile.isAllApps) setTitle(R.string.edge_aurora_excluded)
             isEnabled = false
             setOnPreferenceClickListener {
                 appDialog?.dismiss()
                 appDialog =
                     AuroraAppPicker.show(
                         requireContext(),
-                        R.string.edge_aurora_members,
+                        if (profile.isAllApps) R.string.edge_aurora_excluded
+                        else R.string.edge_aurora_members,
                         apps,
                         profile.members.toSet(),
                     ) { selected ->
@@ -116,6 +118,14 @@ class EdgeAuroraProfileSettings : SettingsPreferenceFragment() {
             profile.motion = EdgeAuroraConfig.Motion.valueOf(value.toString())
             save()
             true
+        }
+        findPreference<SwitchPreferenceCompat>("use_app_color")!!.apply {
+            isVisible = profile.isAllApps
+            setOnPreferenceChangeListener { _, value ->
+                profile.useAppColor = value as Boolean
+                save()
+                profile.useAppColor == value
+            }
         }
         findPreference<ListPreference>("palette")!!.setOnPreferenceChangeListener { _, value ->
             profile.color = Color.parseColor(value.toString())
@@ -171,7 +181,7 @@ class EdgeAuroraProfileSettings : SettingsPreferenceFragment() {
             true
         }
         findPreference<Preference>("notification_settings")!!.apply {
-            isVisible = !profile.isGroup
+            isVisible = !profile.isGroup && !profile.isAllApps
             setOnPreferenceClickListener {
                 app?.let { selected ->
                     requireContext()
@@ -185,6 +195,7 @@ class EdgeAuroraProfileSettings : SettingsPreferenceFragment() {
                 true
             }
         }
+        findPreference<Preference>("remove")!!.isVisible = !profile.isAllApps
         findPreference<Preference>("remove")!!.setOnPreferenceClickListener {
             val items = readProfiles().filter { it.id != profile.id }
             Settings.System.putStringForUser(
@@ -263,6 +274,7 @@ class EdgeAuroraProfileSettings : SettingsPreferenceFragment() {
         val latest = items.find { it.id == profile.id } ?: return
         if (profile.name != boundProfile.name) latest.name = profile.name
         if (profile.enabled != boundProfile.enabled) latest.enabled = profile.enabled
+        if (profile.useAppColor != boundProfile.useAppColor) latest.useAppColor = profile.useAppColor
         if (profile.color != boundProfile.color) latest.color = profile.color
         if (profile.edge != boundProfile.edge) latest.edge = profile.edge
         if (profile.motion != boundProfile.motion) latest.motion = profile.motion
@@ -275,9 +287,12 @@ class EdgeAuroraProfileSettings : SettingsPreferenceFragment() {
             latest.members.addAll(profile.members)
         }
         latest.clamp()
-        val owned = if (latest.isGroup) latest.members.toSet() else setOf(latest.id)
-        items.removeAll { it.id != latest.id && !it.isGroup && it.id in owned }
-        items.filter { it.isGroup && it.id != latest.id }.forEach { it.members.removeAll(owned) }
+        // For the default glow, members are exclusions and never claim app ownership.
+        if (!latest.isAllApps) {
+            val owned = if (latest.isGroup) latest.members.toSet() else setOf(latest.id)
+            items.removeAll { it.id != latest.id && !it.isGroup && !it.isAllApps && it.id in owned }
+            items.filter { it.isGroup && it.id != latest.id }.forEach { it.members.removeAll(owned) }
+        }
         val encoded = EdgeAuroraConfig.encodeProfiles(items)
         if (
             encoded.length > EdgeAuroraConfig.MAX_PROFILE_LENGTH ||
@@ -300,6 +315,7 @@ class EdgeAuroraProfileSettings : SettingsPreferenceFragment() {
         boundProfile = profile.copy()
         binding = true
         findPreference<SwitchPreferenceCompat>("profile_enabled")!!.isChecked = profile.enabled
+        findPreference<SwitchPreferenceCompat>("use_app_color")!!.isChecked = profile.useAppColor
         findPreference<EditTextPreference>("name")!!.apply {
             text = profile.name
             summary = profile.name
@@ -307,18 +323,21 @@ class EdgeAuroraProfileSettings : SettingsPreferenceFragment() {
         findPreference<Preference>("members")!!.summary =
             getString(R.string.edge_aurora_members_count, profile.members.size)
         val title =
-            if (profile.isGroup) profile.name.ifBlank { getString(R.string.edge_aurora_new_group) }
+            if (profile.isAllApps) getString(R.string.edge_aurora_defaults)
+            else if (profile.isGroup) profile.name.ifBlank { getString(R.string.edge_aurora_new_group) }
             else app?.label ?: profile.name.ifBlank { getString(R.string.edge_aurora_title) }
         activity?.title = title
         findPreference<Preference>("app_info")!!.apply {
             this.title = title
             summary =
-                if (profile.isGroup)
+                if (profile.isAllApps) getString(R.string.edge_aurora_all_apps_summary)
+                else if (profile.isGroup)
                     getString(R.string.edge_aurora_members_count, profile.members.size)
                 else profile.id
             if (icon == null)
                 icon =
-                    if (profile.isGroup)
+                    if (profile.isAllApps) requireContext().getDrawable(android.R.drawable.ic_menu_view)
+                    else if (profile.isGroup)
                         requireContext().getDrawable(android.R.drawable.ic_menu_myplaces)
                     else requireContext().packageManager.defaultActivityIcon
         }

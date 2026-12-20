@@ -137,6 +137,13 @@ public class Themes extends SettingsPreferenceFragment {
     @Override
     public void onResume() {
         super.onResume();
+        Preference installer = findPreference("package_installer_style");
+        if (installer != null) {
+            int style = Settings.Secure.getIntForUser(getContentResolver(),
+                    "package_installer_style", 1, UserHandle.USER_CURRENT);
+            CharSequence[] names = getResources().getTextArray(R.array.package_installer_style_entries);
+            installer.setSummary(names[style >= 0 && style < names.length ? style : 1]);
+        }
         Preference volume = findPreference(KEY_VOLUME_DIALOG_TYPE);
         if (volume != null) {
             int type = getCurrentVolumeDialogType();

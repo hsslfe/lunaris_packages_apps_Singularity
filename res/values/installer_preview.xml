@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sample content within the miniature installer only. -->
+    <string-array name="installer_preview_stages">
+        <item>Preparing app…</item>
+        <item>Install this app?</item>
+        <item>Installing…</item>
+        <item>App installed</item>
+    </string-array>
+    <string-array name="installer_preview_captions">
+        <item>Getting everything ready</item>
+        <item>Ready when you are</item>
+        <item>Just a moment…</item>
+        <item>You’re all set</item>
+    </string-array>
+    <string name="installer_preview_app">Notes</string>
+    <string name="installer_preview_delete">Delete APK after installing</string>
+    <string name="installer_preview_install">Install</string>
+    <string name="installer_preview_done">Done</string>
+    <string name="installer_preview_package">Package ID</string>
+    <string name="installer_preview_size">Package size</string>
+    <string name="installer_preview_version">Version</string>
+    <string name="installer_preview_target">Target Android</string>
+</resources>

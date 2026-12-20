@@ -9,67 +9,9 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
-    android:paddingVertical="8dp">
+    android:paddingTop="12dp">
 
-    <org.lunaris.settings.fragments.themes.SystemBlurPreviewView
-        android:id="@+id/system_blur_preview_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="144dp"
-        android:orientation="vertical"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="40dp"
-        android:paddingVertical="36dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:contentDescription="@string/system_blur_preview_description">
+    <include layout="@layout/system_blur_preview_stage" />
 
-        <TextView
-            android:id="@+id/system_blur_preview_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/system_blur_preview_title"
-            android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
-
-        <TextView
-            android:id="@+id/system_blur_preview_header_summary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
-    </org.lunaris.settings.fragments.themes.SystemBlurPreviewView>
-
-    <TextView
-        android:id="@+id/system_blur_preview_values"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="8dp"
-        android:layout_marginTop="8dp"
-        android:minLines="3"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:textColor="?android:attr/textColorSecondary" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/system_blur_preview_backdrop_toggle"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/system_blur_preview_use_light_backdrop" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/system_blur_preview_details"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/system_blur_preview_values_button" />
-    </LinearLayout>
+    <include layout="@layout/system_blur_preview_controls" />
 </LinearLayout>

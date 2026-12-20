@@ -25,7 +25,13 @@ public class LunarisBarSeekBarPreference extends CustomSeekBarPreference {
         String key = getKey();
         if (key == null) return super.getTextValue(value);
         if (key.equals("animation_speed")) return (value / 100f) + "×";
-        if (key.equals("outline_width")) return (value / 10f) + " dp";
+        if (key.equals("outline_width") || key.contains("_fx_outline_width_")) return (value / 10f) + " dp";
+        if (key.contains("_fx_")) {
+            if (key.contains("_angle_")) return value + "°";
+            if (key.contains("_outline_speed_")) return value + " s";
+            if (key.contains("_glow_radius_")) return value + " dp";
+            return value + "%";
+        }
         if (key.contains("scale") || key.contains("opacity")) return value + "%";
         if (key.endsWith("delay") || key.equals("hide_after")) return value + " s";
         if (key.equals("minutes")) return getContext().getString(

@@ -17,8 +17,7 @@ package org.lunaris.settings.fragments.lockscreen;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.os.UserHandle;
-import android.provider.Settings;
+import android.os.SystemProperties;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
@@ -55,6 +54,9 @@ public class LockScreen extends SettingsPreferenceFragment
     private static final String KEY_KG_USER_SWITCHER = "kg_user_switcher_enabled";
     private static final String KEY_KEYGUARD_SCRIM = "keyguard_scrim_transparent";
     private static final String KEY_LOCK_SCREEN_NOTIFICATIONS = "lock_screen_notifications_settings";
+    private static final String KEY_NOW_BAR = LockscreenBarSettings.NOW_BAR;
+    private static final String KEY_MUSIC_PILL = LockscreenBarSettings.MUSIC_PILL;
+    private static final String KEY_DYNAMIC_BAR = LockscreenBarSettings.DYNAMIC_BAR;
 
     private static final String KEY_FP_SUCCESS = "fp_success_vibrate";
     private static final String KEY_FP_ERROR = "fp_error_vibrate";
@@ -67,6 +69,9 @@ public class LockScreen extends SettingsPreferenceFragment
     private SwitchPreferenceCompat mFpSuccessVib;
     private SwitchPreferenceCompat mFpErrorVib;
     private SwitchPreferenceCompat mKeyguardScrim;
+    private SwitchPreferenceCompat mMusicPill;
+    private SystemSettingPrimarySwitchPreference mNowBar;
+    private SecureSettingPrimarySwitchPreference mDynamicBar;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -107,6 +112,19 @@ public class LockScreen extends SettingsPreferenceFragment
         mKeyguardScrim = (SwitchPreferenceCompat) findPreference(KEY_KEYGUARD_SCRIM);
         mKeyguardScrim.setOnPreferenceChangeListener(this);
 
+        mNowBar = findPreference(KEY_NOW_BAR);
+        if (mNowBar != null) {
+            mNowBar.setOnPreferenceChangeListener(this);
+        }
+        mDynamicBar = findPreference(KEY_DYNAMIC_BAR);
+        if (mDynamicBar != null) {
+            mDynamicBar.setOnPreferenceChangeListener(this);
+        }
+        mMusicPill = findPreference(KEY_MUSIC_PILL);
+        if (mMusicPill != null) {
+            mMusicPill.setOnPreferenceChangeListener(this);
+        }
+
         updateWeatherSettings();
     }
 
@@ -120,7 +138,26 @@ public class LockScreen extends SettingsPreferenceFragment
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
-        if (preference == mSmartspace) {
+        if (preference == mNowBar) {
+            if (Boolean.TRUE.equals(newValue)) {
+                LockscreenBarSettings.disableLegacyBars(getContentResolver());
+                if (mDynamicBar != null) {
+                    mDynamicBar.loadValue();
+                }
+                if (mMusicPill != null) {
+                    mMusicPill.setChecked(false);
+                }
+            }
+            return true;
+        } else if (preference == mMusicPill || preference == mDynamicBar) {
+            if (Boolean.TRUE.equals(newValue)) {
+                LockscreenBarSettings.disableNowBar(getContentResolver());
+                if (mNowBar != null) {
+                    mNowBar.loadValue();
+                }
+            }
+            return true;
+        } else if (preference == mSmartspace) {
             mSmartspace.setChecked((Boolean)newValue);
             updateWeatherSettings();
             SystemUtils.showSystemUiRestartDialog(getContext());
@@ -154,15 +191,27 @@ public class LockScreen extends SettingsPreferenceFragment
     @Override
     public void onResume() {
         super.onResume();
-        for (String key : new String[] { "ls_media_art_enabled", "nowplaying_enabled" }) {
+        LockscreenBarSettings.resolveConflict(getContentResolver());
+        if (mNowBar != null) {
+            mNowBar.loadValue();
+        }
+        if (mDynamicBar != null) {
+            mDynamicBar.loadValue();
+        }
+        if (mMusicPill != null) {
+            mMusicPill.setChecked(LockscreenBarSettings.isLegacyBarEnabled(
+                    getContentResolver(), KEY_MUSIC_PILL));
+        }
+        // Keep primary switches in sync after returning from detail pages.
+        for (String key : new String[] {
+                "ls_media_art_enabled", "nowplaying_enabled" }) {
             SystemSettingPrimarySwitchPreference preference = findPreference(key);
             if (preference != null) {
                 preference.loadValue();
             }
         }
         for (String key : new String[] {
-                "lockscreen_pulse_enabled", "lockscreen_smartspace_extras_enabled",
-                "ax_dynamic_bar_lockscreen_enabled" }) {
+                "lockscreen_pulse_enabled", "lockscreen_smartspace_extras_enabled" }) {
             SecureSettingPrimarySwitchPreference preference = findPreference(key);
             if (preference != null) {
                 preference.loadValue();

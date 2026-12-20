@@ -162,8 +162,15 @@ abstract class LunarisBarPreferenceFragment : SettingsPreferenceFragment() {
         preference.key = key
         preference.title = label(title)
         preference.isPersistent = false
-        preference.order = parent.preferenceCount
-        parent.addPreference(preference)
+        // A cached row can move between categories when an option changes.
+        // AndroidX permits only one parent; detach before assigning a new one.
+        // Keep the same instance (and its dialog identity) across the move.
+        val previousParent = preference.parent
+        if (previousParent !== parent) {
+            previousParent?.removePreference(preference)
+            preference.order = parent.preferenceCount
+            parent.addPreference(preference)
+        }
         return preference
     }
 

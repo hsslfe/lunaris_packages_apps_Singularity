@@ -5,6 +5,7 @@
     <PreferenceCategory android:key="profile_background" android:title="@string/lunaris_bar_fx_surface_heading" />
     <PreferenceCategory android:key="profile_outline" android:title="@string/lunaris_bar_fx_outline_heading" />
     <PreferenceCategory android:key="profile_progress" android:title="@string/lunaris_bar_fx_profile_progress" />
-    <PreferenceCategory android:key="profile_glow" android:title="@string/lunaris_bar_fx_glow_heading" />
+    <PreferenceCategory android:key="profile_inner_glow" android:title="@string/lunaris_bar_fx_inner_glow_heading" />
+    <PreferenceCategory android:key="profile_outer_glow" android:title="@string/lunaris_bar_fx_outer_glow_heading" />
     <PreferenceCategory android:key="profile_actions" android:title="@string/lunaris_bar_fx_profile_actions" />
 </PreferenceScreen>

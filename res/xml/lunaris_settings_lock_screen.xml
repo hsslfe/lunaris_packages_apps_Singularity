@@ -28,6 +28,12 @@
             android:summary="@string/lock_screen_notifications_settings_summary"
             android:fragment="com.android.settings.notification.LockScreenNotificationsPreferencePageFragment" />
 
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="lunaris_lockscreen_cos_tile_bg"
+            android:title="@string/lockscreen_cos_tile_bg_title"
+            android:summary="@string/lockscreen_cos_tile_bg_summary"
+            android:defaultValue="false" />
+
         <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="lockscreen_dark_status_bar"
             android:title="@string/lockscreen_dark_status_bar_title"

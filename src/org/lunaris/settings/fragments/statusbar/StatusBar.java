@@ -42,6 +42,8 @@ import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
+import com.android.internal.widget.NotchStyleView;
+import com.android.settingslib.PrimarySwitchPreference;
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 import org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference;
@@ -84,6 +86,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
     private static final String COLOROS_IMS_ICONS = "status_bar_coloros_ims_icons";
     private static final String CARRIER_NAME = "lockscreen_show_carrier";
     private static final String CUSTOM_CARRIER_LABEL = "lockscreen_show_custom_carrier_text";
+    private static final String NOTCH_STYLE = "lunaris_notch_style_settings";
     private static final String DYNAMIC_ISLAND = "status_bar_show_dynamic_island";
 
     private static final int PULLDOWN_DIR_NONE = 0;
@@ -115,6 +118,22 @@ public class StatusBar extends SettingsPreferenceFragment implements
 
         migrateWeatherPosition(requireContext().getContentResolver());
         addPreferencesFromResource(R.xml.lunaris_settings_status_bar);
+
+        // The switch shares a JSON document with the detailed editor. Always merge
+        // against the latest value so changing it preserves the design and motion.
+        PrimarySwitchPreference notch = findPreference(NOTCH_STYLE);
+        notch.setOnPreferenceChangeListener((preference, value) -> {
+            ContentResolver cr = requireContext().getContentResolver();
+            org.json.JSONObject config = NotchStyleView.parse(
+                    Settings.Secure.getString(cr, NotchStyleView.KEY));
+            try {
+                config.put("enabled", (boolean) value);
+                return Settings.Secure.putString(cr, NotchStyleView.KEY, config.toString());
+            } catch (org.json.JSONException | SecurityException e) {
+                android.util.Log.w("StatusBar", "Could not save notch style", e);
+                return false;
+            }
+        });
 
         ContentResolver resolver = getActivity().getContentResolver();
         Context mContext = getActivity().getApplicationContext();
@@ -213,6 +232,9 @@ public class StatusBar extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        PrimarySwitchPreference notch = findPreference(NOTCH_STYLE);
+        notch.setChecked(NotchStyleView.parse(Settings.Secure.getString(
+                requireContext().getContentResolver(), NotchStyleView.KEY)).optBoolean("enabled"));
         Preference service = findPreference("sb_weather_service");
         final android.content.pm.PackageManager pm = requireContext().getPackageManager();
         Intent settings = new Intent(Intent.ACTION_MAIN).setClassName(

@@ -77,6 +77,8 @@ public class Themes extends SettingsPreferenceFragment {
 
     private Preference mShowCutoutForce;
     private Preference mQuickSwitch;
+    private SystemSettingListPreference mChargingRippleShape;
+    private Preference mChargingDynamicColor;
     private ThemeUtils mThemeUtils;
     private SoundPickerPreference mLockSound;
     private SoundPickerPreference mUnlockSound;
@@ -138,12 +140,29 @@ public class Themes extends SettingsPreferenceFragment {
         if (!withGoogleApps)
             prefScreen.removePreference(mQuickSwitch);
 
+        mChargingRippleShape = findPreference(KEY_CHARGING_RIPPLE_SHAPE);
+        mChargingDynamicColor = findPreference(KEY_CHARGING_DYNAMIC_COLOR);
+        if (mChargingRippleShape != null) {
+            mChargingRippleShape.setOnPreferenceChangeListener((preference, value) -> {
+                updateChargingRelatedVisibility(Integer.parseInt((String) value));
+                return true;
+            });
+            updateChargingRelatedVisibility(
+                    mChargingRippleShape.getIntValue(CHARGING_RIPPLE_SHAPE_RING_GLOW));
+        }
         updateSwitchIconSummary();
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        Preference installer = findPreference("package_installer_style");
+        if (installer != null) {
+            int style = Settings.Secure.getIntForUser(getContentResolver(),
+                    "package_installer_style", 1, UserHandle.USER_CURRENT);
+            CharSequence[] names = getResources().getTextArray(R.array.package_installer_style_entries);
+            installer.setSummary(names[style >= 0 && style < names.length ? style : 1]);
+        }
         Preference volume = findPreference(KEY_VOLUME_DIALOG_TYPE);
         if (volume != null) {
             int type = getCurrentVolumeDialogType();
@@ -214,6 +233,13 @@ public class Themes extends SettingsPreferenceFragment {
         final int selected = Settings.System.getIntForUser(resolver,
                 KEY_UNLOCK_ANIMATION, legacy == 1 ? 1 : 0, UserHandle.USER_CURRENT);
         return selected >= 0 && selected <= 4 ? selected : 0;
+    }
+
+    private void updateChargingRelatedVisibility(int shape) {
+        if (mChargingDynamicColor != null) {
+            mChargingDynamicColor.setVisible(shape != CHARGING_RIPPLE_SHAPE_GLOW
+                    && shape != CHARGING_RIPPLE_SHAPE_RING_GLOW);
+        }
     }
 
     private int getCurrentVolumeDialogType() {

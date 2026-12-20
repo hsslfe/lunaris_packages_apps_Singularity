@@ -44,6 +44,7 @@ import com.android.settingslib.applications.ApplicationsState;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import com.android.settings.R;
+import com.android.settings.custom.utils.AppPickerFilter;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -343,7 +344,9 @@ public class DisplayCutoutForceFullscreenFragment extends PreferenceFragmentComp
             boolean show = !mAllPackagesAdapter.mEntries.contains(entry.info.packageName);
             if (show) {
                 synchronized (mLauncherResolveInfoList) {
-                    show = mLauncherResolveInfoList.contains(entry.info.packageName) && !entry.info.isSystemApp();
+                    show = mLauncherResolveInfoList.contains(entry.info.packageName)
+                            && !AppPickerFilter.hiddenByDefault(
+                                    entry.info.packageName, entry.info.isSystemApp());
                 }
             }
             return show;

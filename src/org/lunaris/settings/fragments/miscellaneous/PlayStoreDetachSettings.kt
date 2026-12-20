@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.SimpleItemAnimator
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
 import com.android.internal.util.lunaris.VibrationUtils
 import com.android.settings.R
+import com.android.settings.custom.utils.AppPickerFilter
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.search.BaseSearchIndexProvider
 import com.android.settingslib.search.SearchIndexable
@@ -38,7 +39,7 @@ class PlayStoreDetachSettings : SettingsPreferenceFragment() {
         val packageName: String,
         val label: String,
         val icon: Drawable,
-        val isSystem: Boolean,
+        val hiddenByDefault: Boolean,
     )
 
     private lateinit var appsCategory: PreferenceCategory
@@ -218,7 +219,7 @@ class PlayStoreDetachSettings : SettingsPreferenceFragment() {
                         packageName = info.packageName,
                         label = label,
                         icon = icon,
-                        isSystem = isSystem,
+                        hiddenByDefault = AppPickerFilter.hiddenByDefault(info.packageName, isSystem),
                     )
                 }
                 .sortedWith(
@@ -234,7 +235,7 @@ class PlayStoreDetachSettings : SettingsPreferenceFragment() {
                 hasLoaded = true
                 allApps = entries
                 selectedPackages = currentSelected
-                if (!showSystemApps && entries.any { it.isSystem && it.packageName in selectedPackages }) {
+                if (!showSystemApps && entries.any { it.hiddenByDefault && it.packageName in selectedPackages }) {
                     showSystemApps = true
                     activity?.invalidateOptionsMenu()
                 }
@@ -272,7 +273,7 @@ class PlayStoreDetachSettings : SettingsPreferenceFragment() {
 
         val query = searchQuery.lowercase()
         val filtered = allApps
-            .filter { showSystemApps || !it.isSystem || it.packageName in selectedPackages }
+            .filter { showSystemApps || !it.hiddenByDefault || it.packageName in selectedPackages }
             .filter {
                 query.isEmpty() ||
                     it.label.lowercase().contains(query) ||

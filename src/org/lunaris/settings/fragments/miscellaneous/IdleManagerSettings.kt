@@ -118,6 +118,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import com.android.settings.R
+import com.android.settings.custom.utils.AppPickerFilter
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -1449,8 +1450,9 @@ private fun AddAppDialog(
         if
         (configuredPackages.contains(app.packageName))
         return@filter false
-        if (!showSystem && app.isSystem)
-        return@filter false
+        if (!showSystem && AppPickerFilter.hiddenByDefault(app.packageName, app.isSystem)) {
+            return@filter false
+        }
         if (search.isBlank())
         return@filter true
         app.label.contains(search, true) || app.packageName.contains(search, true)

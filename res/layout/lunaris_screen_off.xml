@@ -154,7 +154,7 @@
                             android:id="@+id/off_list"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:columnCount="4" />
+                            android:columnCount="3" />
                         <include
                             android:id="@+id/off_apply"
                             layout="@layout/animation_apply_button"

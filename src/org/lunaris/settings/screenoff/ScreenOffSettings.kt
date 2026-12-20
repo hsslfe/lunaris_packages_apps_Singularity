@@ -76,18 +76,19 @@ class ScreenOffSettings : InstrumentedFragment() {
         val accent = context.getColor(if (night) android.R.color.system_accent1_200
             else android.R.color.system_accent1_600)
         val outline = if (night) 0x45ffffff else 0x33000000
-        val onAccent = if (night) context.getColor(android.R.color.system_accent1_800) else Color.WHITE
+        val onAccent = if (night) context.getColor(android.R.color.system_accent1_900) else Color.WHITE
         val cornerDp = 28
-        tabs.background = ui.shape(Color.TRANSPARENT, outline, cornerDp.toFloat(), 1f)
-        tabs.setPadding(0, dp(4), 0, dp(4))
         val gridColor = context.getColor(if (night) android.R.color.system_surface_bright_dark else android.R.color.system_surface_bright_light)
         val surface = if (night) {
             androidx.core.graphics.ColorUtils.blendARGB(gridColor, Color.BLACK, 0.20f)
         } else gridColor
         rows.background = ui.shape(surface, 0, cornerDp.toFloat(), 0f)
-        // Pair the outer padding with the thumbnail margins for equal gaps.
-        val halfGap = dp(10)
-        rows.setPadding(halfGap, 0, halfGap, 0)
+        tabs.background = ui.shape(surface, 0, 28f, 0f)
+        tabs.setPadding(dp(4), dp(4), dp(4), dp(4))
+        val tileColor = androidx.core.graphics.ColorUtils.blendARGB(
+            surface, Color.BLACK, if (night) .32f else .06f)
+        val halfGap = dp(4)
+        rows.setPadding(dp(8), dp(8), dp(8), dp(8))
         stage.background = PreviewBackdrop.forAnimation(stage.context)
         PreviewPage.clip(viewport, 0, cornerDp)
         child<View>(R.id.off_frame).background = ui.shape(0xff100e10.toInt(), 0x55ffffff, 18f, 1f)
@@ -172,20 +173,19 @@ class ScreenOffSettings : InstrumentedFragment() {
                 setText(label)
                 gravity = Gravity.CENTER
                 isFocusable = true
-                textSize = 15f
-            tabs.addView(this, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                marginStart = dp(4)
-                marginEnd = dp(4)
-            })
+                textSize = 14f
+                minimumHeight = dp(48)
+                tabs.addView(this, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             }
         }
         val cards = ids.mapIndexed { index, style ->
             val card = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
+                gravity = Gravity.CENTER
                 isFocusable = true
                 contentDescription = names[index]
-                setPadding(0, halfGap, 0, halfGap)
+                background = ui.shape(tileColor, 0, 18f, 0f)
+                setPadding(0, dp(6), 0, dp(6))
             }
             val image = ImageView(context).apply {
                 scaleType = ImageView.ScaleType.FIT_XY
@@ -194,15 +194,13 @@ class ScreenOffSettings : InstrumentedFragment() {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             images[style] = image
-            card.addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(112)).apply {
-                setMargins(halfGap, 0, halfGap, 0)
-            })
+            card.addView(image, LinearLayout.LayoutParams(dp(46), dp(82)))
             card.addView(TextView(context).apply {
                 text = names[index]
                 setPadding(dp(4), dp(6), dp(4), 0)
-                textSize = 12f
+                textSize = 11f
                 gravity = Gravity.CENTER
-                minLines = 2
+                includeFontPadding = false
             }, LinearLayout.LayoutParams(-1, -2))
             card
         }
@@ -217,6 +215,8 @@ class ScreenOffSettings : InstrumentedFragment() {
                 if (ScreenOffShaders.isStyle(ids[index]) == rr) {
                     rows.addView(card, GridLayout.LayoutParams().apply {
                         width = 0
+                        setMargins(halfGap, halfGap, halfGap, halfGap)
+                        rowSpec = GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL)
                         columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                     })
                 }

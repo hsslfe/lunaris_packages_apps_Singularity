@@ -52,6 +52,12 @@ final class EdgeGoGuidePreference extends LayoutPreference {
         if (preview != null) { preview.stop(); preview.colors(); preview.invalidate(); }
     }
 
+    void playIfVisible() {
+        if (preview != null && preview.isShown() && ValueAnimator.areAnimatorsEnabled()) {
+            preview.play();
+        }
+    }
+
     void stop() { if (preview != null) preview.stop(); }
 
     @Override public void onBindViewHolder(PreferenceViewHolder holder) {

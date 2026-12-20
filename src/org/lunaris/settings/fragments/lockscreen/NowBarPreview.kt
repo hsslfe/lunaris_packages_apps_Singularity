@@ -52,6 +52,8 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
     private var downX = 0f
     private var downY = 0f
     private var phase = 0f
+    private var motionMs = 0L
+    private val waveEase = android.view.animation.PathInterpolator(.4f, 0f, .2f, 1f)
     private var animate = false
     private var transitionStart = 0L
     private val update = Runnable {
@@ -254,22 +256,26 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         super.onDraw(c)
         if (!active || expanded != null || width == 0 || height == 0) return
         val now = SystemClock.uptimeMillis()
-        if (playing) positionMs = (positionMs + (now - lastTick).coerceIn(0L, 200L).toInt()) % 216000
+        if (playing && previewVisible) {
+            val elapsed = (now - lastTick).coerceAtLeast(0L)
+            positionMs = ((positionMs + elapsed) % 216000).toInt()
+            if (ValueAnimator.areAnimatorsEnabled()) motionMs += elapsed
+        }
         lastTick = now
         phase = now % 60000 / 1000f
         animate = false
         val w = setting("width", 180).coerceIn(120, 420).toFloat()
         val h = setting("height", 58).coerceIn(48, 96).toFloat()
         val lift = if (mainPage) setting("raise").coerceIn(0, 40) else 0
-        val center = if (mainPage) 16f - lift / 2f else 0f
-        val extra = if (mainPage) 104f else 44f
+        val center = if (mainPage) 17f - lift / 2f else 0f
+        val extra = if (mainPage) 136f else 44f
         scale = minOf(resources.displayMetrics.density * if (mainPage) 1f else 1.12f,
-            width / (w + extra), height / (h + if (mainPage) 60f + lift else 42f))
+            width / (w + extra), height / (h + if (mainPage) 74f + lift else 42f))
         c.save()
         c.translate(width / 2f, height / 2f)
         c.scale(scale, scale)
         pill.set(-w / 2, center - h / 2, w / 2, center + h / 2)
-        if (mainPage) shortcuts(c, w / 2 + 26, center + lift, pill.top - 23)
+        if (mainPage) shortcuts(c, w / 2 + 36, center + lift, pill.top - 34)
         if (enabledDemo()) {
             val radius = h * setting("corners", 100).coerceIn(20, 100) / 200f
             surface(c, radius)
@@ -292,7 +298,11 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
                     c.drawCircle(left + 9, center + 4, 1.3f, ink(Color.WHITE))
                     label(c, hotspotLabel, left + 22, center, 13f, Color.WHITE)
                 }
-                else -> music(c, center, now)
+                else -> {
+                    val reserve = if (fx("media_progress") in 1..5 && fx("progress_opacity", 100) > 0)
+                        min(6f, 2f + fx("progress_offset") / 2f) else 0f
+                    music(c, center - reserve, now)
+                }
             }
             c.restore()
         }
@@ -306,16 +316,28 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         val cy = pill.centerY()
         val shader = shaders.getOrPut(id) {
             when {
-                titanium -> LinearGradient(0f, pill.top, 0f, pill.bottom,
-                    intArrayOf(first, Color.WHITE, end, first, 0xff647083.toInt(), end),
+                titanium -> LinearGradient(pill.left, cy, pill.right, cy,
+                    intArrayOf(first, 0xffb5b5bc.toInt(), Color.WHITE, 0xffb5b5bc.toInt(), end),
                     null, Shader.TileMode.CLAMP)
-                type == 1 -> RadialGradient(pill.width() * .17f, cy, pill.width() * .6f,
+                type == 1 -> RadialGradient(0f, cy, pill.width() * .65f,
                     first, end, Shader.TileMode.CLAMP)
                 type == 2 -> SweepGradient(0f, cy, intArrayOf(first, end, first), null)
                 else -> LinearGradient(pill.left, cy, pill.right, cy, first, end, Shader.TileMode.CLAMP)
             }
         }
-        matrix.setRotate(angle, 0f, cy)
+        // Project onto the chosen axis so a vertical gradient spans the pill height.
+        val radians = Math.toRadians(angle.toDouble())
+        val dx = cos(radians).toFloat()
+        val dy = sin(radians).toFloat()
+        when {
+            !titanium && type == 1 ->
+                matrix.setTranslate(dx * pill.width() * .2f, dy * pill.height() * .2f)
+            !titanium && type == 2 -> matrix.setRotate(angle, 0f, cy)
+            else -> {
+                matrix.setScale(abs(dx) + abs(dy) * pill.height() / pill.width(), 1f, 0f, cy)
+                matrix.postRotate(angle, 0f, cy)
+            }
+        }
         shader.setLocalMatrix(matrix)
         return shader
     }
@@ -331,7 +353,9 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         val style = contour("outline_style")
         val auto = contour("outline_auto", 1) == 1
         val start = if (auto) tint else contour("outline_start").takeUnless { it == 0 } ?: tint
-        val end = if (auto) Color.WHITE else contour("outline_end").takeUnless { it == 0 } ?: Color.WHITE
+        val end = if (auto) {
+            if (style == 4) tint else Color.WHITE
+        } else contour("outline_end").takeUnless { it == 0 } ?: Color.WHITE
         var angle = contour("outline_angle", 135).toFloat()
         if (style in 3..4 && contour("outline_animated") == 1) {
             angle += phase * contour("outline_speed", 5) * 12
@@ -409,60 +433,141 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
             c.drawRoundRect(pill, r, r, ink(alpha(a, intensity), fx("edge_width", 10) / 10f, edge))
         }
         val mode = fx("media_progress")
-        if (mode != 0) progress(c, mode, r)
+        if (mode in 1..5) {
+            val edgeWidth = if (fx("edge_gradient") != 0) fx("edge_width", 10) / 10f else 0f
+            progress(c, mode, r, max(stroke, edgeWidth))
+        }
     }
 
-    private fun progress(c: Canvas, mode: Int, r: Float) {
-        val thickness = fx("progress_width", 15) / 10f
-        val color = if (fx("progress_custom") == 1) fx("progress_color", accent) else accent
+    private fun progress(c: Canvas, mode: Int, r: Float, rim: Float) {
+        val thickness = fx("progress_width", 15).coerceIn(5, 35) / 10f
         val opacity = fx("progress_opacity", 100) / 100f
-        val moving = playing && fx("progress_animate", 1) != 0 && mode in intArrayOf(2, 4, 5)
-        val t = if (moving) phase * 6 else 0f
+        if (opacity <= 0f) return
+        val custom = fx("progress_custom") == 1
+        val color = if (custom) fx("progress_color", accent) else 0xffffad91.toInt()
+        val end = if (custom) com.android.internal.graphics.ColorUtils.blendARGB(
+            color, Color.WHITE, .35f) else accent
+        val glow = fx("progress_glow") == 1
+        val moving = playing && fx("progress_animate", 1) != 0 && mode in 2..5 && mode != 3 &&
+            ValueAnimator.areAnimatorsEnabled()
         animate = animate || moving
-        if (playing && !animate && previewVisible) postInvalidateDelayed(250L)
-        val brush = if (mode >= 4) gradient("progress", color, 0xffffad91.toInt(), 0f) else null
-        val n = pill.width().toInt()
-        val fraction = positionMs / 216000f
-        val inset = fx("progress_offset") + thickness / 2
-        path.rewind()
-        for (i in 0..n) {
-            val x = pill.left + i
-            val dx = max(0f, abs(x) - pill.right + r)
-            val y = pill.bottom - inset - r + sqrt(max(0f, r * r - dx * dx))
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        if (playing && previewVisible && (!animate || !ValueAnimator.areAnimatorsEnabled())) {
+            postInvalidateDelayed(250L)
         }
-        c.drawPath(path, ink(alpha(color, .22f * opacity), thickness))
-        path.rewind()
-        for (i in 0..(n * fraction).toInt()) {
-            val x = pill.left + i
+        val tau = (2 * PI).toFloat()
+        val t = if (moving) (motionMs % 2200L) * tau / 1100f else 0f
+        val fraction = (positionMs / 216000f).coerceIn(0f, 1f)
+        val inset = (thickness + rim) / 2 + 1f + (if (glow) 1.5f else 0f)
+        // Reserve space for rounded caps even when the pill corners are almost square.
+        val half = pill.width() / 2 - max(r * .30f + thickness, inset + 1f)
+        val length = half * 2
+        val radius = max(0f, r - inset)
+        val offset = fx("progress_offset").coerceIn(0, 12).toFloat()
+        fun bottom(x: Float): Float {
             val dx = max(0f, abs(x) - pill.right + r)
-            val y = pill.bottom - inset - r + sqrt(max(0f, r * r - dx * dx))
-            val wave = if (mode == 2 || mode == 4) sin(i * .38f - t) * 1.8f else 0f
-            when {
-                mode == 5 -> if (i % 4 == 0) {
-                    path.moveTo(x, y)
-                    path.lineTo(x, y - 2 - 4 * abs(sin(i * .2f + t)))
+            return pill.bottom - inset - offset - radius + sqrt(max(0f, radius * radius - dx * dx))
+        }
+        val brush = if (mode >= 4) gradient("progress", color, end, 0f) else null
+        fun draw(active: Boolean, width: Float = thickness) {
+            if (active && glow) c.drawPath(path, ink(alpha(color, .2f * opacity), width + 3, brush))
+            val paint = if (active) ink(alpha(color, opacity), width, brush)
+                else ink(alpha(Color.WHITE, .25f * opacity), width)
+            c.drawPath(path, paint)
+        }
+        fun line(from: Float, to: Float, active: Boolean) {
+            if (to <= from) return
+            path.rewind()
+            val samples = ceil((to - from) * 80).toInt().coerceAtLeast(1)
+            for (i in 0..samples) {
+                val f = from + (to - from) * i / samples
+                val x = length * f - half
+                val lift = if (active && mode == 2) (1 + sin(f * 4 * tau - t)) * 1.15f else 0f
+                val y = bottom(x) - lift
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            draw(active)
+        }
+        when (mode) {
+            3 -> {
+                val count = (length / 10).toInt().coerceIn(6, 30)
+                for (i in 0 until count) {
+                    val from = (i + .16f) / count
+                    val to = (i + .84f) / count
+                    line(from, to, false)
+                    line(from, min(to, fraction), true)
                 }
-                i == 0 || mode == 3 && i % 9 < 3 -> path.moveTo(x, y + wave)
-                else -> path.lineTo(x, y + wave)
+            }
+            5 -> {
+                val count = (length / 4).toInt().coerceIn(12, 64)
+                for (i in 0 until count) {
+                    val f = (i + .5f) / count
+                    val x = length * f - half
+                    val y = bottom(x)
+                    val level = abs(sin(i * 1.37f + t) * cos(i * .29f - t * .5f))
+                    path.rewind()
+                    path.moveTo(x, y)
+                    path.lineTo(x, y - 1.5f - 3 * level)
+                    draw(f <= fraction, min(thickness, length / count * .55f))
+                }
+            }
+            else -> {
+                line(0f, 1f, false)
+                if (mode == 4 && playing && fraction > 0f) {
+                    // Match the three tapered layers of SystemUI's compact gradient wave.
+                    val played = length * fraction
+                    val steps = ceil(played).toInt().coerceAtLeast(1)
+                    val height = min(5.5f, pill.height() * .1f)
+                    val phase = if (moving) (motionMs % 46542L) * 10 * tau / 46542f else 0f
+                    val taper = min(19.2f, played / 2)
+                    for (layer in 0..2) {
+                        path.rewind()
+                        for (i in 0..steps) {
+                            val d = played * i / steps
+                            val x = d - half
+                            val edge = (min(d, played - d) / taper).coerceIn(0f, 1f)
+                            val envelope = edge * edge * (3 - 2 * edge)
+                            val pos = d * tau / ((128 + layer * 26) * .48f)
+                            val crest = (cos(pos - phase + layer * 1.9f) + 1) / 2
+                            val variation = .88f + .12f * sin(pos * .47f + layer + phase * .3f)
+                            val lift = (.55f + .45f * crest) * variation * envelope *
+                                height * (1 - layer * .22f)
+                            val y = bottom(x) - thickness / 2 - lift
+                            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                        }
+                        for (i in steps downTo 0) {
+                            val x = played * i / steps - half
+                            path.lineTo(x, bottom(x) - thickness / 2)
+                        }
+                        path.close()
+                        c.drawPath(path, ink(alpha(color, opacity * (.80f + layer * .08f)), shader = brush))
+                    }
+                }
+                line(0f, fraction, true)
             }
         }
-        if (fx("progress_glow") == 1) c.drawPath(path, ink(alpha(color, .25f * opacity), thickness + 4, brush))
-        c.drawPath(path, ink(alpha(color, opacity), thickness, brush))
     }
 
     private fun shortcuts(c: Canvas, x: Float, y: Float, top: Float) {
         val white = Color.WHITE
+        c.save()
+        c.scale(1.32f, 1.32f, 0f, top)
         c.drawRoundRect(-6f, top + 6, 6f, top + 15, 2f, 2f, ink(white))
         c.drawArc(-4f, top, 4f, top + 12, 180f, 180f, false, ink(white, 2f))
+        c.restore()
+        c.save()
+        c.scale(1.28f, 1.28f, -x, y)
         c.drawRoundRect(-x - 10, y - 7, -x + 10, y + 7, 2f, 2f, ink(white))
         c.drawRect(-x - 5, y - 9, -x + 5, y - 6, paint)
         c.drawCircle(-x, y, 5f, ink(Color.BLACK))
         c.drawCircle(-x, y, 3f, ink(white))
+        c.restore()
+        c.save()
+        c.scale(1.24f, 1.24f, x, y)
         c.drawRoundRect(x - 4, y - 4, x + 4, y + 10, 2f, 2f, paint)
         c.drawRect(x - 6, y - 10, x + 6, y - 7, paint)
         c.drawRect(x - 6, y - 6, x + 6, y - 3, paint)
         c.drawCircle(x, y + 5, 1.4f, ink(Color.BLACK))
+        c.restore()
     }
 
     private fun music(c: Canvas, y: Float, now: Long) {
@@ -470,14 +575,16 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         val buttons = setting("buttons", 1)
         val wave = setting("wave") != 0
         var right = pill.right - 9
-        if (wave) {
-            animate = animate || playing
-            for (i in 0..3) {
-                val a = if (playing) 3 + 6 * abs(sin(phase * 8 + i)) else 2f
-                c.drawLine(right, y - a, right, y + a, ink(Color.WHITE, 1.7f))
+        if (wave && playing) {
+            animate = true
+            val beat = 1f - abs((motionMs % 840L) / 420f - 1f)
+            val amp = .4f + .6f * waveEase.getInterpolation(beat)
+            for (i in 3 downTo 1) {
+                val half = (8f + i * 5f * amp) / 2f
+                c.drawRoundRect(right - 1, y - half, right + 1, y + half, 1f, 1f, ink(Color.WHITE))
                 right -= 3
             }
-            right -= 3
+            right -= 4
         }
         if (buttons != 2) {
             val mid = right - if (buttons == 0) 31 else 12
@@ -499,7 +606,7 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         }
         var left = pill.left + 7
         if (art != 3) {
-            val size = min(pill.height() - 14, min(48f, (right - left) * .48f))
+            val size = min(pill.height() - 14 - (pill.centerY() - y), min(48f, (right - left) * .48f))
             val radius = when (art) { 0 -> size / 2; 1 -> size / 5; else -> 0f }
             val top = y - size / 2
             c.save()

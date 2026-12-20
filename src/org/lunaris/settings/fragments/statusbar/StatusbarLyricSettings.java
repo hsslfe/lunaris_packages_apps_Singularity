@@ -17,6 +17,12 @@
 package org.lunaris.settings.fragments.statusbar;
 
 import android.os.Bundle;
+import android.os.UserHandle;
+import android.provider.Settings;
+import android.widget.Toast;
+
+import androidx.preference.EditTextPreference;
+import androidx.preference.ListPreference;
 
 import androidx.preference.Preference;
 
@@ -31,6 +37,44 @@ public class StatusbarLyricSettings extends SettingsPreferenceFragment {
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
         addPreferencesFromResource(R.xml.status_bar_lyric_settings);
+        final ListPreference sources = findPreference("status_bar_lyric_sources");
+        final EditTextPreference custom = findPreference("status_bar_lyric_custom_sources");
+        if (sources != null && custom != null) {
+            custom.setText(Settings.Secure.getStringForUser(getContentResolver(),
+                    custom.getKey(), UserHandle.USER_CURRENT));
+            custom.setVisible("custom".equals(sources.getValue()));
+            sources.setOnPreferenceChangeListener((preference, value) -> {
+                custom.setVisible("custom".equals(value));
+                return true;
+            });
+            custom.setOnPreferenceChangeListener((preference, value) -> {
+                final String input = String.valueOf(value).trim();
+                if (!validSources(input)) {
+                    Toast.makeText(requireContext(), R.string.shared_lyric_invalid_sources,
+                            Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+                return Settings.Secure.putStringForUser(getContentResolver(), custom.getKey(),
+                        input, UserHandle.USER_CURRENT);
+            });
+        }
+    }
+
+    private static boolean validSources(String input) {
+        if (input.isEmpty()) return true;
+        String[] endpoints = input.split(";", -1);
+        if (endpoints.length > 4) return false;
+        for (String endpoint : endpoints) {
+            try {
+                java.net.URI uri = new java.net.URI(endpoint.trim());
+                if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+                        || uri.getUserInfo() != null || uri.getQuery() != null
+                        || uri.getFragment() != null) return false;
+            } catch (java.net.URISyntaxException e) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override

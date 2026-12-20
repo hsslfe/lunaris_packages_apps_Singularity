@@ -59,6 +59,15 @@ class DynamicBar : SettingsPreferenceFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The removed status-bar Default (0) maps to Album Art (1). Keep the
+        // persisted IDs of Album Art, OneUI and COS intact; never migrate lockscreen.
+        if (!isLockscreen) {
+            val key = "ax_dynamic_bar_media_player_style"
+            val style = Settings.System.getIntForUser(resolver, key, 1, UserHandle.USER_CURRENT)
+            if (style !in 1..3) {
+                Settings.System.putIntForUser(resolver, key, 1, UserHandle.USER_CURRENT)
+            }
+        }
         addPreferencesFromResource(
             if (isLockscreen) R.xml.dynamic_bar_lockscreen else R.xml.dynamic_bar
         )

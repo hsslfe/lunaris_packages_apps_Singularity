@@ -17,7 +17,6 @@ package org.lunaris.settings.fragments.lockscreen;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.os.SystemProperties;
 import android.os.UserHandle;
 import android.provider.Settings;
 
@@ -61,6 +60,7 @@ public class LockScreen extends SettingsPreferenceFragment
     private static final String KEY_MUSIC_PILL = LockscreenBarSettings.MUSIC_PILL;
     private static final String KEY_DYNAMIC_BAR = LockscreenBarSettings.DYNAMIC_BAR;
     private static final String KEY_MEDIA_ARTWORK_GRADIENT = "lockscreen_media_artwork_gradient";
+    private static final String KEY_MEDIA_PLAYER_APPEARANCE = "lockscreen_media_player_appearance";
     private static final String KEY_COLOROS_DIM = "ax_dynamic_bar_keyguard_coloros_dim";
     private static final String KEY_COLOROS_DIM_AMOUNT = "ax_dynamic_bar_keyguard_coloros_dim_amount";
 
@@ -78,7 +78,6 @@ public class LockScreen extends SettingsPreferenceFragment
     private SwitchPreferenceCompat mMusicPill;
     private SystemSettingPrimarySwitchPreference mNowBar;
     private SecureSettingPrimarySwitchPreference mDynamicBar;
-    private SwitchPreferenceCompat mMediaArtworkGradient;
     private SwitchPreferenceCompat mColorOsDim;
     private SecureSettingSeekBarPreference mColorOsDimAmount;
 
@@ -86,6 +85,14 @@ public class LockScreen extends SettingsPreferenceFragment
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Preserve the old artwork-gradient selection when upgrading to the appearance list.
+        if (Settings.System.getIntForUser(getContentResolver(), KEY_MEDIA_PLAYER_APPEARANCE,
+                -1, UserHandle.USER_CURRENT) == -1) {
+            final int appearance = Settings.System.getIntForUser(getContentResolver(),
+                    KEY_MEDIA_ARTWORK_GRADIENT, 0, UserHandle.USER_CURRENT) != 0 ? 2 : 0;
+            Settings.System.putIntForUser(getContentResolver(), KEY_MEDIA_PLAYER_APPEARANCE,
+                    appearance, UserHandle.USER_CURRENT);
+        }
         addPreferencesFromResource(R.xml.lunaris_settings_lock_screen);
         final Context context = getContext();
 
@@ -134,7 +141,6 @@ public class LockScreen extends SettingsPreferenceFragment
             mMusicPill.setOnPreferenceChangeListener(this);
         }
 
-        mMediaArtworkGradient = findPreference(KEY_MEDIA_ARTWORK_GRADIENT);
 
         mColorOsDim = findPreference(KEY_COLOROS_DIM);
         mColorOsDimAmount = findPreference(KEY_COLOROS_DIM_AMOUNT);
@@ -214,10 +220,6 @@ public class LockScreen extends SettingsPreferenceFragment
     @Override
     public void onResume() {
         super.onResume();
-        if (mMediaArtworkGradient != null) {
-            mMediaArtworkGradient.setChecked(Settings.System.getIntForUser(getContentResolver(),
-                    KEY_MEDIA_ARTWORK_GRADIENT, 0, UserHandle.USER_CURRENT) != 0);
-        }
         LockscreenBarSettings.resolveConflict(getContentResolver());
         if (mNowBar != null) {
             mNowBar.loadValue();

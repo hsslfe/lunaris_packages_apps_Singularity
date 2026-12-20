@@ -1,0 +1,8 @@
+<resources>
+    <string name="seek_preview_play">Play preview</string>
+    <string name="seek_preview_pause">Pause preview</string>
+    <string name="seek_preview_like">Like preview</string>
+    <string name="seek_preview_shuffle">Shuffle preview</string>
+    <string name="seek_preview_back">Back 15 seconds</string>
+    <string name="seek_preview_forward">Forward 15 seconds</string>
+</resources>

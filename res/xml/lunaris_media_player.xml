@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory
+        android:key="player_styles"
+        android:title="@string/lunaris_player_style" />
+    <PreferenceCategory
+        android:key="player_backgrounds"
+        android:title="@string/nowplaying_appearance_title" />
+</PreferenceScreen>

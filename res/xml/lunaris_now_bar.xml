@@ -145,6 +145,12 @@
             android:key="now_bar_wave"
             android:title="@string/now_bar_wave"
             android:defaultValue="false" />
+        <org.lunaris.settings.media.MediaSeekBarPreference
+            android:key="now_bar_media_seekbar_style"
+            android:title="@string/media_seekbar_style_title"
+            android:fragment="org.lunaris.settings.media.MediaSeekBarSettings">
+            <extra android:name="style_setting" android:value="now_bar_media_seekbar_style" />
+        </org.lunaris.settings.media.MediaSeekBarPreference>
     </PreferenceCategory>
 
 

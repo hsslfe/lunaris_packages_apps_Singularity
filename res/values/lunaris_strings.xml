@@ -1972,7 +1972,7 @@
     <!-- Squiggle animation for media notification -->
     <string name="media_category_title">Media player</string>
     <string name="media_squiggle_animation_title">Squiggle animation</string>
-    <string name="media_squiggle_animation_summary">Show seekbar squiggle animation in media panel when playing media</string>
+    <string name="media_squiggle_animation_summary">Use the selected seekbar style during playback. Turn off for a straight seekbar.</string>
 
     <!-- Vbmeta hash attestation -->
     <string name="vbmeta_attestation_title">Autofix VBMeta detection</string>
@@ -3301,6 +3301,11 @@
     <string name="notification_expand_first_summary">Automatically expand the first eligible notification in the shade</string>
     <string name="lockscreen_media_artwork_gradient_title">Album art gradient</string>
     <string name="lockscreen_media_artwork_gradient_summary">Use colors from the current album cover for all lockscreen music player styles in light and dark mode</string>
+    <string name="media_player_appearance_title">Media player appearance</string>
+    <string name="media_player_appearance_album_image">Album image</string>
+    <string name="media_player_appearance_blurred_image">Blurred album image</string>
+    <string name="media_player_appearance_solid">Solid color</string>
+    <string name="media_player_appearance_solid_gradient">Solid gradient</string>
     <string name="lock_sound_follow_media">Use media volume</string>
     <string name="lock_sound_follow_media_summary">Turn off to set separate lock and unlock levels relative to system volume</string>
     <string name="lock_sound_volume">Lock volume</string>

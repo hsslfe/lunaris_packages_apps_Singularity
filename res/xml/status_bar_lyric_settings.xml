@@ -31,4 +31,56 @@
         android:summary="@string/disguise_props_for_music_app_summary"
         android:dependency="status_bar_show_lyric"
         android:defaultValue="false"/>
+    <PreferenceCategory
+        android:key="shared_lyric_customization"
+        android:title="@string/shared_lyric_customization_title">
+
+        <org.lunaris.settings.preferences.SecureSettingListPreference
+            android:key="status_bar_lyric_sources"
+            android:title="@string/shared_lyric_source_title"
+            android:entries="@array/shared_lyric_source_entries"
+            android:entryValues="@array/shared_lyric_source_values"
+            android:defaultValue="lrclib" />
+
+        <EditTextPreference
+            android:key="status_bar_lyric_custom_sources"
+            android:title="@string/shared_lyric_custom_sources_title"
+            android:summary="@string/shared_lyric_custom_sources_summary"
+            android:dialogMessage="@string/shared_lyric_custom_sources_summary"
+            android:persistent="false" />
+
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="status_bar_lyric_word_timing"
+            android:title="@string/shared_lyric_word_timing_title"
+            android:summary="@string/shared_lyric_word_timing_summary"
+            android:defaultValue="false" />
+
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="status_bar_lyric_show_translation"
+            android:title="@string/shared_lyric_translation_title"
+            android:summary="@string/shared_lyric_translation_summary"
+            android:defaultValue="false" />
+
+        <org.lunaris.settings.preferences.SecureSettingListPreference
+            android:key="status_bar_lyric_translation_target"
+            android:title="@string/shared_lyric_language_title"
+            android:entries="@array/shared_lyric_language_entries"
+            android:entryValues="@array/shared_lyric_language_values"
+            android:defaultValue="system"
+            android:dependency="status_bar_lyric_show_translation" />
+
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="status_bar_lyric_translation_online"
+            android:title="@string/shared_lyric_online_title"
+            android:summary="@string/shared_lyric_online_summary"
+            android:defaultValue="false"
+            android:dependency="status_bar_lyric_show_translation" />
+
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="status_bar_lyric_translation_wifi_only"
+            android:title="@string/shared_lyric_wifi_title"
+            android:summary="@string/shared_lyric_wifi_summary"
+            android:defaultValue="true"
+            android:dependency="status_bar_lyric_show_translation" />
+    </PreferenceCategory>
 </PreferenceScreen>

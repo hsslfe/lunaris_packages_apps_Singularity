@@ -1,0 +1,7 @@
+<resources>
+    <string name="lunaris_media_player_title">Media player</string>
+    <string name="lunaris_player_style">Player style</string>
+    <string name="lunaris_player_summary">%1$s · %2$s</string>
+    <string name="lunaris_player_output">Audio output</string>
+    <string name="lunaris_player_device">This phone</string>
+</resources>

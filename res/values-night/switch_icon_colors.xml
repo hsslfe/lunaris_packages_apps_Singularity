@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only the inset fill is translucent. Keep the icon and label at full contrast. -->
+    <color name="switch_icon_inset">#4D000000</color>
+</resources>

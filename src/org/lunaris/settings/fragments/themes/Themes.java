@@ -26,6 +26,7 @@ import android.provider.Settings;
 import android.text.TextUtils;
 
 import androidx.preference.ListPreference;
+import org.lunaris.settings.preferences.SystemSettingListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 import androidx.preference.Preference.OnPreferenceChangeListener;
@@ -38,6 +39,7 @@ import com.android.settingslib.search.SearchIndexable;
 
 import org.lunaris.settings.fragments.themes.SmartPixels;
 import org.lunaris.settings.utils.SystemUtils;
+import org.lunaris.settings.utils.SwitchThumbIconManager;
 import org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference;
 import org.lunaris.settings.preferences.SystemSettingListPreference;
 import org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference;
@@ -61,6 +63,7 @@ public class Themes extends SettingsPreferenceFragment implements
     private static final String KEY_FORCE_FULL_SCREEN = "display_cutout_force_fullscreen_settings";
     private static final String KEY_VOLUME_DIALOG_TYPE = "volume_dialog_type";
     private static final String KEY_QUICKSWITCH = "quickswitch";
+    private static final String KEY_SWITCH_ICON = "switch_icon";
     private static final String KEY_SHOW_VOLUME_PERCENTAGE = "show_volume_percentage";
     private static final String KEY_AXION_VOLUME_STYLE = "compose_volume_style";
     private static final String KEY_UNLOCK_ANIMATION = "lockscreen_unlock_animation";
@@ -86,8 +89,6 @@ public class Themes extends SettingsPreferenceFragment implements
     private SystemSettingListPreference mUnlockAnimation;
     private Preference mUnlockEffectHfr;
     private Preference mWaterRippleFullscreen;
-    private SystemSettingListPreference mChargingRippleShape;
-    private Preference mChargingDynamicColor;
     private ThemeUtils mThemeUtils;
 
     @Override
@@ -134,19 +135,13 @@ public class Themes extends SettingsPreferenceFragment implements
             mUnlockAnimation.setOnPreferenceChangeListener(this);
         }
         updateUnlockRelatedVisibility(unlockAnimation);
-
-        mChargingRippleShape = findPreference(KEY_CHARGING_RIPPLE_SHAPE);
-        mChargingDynamicColor = findPreference(KEY_CHARGING_DYNAMIC_COLOR);
-        if (mChargingRippleShape != null) {
-            mChargingRippleShape.setOnPreferenceChangeListener(this);
-            updateChargingRelatedVisibility(
-                    mChargingRippleShape.getIntValue(CHARGING_RIPPLE_SHAPE_RING_GLOW));
-        }
+        updateSwitchIconSummary();
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        updateSwitchIconSummary();
         for (String key : new String[] {
                 "edge_aurora_enabled", "edge_light_enabled" }) {
             SystemSettingPrimarySwitchPreference preference = findPreference(key);
@@ -166,6 +161,13 @@ public class Themes extends SettingsPreferenceFragment implements
         updateUnlockRelatedVisibility(unlockAnimation);
     }
 
+    private void updateSwitchIconSummary() {
+        Preference preference = findPreference(KEY_SWITCH_ICON);
+        if (preference != null && getContext() != null) {
+            preference.setSummary(SwitchThumbIconManager.INSTANCE.getChoiceLabel(getContext()));
+        }
+    }
+
     private int getCurrentUnlockAnimation() {
         final ContentResolver resolver = getContext().getContentResolver();
         final int legacy = Settings.System.getIntForUser(resolver,
@@ -181,13 +183,6 @@ public class Themes extends SettingsPreferenceFragment implements
         }
         if (mWaterRippleFullscreen != null) {
             mWaterRippleFullscreen.setVisible(style == 1);
-        }
-    }
-
-    private void updateChargingRelatedVisibility(int shape) {
-        if (mChargingDynamicColor != null) {
-            mChargingDynamicColor.setVisible(shape != CHARGING_RIPPLE_SHAPE_GLOW
-                    && shape != CHARGING_RIPPLE_SHAPE_RING_GLOW);
         }
     }
 
@@ -218,9 +213,6 @@ public class Themes extends SettingsPreferenceFragment implements
 
         if (preference == mUnlockAnimation) {
             updateUnlockRelatedVisibility(Integer.parseInt((String) newValue));
-            return true;
-        } else if (preference == mChargingRippleShape) {
-            updateChargingRelatedVisibility(Integer.parseInt((String) newValue));
             return true;
         } else if (preference == mVolumeDialogType) {
             SystemUtils.showSystemUiRestartDialog(getActivity());

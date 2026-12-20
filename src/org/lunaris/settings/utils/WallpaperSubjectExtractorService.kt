@@ -176,9 +176,11 @@ class WallpaperSubjectExtractorService : Service() {
         }
 
         val wm = WallpaperManager.getInstance(this)
-        val isLive = wm.wallpaperInfo != null
+        val which = if (wm.getWallpaperId(WallpaperManager.FLAG_LOCK) > 0)
+            WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM
+        val isLive = wm.getWallpaperInfo(which) != null
 
-        val wallpaperBitmap = loadWallpaperBitmap(wm, isLive)
+        val wallpaperBitmap = loadWallpaperBitmap(wm, which, isLive)
         if (wallpaperBitmap == null) {
             Log.e(TAG, "loadWallpaperBitmap returned null — cannot extract")
             return
@@ -273,21 +275,22 @@ class WallpaperSubjectExtractorService : Service() {
         }
     }
 
-    private fun loadWallpaperBitmap(wm: WallpaperManager, isLive: Boolean): Bitmap? {
+    private fun loadWallpaperBitmap(wm: WallpaperManager, which: Int, isLive: Boolean): Bitmap? {
         if (isLive) {
             loadFromDeStorage()?.let { return it }
         }
 
         try {
-            val pfd = wm.getWallpaperFile(WallpaperManager.FLAG_LOCK)
-            if (pfd != null) {
-                val bmp = BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor)
-                pfd.close()
-                if (bmp != null) return bmp
+            wm.getWallpaperFile(which)?.use { pfd ->
+                BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor)?.let { return it }
             }
         } catch (e: Exception) {
             Log.w(TAG, "Lock wallpaper load failed", e)
         }
+
+        // The system drawable belongs to Home. A separate lock wallpaper must supply
+        // its own pixels, otherwise its extracted subject would have a different crop.
+        if (which == WallpaperManager.FLAG_LOCK) return null
 
         try {
             val drawable = wm.drawable

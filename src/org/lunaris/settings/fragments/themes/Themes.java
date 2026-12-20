@@ -29,7 +29,6 @@ import androidx.preference.ListPreference;
 import org.lunaris.settings.preferences.SystemSettingListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
-import androidx.preference.Preference.OnPreferenceChangeListener;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
@@ -38,13 +37,10 @@ import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
 import org.lunaris.settings.fragments.themes.SmartPixels;
-import org.lunaris.settings.utils.SystemUtils;
 import org.lunaris.settings.utils.SwitchThumbIconManager;
 import org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference;
-import org.lunaris.settings.preferences.SystemSettingListPreference;
 import org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference;
 import org.lunaris.settings.preferences.SystemPropertySwitchPreference;
-import org.lunaris.settings.preferences.SystemSettingSwitchPreference;
 import org.lunaris.settings.preferences.SystemSettingSeekBarPreference;
 import org.lunaris.settings.preferences.SoundPickerPreference;
 
@@ -57,8 +53,7 @@ import com.android.internal.util.lunaris.SystemRestartUtils;
 import java.util.List;
 
 @SearchIndexable
-public class Themes extends SettingsPreferenceFragment implements
-        Preference.OnPreferenceChangeListener {
+public class Themes extends SettingsPreferenceFragment {
 
     public static final String TAG = "UserInterface";
 
@@ -68,8 +63,6 @@ public class Themes extends SettingsPreferenceFragment implements
     private static final String KEY_SWITCH_ICON = "switch_icon";
     private static final String KEY_ONEUI_HEADER = "oneui_collapsing_toolbar";
     private static final String KEY_ONEUI_HEADER_HEIGHT = "oneui_collapsing_toolbar_height_percent";
-    private static final String KEY_SHOW_VOLUME_PERCENTAGE = "show_volume_percentage";
-    private static final String KEY_AXION_VOLUME_STYLE = "compose_volume_style";
     private static final String KEY_UNLOCK_ANIMATION = "lockscreen_unlock_animation";
     private static final String KEY_LOCK_SOUND = "lock_sound";
     private static final String KEY_UNLOCK_SOUND = "unlock_sound";
@@ -81,15 +74,9 @@ public class Themes extends SettingsPreferenceFragment implements
     private static final int CHARGING_RIPPLE_SHAPE_RING_GLOW = 4;
 
     private static final int VOLUME_TYPE_AXION = 0;
-    private static final int VOLUME_TYPE_REDESIGNED = 1;
-    private static final int VOLUME_TYPE_STOCK = 2;
 
     private Preference mShowCutoutForce;
     private Preference mQuickSwitch;
-    private SystemSettingListPreference mVolumeDialogType;
-    private SystemSettingSwitchPreference mCompactVolumePill;
-    private SystemSettingListPreference mAxionVolumeStyle;
-    private SystemSettingSwitchPreference mShowVolumePercentage;
     private ThemeUtils mThemeUtils;
     private SoundPickerPreference mLockSound;
     private SoundPickerPreference mUnlockSound;
@@ -151,23 +138,18 @@ public class Themes extends SettingsPreferenceFragment implements
         if (!withGoogleApps)
             prefScreen.removePreference(mQuickSwitch);
 
-        mVolumeDialogType = findPreference(KEY_VOLUME_DIALOG_TYPE);
-        if (mVolumeDialogType != null) {
-            mVolumeDialogType.setOnPreferenceChangeListener(this);
-        }
-
-        mCompactVolumePill = findPreference("compose_volume_compact_pill");
-        mAxionVolumeStyle = findPreference(KEY_AXION_VOLUME_STYLE);
-        mShowVolumePercentage = findPreference(KEY_SHOW_VOLUME_PERCENTAGE);
-
-        updateVolumeRelatedVisibility(getCurrentVolumeDialogType());
-
         updateSwitchIconSummary();
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        Preference volume = findPreference(KEY_VOLUME_DIALOG_TYPE);
+        if (volume != null) {
+            int type = getCurrentVolumeDialogType();
+            CharSequence[] names = getResources().getTextArray(R.array.volume_dialog_type_entries);
+            volume.setSummary(names[type >= 0 && type < names.length ? type : 0]);
+        }
         Preference transitions = findPreference("system_animation_style");
         if (transitions != null) {
             int style = Settings.System.getIntForUser(getContentResolver(),
@@ -240,33 +222,6 @@ public class Themes extends SettingsPreferenceFragment implements
                 KEY_VOLUME_DIALOG_TYPE,
                 VOLUME_TYPE_AXION,
                 UserHandle.USER_CURRENT);
-    }
-
-    private void updateVolumeRelatedVisibility(int type) {
-        if (mCompactVolumePill != null) {
-            mCompactVolumePill.setVisible(type == VOLUME_TYPE_AXION);
-        }
-        if (mAxionVolumeStyle != null) {
-            mAxionVolumeStyle.setVisible(type == VOLUME_TYPE_AXION);
-        }
-        if (mShowVolumePercentage != null) {
-            mShowVolumePercentage.setVisible(type == VOLUME_TYPE_REDESIGNED);
-        }
-    }
-
-    @Override
-    public boolean onPreferenceChange(Preference preference, Object newValue) {
-        final Context context = getContext();
-        final ContentResolver resolver = context.getContentResolver();
-
-        if (preference == mVolumeDialogType) {
-            SystemUtils.showSystemUiRestartDialog(getActivity());
-            int val = Integer.parseInt((String) newValue);
-            updateVolumeRelatedVisibility(val);
-            return true;
-        }
-        
-        return false;
     }
 
     @Override

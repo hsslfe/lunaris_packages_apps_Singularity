@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="volume_preview_normal">Normal</string>
+    <string name="volume_preview_expanded">Expanded</string>
+    <!-- Short sample labels inside the miniature panel. -->
+    <string-array name="volume_preview_labels">
+        <item>Media</item>
+        <item>Call</item>
+        <item>Ring</item>
+        <item>Notification</item>
+        <item>Alarm</item>
+        <item>Sound settings</item>
+        <item>Done</item>
+        <item>This phone</item>
+        <item>Settings</item>
+    </string-array>
+</resources>

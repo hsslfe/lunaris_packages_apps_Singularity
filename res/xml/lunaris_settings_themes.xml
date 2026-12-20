@@ -171,34 +171,10 @@
         android:key="volume_category"
         android:title="@string/volume_category">
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <Preference
             android:key="volume_dialog_type"
             android:title="@string/volume_dialog_type_title"
-            android:summary="%s"
-            android:entries="@array/volume_dialog_type_entries"
-            android:entryValues="@array/volume_dialog_type_values"
-            android:defaultValue="0" />
-
-        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
-            android:key="show_volume_percentage"
-            android:title="@string/show_volume_percentage_title"
-            android:summary="@string/show_volume_percentage_summary"
-            android:defaultValue="false" />
-
-        <org.lunaris.settings.preferences.SystemSettingListPreference
-            android:key="compose_volume_style"
-            android:title="@string/compose_volume_style_title"
-            android:summary="%s"
-            android:entries="@array/compose_volume_style_entries"
-            android:entryValues="@array/compose_volume_style_values"
-            android:defaultValue="2" />
-
-        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
-            android:key="compose_volume_compact_pill"
-            android:title="@string/compose_volume_compact_pill_title"
-            android:summary="@string/compose_volume_compact_pill_summary"
-            android:defaultValue="false" />
-
+            android:fragment="org.lunaris.settings.fragments.themes.VolumeStyleSettings" />
     </PreferenceCategory>
 
     <PreferenceCategory

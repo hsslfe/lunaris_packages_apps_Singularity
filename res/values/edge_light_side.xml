@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Lunaris AOSP
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="edge_light_side_title">Edge Light side</string>
+    <string name="edge_light_side_both">Both sides (Default)</string>
+    <string name="edge_light_side_left">Left only</string>
+    <string name="edge_light_side_right">Right only</string>
+
+    <string-array name="edge_light_side_entries" translatable="false">
+        <item>@string/edge_light_side_both</item>
+        <item>@string/edge_light_side_left</item>
+        <item>@string/edge_light_side_right</item>
+    </string-array>
+    <string-array name="edge_light_side_values" translatable="false">
+        <item>both</item>
+        <item>left</item>
+        <item>right</item>
+    </string-array>
+</resources>

@@ -153,6 +153,13 @@ public class PowerMenuActions extends SettingsPreferenceFragment {
     @Override
     public void onResume() {
         super.onResume();
+        Preference style = findPreference("power_menu_compose_style");
+        if (style != null) {
+            int value = Settings.Secure.getIntForUser(getContentResolver(),
+                    "power_menu_compose_style", 1, UserHandle.USER_CURRENT);
+            CharSequence[] names = getResources().getTextArray(R.array.power_menu_compose_style_entries);
+            style.setSummary(names[value >= 0 && value < names.length ? value : 1]);
+        }
         updatePreferences();
     }
 

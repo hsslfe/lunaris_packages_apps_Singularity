@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+        android:key="lunaris_power_menu_animations"
+        android:title="@string/lunaris_power_menu_animations"
+        android:summary="@string/lunaris_power_menu_animations_summary"
+        android:defaultValue="true" />
+
+    <PreferenceCategory app:layout="@layout/preview_group_header"
+        android:key="power_menu_styles" />
+</PreferenceScreen>

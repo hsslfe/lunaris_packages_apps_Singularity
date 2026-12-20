@@ -24,12 +24,12 @@ class MediaSeekBarSettings : SettingsPreferenceFragment() {
     private var position = 84_000
     private var playing = true
 
-    // Only allow the six known System settings, even for an externally supplied bundle.
+    // Only allow the known System settings, even for an externally supplied bundle.
     private val setting by lazy {
         when (val key = arguments?.getString("style_setting")) {
             MediaSeekBarStyle.QS_SETTING, MediaSeekBarStyle.LOCKSCREEN_SETTING,
             MediaSeekBarStyle.ISLAND_SETTING, MediaSeekBarStyle.DYNAMIC_SETTING,
-            MediaSeekBarStyle.NOW_PLAYING_SETTING -> requireNotNull(key)
+            MediaSeekBarStyle.NOW_PLAYING_SETTING, MediaSeekBarStyle.NOW_BAR_SETTING -> requireNotNull(key)
             else -> MediaSeekBarStyle.NOTIFICATION_SETTING
         }
     }

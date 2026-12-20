@@ -18,6 +18,7 @@ import android.os.Looper;
 import android.os.SystemProperties;
 import android.provider.Settings;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -32,10 +33,10 @@ import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
-import com.android.settingslib.widget.LayoutPreference;
 
 import org.lunaris.settings.preferences.CustomSeekBarPreference;
 import org.lunaris.settings.preferences.colorpicker.ColorPickerPreference;
+import org.lunaris.settings.utils.PreviewPage;
 
 import java.util.Locale;
 
@@ -113,7 +114,17 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        final LayoutPreference previewContainer = findPreference("system_blur_preview");
+        PreviewPage.attach(requireActivity(), view);
+        // The spring animates the RecyclerView itself. Clip its stationary
+        // viewport below the pinned header to contain rows during overscroll.
+        final ViewGroup viewport = view.requireViewById(android.R.id.list_container);
+        viewport.setClipChildren(true);
+        viewport.setClipToPadding(true);
+        PreviewPage.clip(viewport);
+        getListView().setNestedScrollingEnabled(false);
+        getListView().setOverScrollMode(View.OVER_SCROLL_ALWAYS);
+
+        final View previewContainer = setPinnedHeaderView(R.layout.system_blur_preview);
         mPreviewView = previewContainer.findViewById(R.id.system_blur_preview_view);
         mHeaderSummary = previewContainer.findViewById(R.id.system_blur_preview_header_summary);
         mValuesSummary = previewContainer.findViewById(R.id.system_blur_preview_values);

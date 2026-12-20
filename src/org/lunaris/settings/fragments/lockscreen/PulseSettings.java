@@ -20,6 +20,8 @@ import android.content.ContentResolver;
 import android.os.Bundle;
 import android.os.UserHandle;
 import android.provider.Settings;
+import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -27,6 +29,7 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.SwitchPreferenceCompat;
 import org.lunaris.settings.utils.DeviceUtils;
+import org.lunaris.settings.utils.PreviewBackdrop;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
@@ -48,14 +51,66 @@ public class PulseSettings extends SettingsPreferenceFragment implements
     private static final String KEY_PULSE_BASS_HAPTICS = "pulse_bass_haptics";
     private static final String KEY_PULSE_CAPTURE_MODE = "pulse_capture_mode";
     private static final String KEY_PULSE_SHOW_ON_AMBIENT = "pulse_show_on_ambient";
+    private static final String KEY_PULSE_SHOW_WHEN_UNLOCKED = "pulse_show_when_unlocked";
 
     private SecureSettingSwitchPreference mPulseShowOnMediaPlayer;
     private SecureSettingSwitchPreference mPulseShowOnAmbient;
+    private SecureSettingSwitchPreference mPulseShowWhenUnlocked;
     private SecureSettingListPreference mPulseRenderer;
     private SecureSettingListPreference mPulseColor;
     private SecureSettingListPreference mPulseBassHaptics;
     private SecureSettingListPreference mPulseCaptureMode;
     private SecureSettingColorPickerPreference mPulseCustomColor;
+
+    private PulsePreviewView mPreview;
+
+    @Override
+    public void onViewCreated(android.view.View view, Bundle state) {
+        super.onViewCreated(view, state);
+        org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), view);
+        // The Settings spring translates the RecyclerView. Clip its stationary parent
+        // so neither a fling nor the return animation can cross the pinned preview.
+        final ViewGroup viewport = view.requireViewById(android.R.id.list_container);
+        viewport.setClipChildren(true);
+        viewport.setClipToPadding(true);
+        org.lunaris.settings.utils.PreviewPage.clip(viewport);
+        getListView().setNestedScrollingEnabled(false);
+        getListView().setOverScrollMode(View.OVER_SCROLL_ALWAYS);
+        final android.view.View header = setPinnedHeaderView(R.layout.pulse_live_preview);
+        final View card = header.findViewById(R.id.pulse_preview_card);
+        card.setBackground(PreviewBackdrop.forAnimation(card.getContext()));
+        mPreview = header.findViewById(R.id.pulse_preview_view);
+        final PulsePreviewView preview = mPreview;
+        final int fullHeight = preview.getLayoutParams().height;
+        // Leave room for the list in short windows and with large text.
+        view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int available = b - t - v.getPaddingTop() - v.getPaddingBottom();
+            int labels = header.getHeight() - preview.getHeight();
+            int height = Math.max(0, Math.min(fullHeight, available * 3 / 5 - labels));
+            if (preview.getLayoutParams().height != height) {
+                preview.getLayoutParams().height = height;
+                preview.requestLayout();
+            }
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        mPreview.setPreviewActive(true);
+    }
+
+    @Override
+    public void onPause() {
+        mPreview.setPreviewActive(false);
+        super.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        mPreview = null;
+        super.onDestroyView();
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -65,6 +120,7 @@ public class PulseSettings extends SettingsPreferenceFragment implements
 
         mPulseShowOnMediaPlayer = findPreference(KEY_PULSE_SHOW_ON_MEDIA_PLAYER);
         mPulseShowOnAmbient = findPreference(KEY_PULSE_SHOW_ON_AMBIENT);
+        mPulseShowWhenUnlocked = findPreference(KEY_PULSE_SHOW_WHEN_UNLOCKED);
         mPulseRenderer = (SecureSettingListPreference) findPreference(KEY_PULSE_RENDERER);
         mPulseColor = (SecureSettingListPreference) findPreference(KEY_PULSE_COLOR);
         mPulseCustomColor = (SecureSettingColorPickerPreference) findPreference(KEY_PULSE_CUSTOM_COLOR);
@@ -95,13 +151,11 @@ public class PulseSettings extends SettingsPreferenceFragment implements
         }
 
         if (mPulseShowOnMediaPlayer != null) mPulseShowOnMediaPlayer.setOnPreferenceChangeListener(this);
-        if (mPulseShowOnAmbient != null) {
-            boolean mediaPlayerEnabled = Settings.Secure.getIntForUser(
-                    getContentResolver(),
-                    Settings.Secure.PULSE_SHOW_ON_MEDIA_PLAYER,
-                    UserHandle.USER_CURRENT, 0) == 1;
-            updateAmbientPreference(!mediaPlayerEnabled);
-        }
+        boolean mediaPlayerEnabled = Settings.Secure.getIntForUser(
+                getContentResolver(),
+                Settings.Secure.PULSE_SHOW_ON_MEDIA_PLAYER,
+                0, UserHandle.USER_CURRENT) == 1;
+        updateFullscreenPreferences(!mediaPlayerEnabled);
     }
 
     @Override
@@ -120,15 +174,25 @@ public class PulseSettings extends SettingsPreferenceFragment implements
             return true;
         } else if (preference == mPulseShowOnMediaPlayer) {
             boolean mediaPlayerState = (Boolean) newValue;
-            updateAmbientPreference(!mediaPlayerState);
+            updateFullscreenPreferences(!mediaPlayerState);
             return true;
         }
         return false;
     }
 
-    private void updateAmbientPreference(boolean state) {
-        mPulseShowOnAmbient.setEnabled(state);
-        mPulseShowOnAmbient.setSummary(state ? R.string.pulse_show_on_ambient_summary : R.string.pulse_show_on_ambient_disabled_player);
+    private void updateFullscreenPreferences(boolean enabled) {
+        if (mPulseShowOnAmbient != null) {
+            mPulseShowOnAmbient.setEnabled(enabled);
+            mPulseShowOnAmbient.setSummary(enabled
+                    ? R.string.pulse_show_on_ambient_summary
+                    : R.string.pulse_show_on_ambient_disabled_player);
+        }
+        if (mPulseShowWhenUnlocked != null) {
+            mPulseShowWhenUnlocked.setEnabled(enabled);
+            mPulseShowWhenUnlocked.setSummary(enabled
+                    ? R.string.pulse_show_when_unlocked_summary
+                    : R.string.pulse_show_when_unlocked_disabled_player);
+        }
     }
 
     private void updatePreferenceVisibility(String rendererValue, String colorValue, String captureModeValue) {

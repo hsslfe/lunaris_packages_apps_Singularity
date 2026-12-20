@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pulse_navigation_summary">Preview Pulse and adjust how it appears above the navigation bar</string>
+    <string name="pulse_preview_title">Pulse preview · Sample beat</string>
+    <string name="pulse_preview_lock">%1$s · Lock screen</string>
+    <string name="pulse_preview_nav">%1$s · Navigation bar</string>
+    <string name="pulse_preview_player">%1$s · Media player</string>
+</resources>

@@ -264,14 +264,10 @@
         android:key="extras_category"
         android:title="@string/extras_category">
 
-        <org.lunaris.settings.preferences.SystemSettingListPreference
+        <Preference
             android:key="system_animation_style"
             android:title="@string/system_animation_style_title"
-            android:dialogTitle="@string/system_animation_style_title"
-            android:entries="@array/system_animation_styles_entries"
-            android:entryValues="@array/system_animation_styles_values"
-            android:defaultValue="0"
-            android:summary="%s" />
+            android:fragment="org.lunaris.settings.fragments.themes.SystemAnimationSettings" />
 
         <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="dialog_bounce_animation"

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lunaris.settings.unlock
 
-import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
@@ -32,7 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lunaris.settings.screenoff.ScreenOffScene
 import org.lunaris.settings.utils.PreviewPage
-import kotlin.math.roundToInt
+import org.lunaris.settings.utils.PhoneHeader
 
 class UnlockAnimationSettings : SettingsPreferenceFragment() {
     private lateinit var ripple: TwoStatePreference
@@ -245,21 +244,5 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
         actions = null
         ready = false
         super.onDestroyView()
-    }
-
-    // Scale the whole shell, leaving the controls and scrolling viewport at native size.
-    private class PhoneHeader(context: Context) : FrameLayout(context) {
-        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-            val height = measuredHeight.coerceAtLeast(1)
-            val scale = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) 1f
-                else minOf(1f, MeasureSpec.getSize(heightMeasureSpec) * .49f / height)
-            getChildAt(0).apply {
-                pivotY = 0f
-                scaleX = scale
-                scaleY = scale
-            }
-            setMeasuredDimension(measuredWidth, (height * scale).roundToInt())
-        }
     }
 }

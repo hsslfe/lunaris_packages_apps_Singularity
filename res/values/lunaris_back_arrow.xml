@@ -14,6 +14,7 @@
         <item>Quick</item>
     </string-array>
     <string name="lba_more">More options</string>
+    <string name="lba_scheme">Color scheme</string>
     <string name="lba_color">Arrow color</string>
     <string name="lba_size">Arrow size</string>
     <string name="lba_outline">Background outline</string>

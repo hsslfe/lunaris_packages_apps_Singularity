@@ -90,6 +90,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
     private val speeds = res.getStringArray(R.array.lba_speeds)
     private val speedLabel = label(14, accent)
     private val tint = label(14, accent)
+    private val indicator = label(14, accent)
     private val rim = label(14, accent)
     private val color = label(14, accent)
     private val hint = label(14)
@@ -196,10 +197,15 @@ private class ArrowPicker(root: View, state: Bundle?) {
             }
         })
         group(R.string.lba_more, more)
-        more.choice(R.string.lba_color, tint) {
-            select(R.string.lba_color, colors, draft.tint.ordinal) {
+        more.choice(R.string.lba_scheme, tint) {
+            select(R.string.lba_scheme, colors, draft.tint.ordinal) {
                 draft = draft.copy(tint = BackArrowTint.entries[it])
                 render()
+            }
+        }
+        more.choice(R.string.lba_color, indicator) {
+            chooseColor(R.string.lba_color, colors.first(), draft.indicatorColor) {
+                draft = draft.copy(indicatorColor = it)
             }
         }
         more.slider(R.string.lba_size, 80, 130, draft.size, { "$it%" }) {
@@ -224,21 +230,8 @@ private class ArrowPicker(root: View, state: Bundle?) {
         }
         outline.addView(stroke)
         stroke.choice(R.string.lba_paint, color) {
-            val choices = arrayOf(ctx.getString(R.string.lba_accent), ctx.getString(R.string.lba_custom))
-            select(R.string.lba_paint, choices, if (draft.color == null) 0 else 1) {
-                if (it == 0) {
-                    draft = draft.copy(color = null)
-                    render()
-                } else {
-                    dialog = ColorPickerDialog(ctx, draft.color ?: accent).apply {
-                        setAlphaSliderVisible(false)
-                        setOnColorChangedListener { chosen ->
-                            draft = draft.copy(color = chosen or Color.BLACK)
-                            render()
-                        }
-                        showWithTheme()
-                    }
-                }
+            chooseColor(R.string.lba_paint, ctx.getString(R.string.lba_accent), draft.color) {
+                draft = draft.copy(color = it)
             }
         }
         stroke.slider(R.string.lba_width, 1, 8, draft.width, { "${it * .5f} dp" }) {
@@ -280,6 +273,8 @@ private class ArrowPicker(root: View, state: Bundle?) {
         }
         speedLabel.text = speeds[(draft.speed - 80) / 20]
         tint.text = colors[draft.tint.ordinal]
+        indicator.text = draft.indicatorColor?.let { "#%06X".format(it and 0xffffff) }
+            ?: colors.first()
         rim.text = rims[draft.rim.ordinal]
         color.text = draft.color?.let { "#%06X".format(it and 0xffffff) }
             ?: ctx.getString(R.string.lba_accent)
@@ -321,6 +316,25 @@ private class ArrowPicker(root: View, state: Bundle?) {
             setOnClickListener { clicked() }
         }
         addView(row, params())
+    }
+
+    private fun chooseColor(name: Int, defaultLabel: String, current: Int?, update: (Int?) -> Unit) {
+        val choices = arrayOf(defaultLabel, ctx.getString(R.string.lba_custom))
+        select(name, choices, if (current == null) 0 else 1) { index ->
+            if (index == 0) {
+                update(null)
+                render()
+            } else {
+                dialog = ColorPickerDialog(ctx, current ?: accent).apply {
+                    setAlphaSliderVisible(false)
+                    setOnColorChangedListener { chosen ->
+                        update(chosen or Color.BLACK)
+                        render()
+                    }
+                    showWithTheme()
+                }
+            }
+        }
     }
 
     private fun Dialog.showWithTheme() {

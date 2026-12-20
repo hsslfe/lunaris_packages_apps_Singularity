@@ -12,10 +12,11 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import androidx.preference.Preference;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
-import com.android.settings.SettingsPreferenceFragment;
 
 /** Visibility rules for independent Now Bar pill appearance controls. */
-public abstract class NowBarAppearanceSettings extends SettingsPreferenceFragment {
+public abstract class NowBarAppearanceSettings extends NowBarPreviewFragment {
+    @Override protected String previewProfile() { return contourProfile(); }
+
     private static final String PREFIX = "now_bar_fx_";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ContentObserver observer = new ContentObserver(handler) {

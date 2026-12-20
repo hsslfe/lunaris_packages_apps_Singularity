@@ -8,6 +8,8 @@ package org.lunaris.settings.fragments.statusbar
 import android.app.AlertDialog
 import android.content.ComponentName
 import android.graphics.Color
+import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.Picture
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -342,7 +344,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
     }
 
     // Local sample updated by the same settings observer; never starts media polling.
-    private fun createProfilePreview(part: String, suffix: String): Picture {
+    private fun createProfilePreview(part: String, suffix: String): IslandAppearancePreviewView.Sample {
         val values = profileValues(part, suffix)
         fun number(key: String, fallback: Int) = (values[key] as? Int) ?: fallback
         fun flag(key: String) = values["fx_$key"] == true
@@ -350,13 +352,17 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val mini = part == "mini"
         val night = suffix == "night"
         val picture = Picture()
-        val height = if (mini) 100 else 198
+        val settings = editor.config
+        val elevation = if (!settings.shadow(night)) 0
+            else if (mini) minOf(4, settings.shadowElevation) else settings.shadowElevation
+        val progress = 0.58f
+        val height = if (mini) 104 else 214
         val canvas = picture.beginRecording(344, height)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
         // Transparent canvas: show the Island directly on the Settings surface.
         // Reserve space for the maximum 24dp halo without shrinking the artwork
         // into the old fixed-height bitmap.
-        val bounds = if (mini) RectF(48f, 26f, 296f, 80f)
+        val bounds = if (mini) RectF(48f, 25f, 296f, 79f)
             else RectF(24f, 24f, 320f, 182f)
         val radius = if (mini) 27f else 28f
         val cx = bounds.centerX()
@@ -388,8 +394,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val accent = paletteColor(5, false)
         val automaticOutline = flag("outline_auto") || flag("outline_activity_colors")
         val sampleAccent = if (flag("outline_activity_colors")) 0xFF6AAEFF.toInt() else accent
-        val inheritedOutline = editor.config.outlineColor.takeIf { it != 0 }
-            ?: if (night) 0xFFB5B5C0.toInt() else 0xFF74747D.toInt()
+        val inheritedOutline = settings.outlineColor.takeIf { it != 0 }
+            ?: androidx.core.graphics.ColorUtils.setAlphaComponent(foreground, if (night) 56 else 36)
         val start = if (automaticOutline) sampleAccent else tint("outline_start", inheritedOutline)
         val end = if (automaticOutline)
             androidx.core.graphics.ColorUtils.blendARGB(sampleAccent, Color.WHITE, 0.35f)
@@ -404,37 +410,68 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                 intArrayOf(start, tint("outline_middle", 0xFFC4A5F5.toInt()), end)
                 else intArrayOf(start, end)
         }
-        val outlineShader = shader(outlineColors, number("fx_outline_angle", 135),
-            if (outline == 3) number("fx_outline_gradient_type", 0) else 0)
-        fun drawGlow(inner: Boolean) {
+        val width = when (outline) {
+            0 -> if (settings.outline(night)) settings.outlineWidth else 0f
+            1 -> 0f
+            else -> number("fx_outline_width", 10) / 10f
+        }
+        val opacity = if (outline == 0) 1f else number("fx_outline_opacity", 100) / 100f
+        val angle = number("fx_outline_angle", 135)
+        val type = if (outline == 3) number("fx_outline_gradient_type", 0) else 0
+        val period = if (outline in 3..4 && width > 0f && flag("outline_animated"))
+            number("fx_outline_speed", 5) * 1000L else 0L
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.style = Paint.Style.STROKE
+            // SystemUI clips the outer half of the centered stroke.
+            strokeWidth = width * 2f
+        }
+        val segment = Path()
+        if (outline == 6) {
+            val measure = PathMeasure(path, true)
+            val distance = measure.length * progress
+            val from = if (flag("progress_reverse")) measure.length - distance else 0f
+            measure.getSegment(from, from + distance, segment, true)
+        }
+        val track = tint("track_color", 0xFF404040.toInt())
+        fun drawStroke(target: Canvas, contour: Path, color: Int, brush: Shader? = null) {
+            stroke.shader = brush
+            stroke.color = color
+            stroke.alpha = (Color.alpha(color) * opacity).toInt()
+            target.drawPath(contour, stroke)
+        }
+        fun glowLayer(inner: Boolean): ((Canvas, Shader) -> Unit)? {
             val layer = if (inner) "inner" else "outer"
             val glowRadius = number("fx_${layer}_glow_radius", 8).coerceIn(0, 24)
             val strength = number("fx_${layer}_glow_strength", 45).coerceIn(0, 100) / 100f
-            if (glowRadius == 0 || strength == 0f) return
-            canvas.save()
-            if (inner) canvas.clipPath(path) else canvas.clipOutPath(path)
-            paint.style = Paint.Style.STROKE
-            paint.color = when {
+            if (glowRadius == 0 || strength == 0f) return null
+            val color = when {
                 flag("${layer}_glow_activity_colors") -> 0xFF6AAEFF.toInt()
                 flag("${layer}_glow_auto") -> accent
                 else -> tint("${layer}_glow_color", accent)
             }
-            if (flag("${layer}_glow_follows_outline") && outline in 2..6) paint.shader = outlineShader
-            for (i in 12 downTo 1) {
-                val fraction = i / 12f
-                paint.strokeWidth = glowRadius * 2f * fraction
-                paint.alpha = (255 * strength * (if (inner) 0.17f else 0.13f) *
-                    (1f - fraction * 0.70f)).toInt()
-                canvas.drawPath(path, paint)
+            val follows = flag("${layer}_glow_follows_outline") && outline in 2..6
+            val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                this.color = color
             }
-            paint.shader = null
-            paint.alpha = 255
-            paint.style = Paint.Style.FILL
-            canvas.restore()
+            return { output, outlineShader ->
+                val save = output.save()
+                if (inner) output.clipPath(path) else output.clipOutPath(path)
+                if (follows) halo.shader = outlineShader
+                for (i in 12 downTo 1) {
+                    val fraction = i / 12f
+                    halo.strokeWidth = glowRadius * 2f * fraction
+                    halo.alpha = (255 * strength * (if (inner) 0.17f else 0.13f) *
+                        (1f - fraction * 0.70f)).toInt()
+                    output.drawPath(path, halo)
+                }
+                output.restoreToCount(save)
+            }
         }
         // Preview the configured appearance independently of media playback exclusions.
-        if (flag("outer_glow") &&
-            (part != "mini" || (number("fx_outer_glow_target", 3) and 1) != 0)) drawGlow(false)
+        val outerGlow = if (flag("outer_glow") &&
+            (!mini || (number("fx_outer_glow_target", 3) and 1) != 0)) glowLayer(false) else null
+        val innerGlow = if (flag("inner_glow")) glowLayer(true) else null
         val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
         fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
         val colors = when (style) {
@@ -454,7 +491,6 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         canvas.drawPath(path, paint)
         paint.shader = null
         paint.alpha = 255
-        if (flag("inner_glow")) drawGlow(true)
         // A clean, representative activity with readable dp-sized controls.
         // The sample is intentionally local; it never starts media polling.
         val iconSize = if (mini) 30f else 42f
@@ -498,7 +534,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             paint.alpha = 55
             canvas.drawRoundRect(RectF(left, y, right, y + 4f), 2f, 2f, paint)
             paint.alpha = 255
-            val filled = left + (right - left) * 0.58f
+            val filled = left + (right - left) * progress
             canvas.drawRoundRect(RectF(left, y, filled, y + 4f), 2f, 2f, paint)
             canvas.drawCircle(filled, y + 2f, 3.5f, paint)
             val controlsY = bounds.bottom - 31f
@@ -522,7 +558,31 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             skip(cx + 58f, 1f)
         }
         picture.endRecording()
-        return picture
+        var lastAngle = angle
+        var brush = shader(outlineColors, angle, type)
+        return IslandAppearancePreviewView.Sample(picture, bounds, radius, elevation, period) { target, rotation ->
+            val currentAngle = (angle + rotation.toInt()) % 360
+            if (currentAngle != lastAngle) {
+                lastAngle = currentAngle
+                brush = shader(outlineColors, currentAngle, type)
+            }
+            outerGlow?.invoke(target, brush)
+            target.drawPicture(picture)
+            innerGlow?.invoke(target, brush)
+            if (width > 0f && opacity > 0f) {
+                val save = target.save()
+                target.clipPath(path)
+                when (outline) {
+                    0 -> drawStroke(target, path, inheritedOutline)
+                    6 -> {
+                        drawStroke(target, path, track)
+                        drawStroke(target, segment, progressColor)
+                    }
+                    else -> drawStroke(target, path, Color.WHITE, brush)
+                }
+                target.restoreToCount(save)
+            }
+        }
     }
 
     private fun buildSurfaceEffects(part: String, suffix: String) {

@@ -175,6 +175,11 @@ public class Themes extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        Preference charging = findPreference("charging_animation_settings");
+        if (charging != null) {
+            charging.setSummary(org.lunaris.settings.charging.ChargingAnimationSettings
+                    .currentName(requireContext()));
+        }
         refreshOneUiHeaderVisibility();
         updateSwitchIconSummary();
         for (String key : new String[] {

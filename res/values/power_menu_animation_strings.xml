@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lunaris_power_menu_animations">Power menu animations</string>
+    <string name="lunaris_power_menu_animations_summary">Open the menu with a spring effect and reveal actions in sequence</string>
+</resources>

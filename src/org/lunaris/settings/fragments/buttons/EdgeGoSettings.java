@@ -21,6 +21,7 @@ import android.widget.SeekBar;
 import android.widget.TimePicker;
 import android.widget.Toast;
 
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
@@ -67,6 +68,7 @@ public final class EdgeGoSettings extends SettingsPreferenceFragment {
     private EdgeGoPreviewPreference preview;
     private EdgeGoSectorPreference sectorPreview;
     private EdgeGoGuidePreference guidePreview;
+    private boolean playGuideOnEntry;
     private EdgeGoCollectionEditor collectionEditor;
     private boolean observing;
     private java.util.function.Consumer<String> shortcutResult;
@@ -76,6 +78,7 @@ public final class EdgeGoSettings extends SettingsPreferenceFragment {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        playGuideOnEntry = state == null;
         config = read();
         if (state != null) {
             shortcutKey = state.getString("shortcutKey", ""); shortcutParent = state.getInt("shortcutParent", -1);
@@ -742,6 +745,13 @@ public final class EdgeGoSettings extends SettingsPreferenceFragment {
         super.onResume();
         for (String key : new String[]{EdgeGoConfig.ENABLED, EdgeGoConfig.CONFIG, EdgeGoConfig.PRESETS}) requireContext().getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key), false, observer, UserHandle.myUserId());
         observing = true; refresh();
+        if (guidePreview != null && playGuideOnEntry) {
+            playGuideOnEntry = false;
+            // The first layout binds the guide. A later rebind or resume is not a new visit.
+            OneShotPreDrawListener.add(getListView(), () -> {
+                if (isResumed()) guidePreview.playIfVisible();
+            });
+        }
     }
     @Override public void onPause() {
         if (observing) requireContext().getContentResolver().unregisterContentObserver(observer); observing = false;

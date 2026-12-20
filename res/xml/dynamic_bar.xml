@@ -28,6 +28,13 @@
         android:title="@string/dynamic_bar_enable"
         android:defaultValue="false" />
 
+    <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+        android:key="ax_dynamic_bar_status_bar_blur"
+        android:title="@string/dynamic_bar_status_bar_blur_title"
+        android:summary="@string/dynamic_bar_status_bar_blur_summary"
+        android:defaultValue="true"
+        android:dependency="ax_dynamic_bar_enabled" />
+
     <org.lunaris.settings.media.MediaPlayerPreference
         android:key="ax_dynamic_bar_media_player_style"
         android:title="@string/lunaris_media_player_title"
@@ -78,7 +85,7 @@
             android:summary="@string/dynamic_bar_event_media_summary"
             android:icon="@drawable/ic_music_note"
             android:defaultValue="true" />
-        
+
         <SwitchPreferenceCompat android:persistent="false"
             android:key="event_call"
             android:title="@string/dynamic_bar_event_call"

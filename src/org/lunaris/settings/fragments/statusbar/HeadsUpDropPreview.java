@@ -55,6 +55,8 @@ import android.widget.TextView;
 import com.android.app.animation.Interpolators;
 import com.android.settings.R;
 
+import org.lunaris.settings.utils.PreviewBackdrop;
+
 /**
  * Local adaptation of SystemUI's MistDropHeadsUpAnimator. The same timing, spring,
  * shape and glass calculations run against one sample row inside this viewport.
@@ -162,7 +164,7 @@ final class HeadsUpDropPreview extends FrameLayout {
     private final TextView mRow;
     private final View mCamera;
     private final View mReplay;
-    private final GradientDrawable mBackdrop = new GradientDrawable();
+    private final PreviewBackdrop mBackdrop;
     private final RenderNode mBlurred = new RenderNode("Drop preview backdrop");
     private final Runnable mStart = () -> play(true);
     private final Runnable mDismiss = () -> play(false);
@@ -182,11 +184,7 @@ final class HeadsUpDropPreview extends FrameLayout {
         mReplay = replay;
         replay.setOnClickListener(v -> refresh(0));
         int tint = context.getColor(android.R.color.system_accent1_200);
-        mBackdrop.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        mBackdrop.setGradientCenter(.5f, .13f);
-        mBackdrop.setColors(new int[] {context.getColor(android.R.color.system_accent1_700),
-                0xff111625, 0xff040508});
-        mBackdrop.setCornerRadius(dp(22));
+        mBackdrop = PreviewBackdrop.forHeadsUpDrop(context);
         setBackground(mBackdrop);
         setClipToOutline(true);
         GradientDrawable border = rounded(Color.TRANSPARENT, 22);
@@ -241,7 +239,6 @@ final class HeadsUpDropPreview extends FrameLayout {
     @Override
     protected void onSizeChanged(int w, int h, int oldW, int oldH) {
         super.onSizeChanged(w, h, oldW, oldH);
-        mBackdrop.setGradientRadius(w * .58f);
         mBlurred.discardDisplayList();
         if (mObserving) refresh(180);
     }

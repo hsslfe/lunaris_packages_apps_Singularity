@@ -33,6 +33,7 @@ import com.android.settings.R
 import com.android.systemui.statusbar.notification.liquidisland.IslandGlassMode
 import com.android.systemui.statusbar.notification.liquidisland.LiquidDropRenderer
 import com.android.systemui.statusbar.notification.liquidisland.LiquidShape
+import org.lunaris.settings.utils.PreviewBackdrop
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -43,13 +44,7 @@ class LiquidIslandPreview(context: Context, private val replay: View) : FrameLay
     private val shape = LiquidShape()
     private val renderer = LiquidDropRenderer(3f * density)
     private val glass = IslandGlassMode(context) { if (style == 0) invalidate() }
-    private val wallpaper = GradientDrawable().apply {
-        gradientType = GradientDrawable.RADIAL_GRADIENT
-        setGradientCenter(.5f, .13f)
-        colors = intArrayOf(context.getColor(android.R.color.system_accent1_600),
-            0xff151e31.toInt(), 0xff040508.toInt())
-        cornerRadius = 22f * density
-    }
+    private val wallpaper = PreviewBackdrop.forLiquidIsland(context)
     private val blurred = RenderNode("Island preview wallpaper")
     private val clip = Path()
     private val rect = RectF()
@@ -128,7 +123,6 @@ class LiquidIslandPreview(context: Context, private val replay: View) : FrameLay
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        wallpaper.gradientRadius = w * .58f
         blurred.discardDisplayList()
         if (active) refresh(180)
     }

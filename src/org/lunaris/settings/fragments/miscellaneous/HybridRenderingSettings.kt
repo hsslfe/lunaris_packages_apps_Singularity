@@ -88,7 +88,7 @@ class HybridRenderingSettings : SettingsPreferenceFragment() {
         val initial = apps.map { it.info.packageName }.filterTo(mutableSetOf()) { it in packages }
         val ordered = apps.sortedByDescending { it.info.packageName in initial }
         picker = AuroraAppPicker.show(context, R.string.hybrid_rendering_apps, ordered, initial,
-            showSystemInitially = apps.any { it.isSystem && it.info.packageName in initial }) {
+            showSystemInitially = apps.any { it.hiddenByDefault && it.info.packageName in initial }) {
             val updated = (selected(resolver) - (initial - it)) + (it - initial)
             if (Global.putString(resolver, Global.HYBRID_RENDERING_APPS,
                     updated.sorted().joinToString(":"))) {

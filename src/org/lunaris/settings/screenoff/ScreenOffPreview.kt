@@ -5,6 +5,7 @@
 package org.lunaris.settings.screenoff
 
 import android.animation.ValueAnimator
+import com.android.systemui.biometrics.AnimationCycle
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
@@ -99,6 +100,7 @@ internal class ScreenOffPreview(
         private var duration = 0L
         private var percent = 100
         private var randomize = false
+        private val cycle = AnimationCycle(styles)
         private val curve = AccelerateDecelerateInterpolator()
         private val accent = context.getColor(android.R.color.system_accent1_500)
         private val button = buttonPosition(context)
@@ -118,8 +120,13 @@ internal class ScreenOffPreview(
                 guarded {
                     if (texture[0] == 0) setup()
                     percent = speed
+                    val next = when {
+                        !shuffle -> selection.also { cycle.reset(it) }
+                        randomize && showing >= 0 -> showing // Speed or lifecycle refresh.
+                        else -> cycle.next()
+                    }
                     randomize = shuffle
-                    begin(selection)
+                    begin(next)
                     handler.removeCallbacks(thumbnail)
                     if (nextThumbnail < styles.size) handler.post(thumbnail)
                 }
@@ -198,7 +205,7 @@ internal class ScreenOffPreview(
                     complete()
                     return
                 }
-                begin(if (randomize) ScreenOffShaders.nextStyle(showing) else showing)
+                begin(if (randomize) cycle.next() else showing)
                 return
             }
             val t = (elapsed.toFloat() / duration).coerceIn(0f, 1f)

@@ -41,7 +41,7 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
     private var selected = 0
     private var shuffled = false
     private var speed = FingerprintMotion.NORMAL
-    private var previewStyle = -1
+    private val previewCycle = FingerprintMotion.newCycle()
     private val rates = mapOf(
         R.id.unlock_quick to FingerprintMotion.QUICK,
         R.id.unlock_normal to FingerprintMotion.NORMAL,
@@ -219,7 +219,7 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
     private fun play(full: Boolean) {
         if (!ripple.isChecked || !isResumed) return
         pending = false
-        previewStyle = if (shuffled) FingerprintMotion.nextStyle(previewStyle) else selected
+        val previewStyle = if (shuffled) previewCycle.next() else selected.also { previewCycle.reset(it) }
         player?.play(full, previewStyle, highRate.isChecked, fullscreen.isChecked)
     }
 

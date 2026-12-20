@@ -80,6 +80,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
     private static final String STATUS_BAR_ICON_ORDER_LEGACY = "status_bar_icon_order_legacy";
     private static final String LOGO_CUSTOM_IMAGE = "status_bar_logo_custom_image";
     private static final String STATUS_BAR_CARRIER_KEY = "status_bar_carrier_key";
+    private static final String COLOROS_IMS_ICONS = "status_bar_coloros_ims_icons";
     private static final String CARRIER_NAME = "lockscreen_show_carrier";
     private static final String CUSTOM_CARRIER_LABEL = "lockscreen_show_custom_carrier_text";
     private static final String DYNAMIC_ISLAND = "status_bar_show_dynamic_island";
@@ -184,6 +185,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
         }
 
         if (!TelephonyUtils.isVoiceCapable(mContext)) {
+            findPreference(COLOROS_IMS_ICONS).setVisible(false);
             Preference carrierCategory = findPreference(STATUS_BAR_CARRIER_KEY);
             if (carrierCategory != null) {
                 prefScreen.removePreference(carrierCategory);
@@ -457,6 +459,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
                     List<String> keys = super.getNonIndexableKeys(context);
 
                     if (!TelephonyUtils.isVoiceCapable(context)) {
+                        keys.add(COLOROS_IMS_ICONS);
                         keys.add(CARRIER_NAME);
                         keys.add(CUSTOM_CARRIER_LABEL);
                     }

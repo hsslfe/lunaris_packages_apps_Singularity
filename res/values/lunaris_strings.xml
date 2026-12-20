@@ -3262,6 +3262,108 @@
     <string name="play_store_detach_no_apps">No apps found</string>
     <string name="play_store_detach_footer">Selected apps are hidden from Google Play Store so they will not appear in updates or auto-update. Reopen Play Store if it is already running for changes to take effect.</string>
     <string name="play_store_detach_save_failed">Could not save app selection</string>
+
+    <!-- Install bypass -->
+    <string name="install_bypass_title">Install bypass</string>
+    <string name="install_bypass_summary">Package manager signature and installation bypass options</string>
+    <string name="install_bypass_category_install">Installation checks</string>
+    <string name="install_bypass_category_signature">Signature checks</string>
+    <string name="install_bypass_category_verification_and_system">Verification &amp; system</string>
+    <string name="install_bypass_bypass_downgrade_title">Bypass downgrade</string>
+    <string name="install_bypass_bypass_downgrade_summary">Allow installing an older version over a newer version. This may cause app crashes and data corruption.</string>
+    <string name="install_bypass_bypass_min_sdk_title">Bypass minimum SDK version check</string>
+    <string name="install_bypass_bypass_min_sdk_summary">Allow installing APKs whose minSdkVersion is higher than the system SDK version</string>
+    <string name="install_bypass_bypass_resource_arsc_title">Bypass resources.arsc alignment restriction</string>
+    <string name="install_bypass_bypass_resource_arsc_summary">Allow installing APKs whose resources.arsc is compressed or not 4-byte aligned</string>
+    <string name="install_bypass_bypass_verification_title">Bypass verification</string>
+    <string name="install_bypass_bypass_verification_summary">Allow installing APKs with invalid or modified signatures</string>
+    <string name="install_bypass_bypass_digest_title">Bypass digest</string>
+    <string name="install_bypass_bypass_digest_summary">Allow reinstalling an app with a different signature</string>
+    <string name="install_bypass_bypass_exact_sig_match_title">Bypass exact signature match</string>
+    <string name="install_bypass_bypass_exact_sig_match_summary">Allow split APKs to use different signatures</string>
+    <string name="install_bypass_use_previous_signatures_title">Use previous signatures</string>
+    <string name="install_bypass_use_previous_signatures_summary">Use the installed app\'s signatures when the APK\'s own signature can\'t be verified</string>
+    <string name="install_bypass_use_previous_signatures_warning">Any APK may overwrite the installed app. Enable only when necessary.</string>
+    <string name="install_bypass_bypass_shared_user_title">Bypass shared user verification</string>
+    <string name="install_bypass_bypass_shared_user_summary">Allow packages with a different shared-user signature</string>
+    <string name="install_bypass_allow_hidden_apis_title">Allow hidden APIs for system apps</string>
+    <string name="install_bypass_allow_hidden_apis_summary">Allow system apps whose signatures do not match the platform signature to use hidden APIs without restriction</string>
+    <string name="install_bypass_disable_verification_agent_title">Disable Package Verification Agent</string>
+    <string name="install_bypass_disable_verification_agent_summary">Skip external verification agents such as Google Play Protect</string>
+    <string name="install_bypass_disable_developer_verification_title">Disable Android developer verification</string>
+    <string name="install_bypass_disable_developer_verification_summary">Skip developer identity verification during installation</string>
+    <string name="install_bypass_footer">Changes take effect immediately without rebooting. Keep signature bypass options disabled when not needed to protect device security.\n\nApps installed with the minimum SDK or shared user bypass may be removed on the next reboot if you turn that option off.</string>
+    <string name="install_bypass_warning_title">Use at your own risk</string>
+    <string name="install_bypass_warning_message">These options weaken Android\'s app installation security. Wrong use can cause app crashes, data loss, security issues or a device that won\'t boot.\n\nThe developer is not responsible for anything that happens to your device or data. Back up your data before you continue.</string>
+    <string name="install_bypass_warning_countdown">%1$s (%2$d)</string>
+
+    <!-- Multi Audio -->
+    <string name="separate_app_sound_title">Multi Audio</string>
+    <string name="separate_app_sound_summary">Game sound in your earbuds, music on the phone speaker</string>
+    <string name="separate_app_sound_enable">Use Multi Audio</string>
+    <string name="separate_app_sound_games_only_title">Only while gaming</string>
+    <string name="separate_app_sound_games_only_summary">Turn on when a game starts and off when you leave it</string>
+    <string name="separate_app_sound_apps">Apps that play on the speaker</string>
+    <string name="separate_app_sound_footer">While Bluetooth audio is connected, the selected apps play on the phone speaker and all other apps keep playing on the Bluetooth device. Both can play at the same time.</string>
+
+    <!-- File Dock -->
+    <string name="file_dock_title">File Dock</string>
+    <string name="file_dock_summary">Keep a tray on the screen edge for text, images and files. Drag things onto it, then drag them into any app later</string>
+    <string name="file_dock_side_title">Dock position</string>
+    <string name="file_dock_side_right">Right edge</string>
+    <string name="file_dock_side_left">Left edge</string>
+    <string name="file_dock_auto_dim_title">Auto dim handle</string>
+    <string name="file_dock_auto_dim_summary">Fade the edge handle when it\'s not in use</string>
+    <string name="file_dock_auto_dim_timeout_title">Dim after</string>
+    <string name="file_dock_auto_dim_opacity_title">Dimmed opacity</string>
+
+    <!-- Motion cues -->
+    <string name="motion_cues_title">Motion cues</string>
+    <string name="motion_cues_summary">Show moving dots on the screen edges to help reduce motion sickness in vehicles</string>
+    <string name="motion_cues_enable">Use motion cues</string>
+    <string name="motion_cues_movement_category">Movement</string>
+    <string name="motion_cues_sensitivity_title">Sensitivity</string>
+    <string name="motion_cues_sensitivity_summary">How easily the dots react. Lower it if walking or hand shake moves them</string>
+    <string name="motion_cues_strength_title">Movement strength</string>
+    <string name="motion_cues_strength_summary">How far the dots move when the vehicle speeds up, brakes or turns</string>
+    <string name="motion_cues_appearance_category">Appearance</string>
+    <string name="motion_cues_density_title">Number of dots</string>
+    <string name="motion_cues_density_low">Fewer</string>
+    <string name="motion_cues_density_normal">Normal</string>
+    <string name="motion_cues_density_high">More</string>
+    <string name="motion_cues_size_title">Dot size</string>
+    <string name="motion_cues_opacity_title">Dot opacity</string>
+    <string name="motion_cues_color_title">Dot color</string>
+    <string name="motion_cues_footer">The dots follow the movement of the vehicle, so what you see on the screen matches what you feel. They stay on the left and right edges and don\'t block touches. They are hidden on the lock screen. Walking or shaking the phone can also move them. Do not use your phone while driving.</string>
+
+    <!-- Link Cleaner -->
+    <string name="link_cleaner_title">Link Cleaner</string>
+    <string name="link_cleaner_summary">Copy links without shorteners, trackers and redirections</string>
+    <string name="link_cleaner_intro">When you select text that contains a link, Copy (clean) appears next to Copy. When you copy a link in any app, Clean link appears in the clipboard pop-up. Links are cleaned with the modules below.</string>
+    <string name="link_cleaner_main_switch_title">Use Link Cleaner</string>
+    <string name="link_cleaner_tool_title">Clean a link</string>
+    <string name="link_cleaner_tool_hint">Paste a link</string>
+    <string name="link_cleaner_tool_paste">Paste</string>
+    <string name="link_cleaner_tool_clean">Clean</string>
+    <string name="link_cleaner_tool_copy">Copy</string>
+    <string name="link_cleaner_tool_no_links">No valid links found</string>
+    <string name="link_cleaner_modules_title">Modules</string>
+    <string name="link_cleaner_shorteners_title">Shorteners remover</string>
+    <string name="link_cleaner_shorteners_summary">Remove parameters added by link shorteners and marketing tools</string>
+    <string name="link_cleaner_trackers_title">Trackers remover</string>
+    <string name="link_cleaner_trackers_summary">Remove known tracking parameters</string>
+    <string name="link_cleaner_redirection_title">Redirection handler</string>
+    <string name="link_cleaner_redirection_summary">Follow redirections over the network and copy the link they lead to</string>
+    <string name="link_cleaner_builtin_rules_title">Built-in rules</string>
+    <string name="link_cleaner_builtin_rules_summary">Keep only what each supported site needs in its links</string>
+    <string name="link_cleaner_behavior_title">Behavior</string>
+    <string name="link_cleaner_clipboard_action_title">Clipboard pop-up button</string>
+    <string name="link_cleaner_clipboard_action_summary">Show Clean link in the clipboard pop-up when you copy a link</string>
+    <string name="link_cleaner_open_in_browser_title">Open in browser</string>
+    <string name="link_cleaner_open_in_browser_summary">Open the link in the browser after copying it to the clipboard</string>
+    <string name="link_cleaner_clear_clipboard_title">Clear clipboard</string>
+    <string name="link_cleaner_clipboard_cleared">Clipboard cleared successfully</string>
+    <string name="link_cleaner_footer">Redirection handler is off by default because it opens links over the network to find where they lead, which can take a few seconds.\n\nSome apps, such as browsers, use their own text selection menu. In those apps, copy the link and tap Clean link in the clipboard pop-up, or paste it above.</string>
     <!-- Liquid Drop heads-up notification animation -->
     <string name="heads_up_drop_title">Liquid drop heads-up</string>
     <string name="heads_up_drop_summary">Heads-up notifications drip out of the camera like a water drop</string>
@@ -3321,6 +3423,10 @@
     <string name="media_player_appearance_solid_gradient">Solid gradient</string>
     <string name="heads_up_liquid_island_vertical_offset_title">Notification vertical offset</string>
     <string name="heads_up_liquid_island_vertical_offset_summary">Add space below the island for compact and expanded notifications.</string>
+    <string name="status_bar_coloros_ims_icons">ColorOS voice calling icons</string>
+    <string name="status_bar_coloros_ims_icons_summary">Use ColorOS status bar icons for VoLTE, VoNR (Vo5G), and Wi-Fi calling. Turn off to use the original icons.</string>
+    <string name="volume_panel_show_on_lockscreen">Show volume panel on lock screen</string>
+    <string name="volume_panel_show_in_qs">Show volume panel in expanded Quick Settings</string>
     <string name="lock_sound_follow_media">Use media volume</string>
     <string name="lock_sound_follow_media_summary">Turn off to set separate lock and unlock levels relative to system volume</string>
     <string name="lock_sound_volume">Lock volume</string>

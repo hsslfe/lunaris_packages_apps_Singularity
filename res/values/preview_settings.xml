@@ -9,6 +9,6 @@
     <string name="off_tab_rr">RR</string>
     <string name="off_shuffle_on">On</string>
     <string name="off_shuffle_off">Off</string>
-    <string name="unlock_try_full_screen">Try full screen</string>
+    <string name="unlock_try_full_screen">Full screen</string>
     <string name="unlock_replay">Replay</string>
 </resources>

@@ -15,6 +15,7 @@ import androidx.core.view.doOnLayout
 import androidx.lifecycle.LifecycleOwner
 import com.android.lunaris.waterripple.WaterRippleView
 import com.android.systemui.biometrics.AuthRippleView
+import com.android.systemui.biometrics.FingerprintMotion
 import kotlin.math.roundToInt
 
 /** A transparent effect over the miniature scene or the current Settings window. */
@@ -63,7 +64,7 @@ internal class UnlockPreview(
             when (effect) {
                 is WaterRipplePreview -> {
                     effect.visibility = View.VISIBLE
-                    effect.play(point.x, point.y)
+                    effect.play(point.x, point.y, FingerprintMotion.speed(activity))
                 }
                 is AuthRippleView -> {
                     effect.setSensorLocation(point)

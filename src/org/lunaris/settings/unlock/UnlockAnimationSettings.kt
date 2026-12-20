@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lunaris.settings.unlock
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.os.UserHandle
@@ -19,6 +21,9 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.TwoStatePreference
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
 import com.android.lunaris.waterripple.WaterRippleView
+import com.android.systemui.biometrics.FingerprintMotion
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import com.android.settings.R
 import com.android.settings.SettingsPreferenceFragment
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +39,14 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
     private lateinit var fullscreen: TwoStatePreference
     private lateinit var styles: PreferenceCategory
     private var selected = 0
+    private var shuffled = false
+    private var speed = FingerprintMotion.NORMAL
+    private var previewStyle = -1
+    private val rates = mapOf(
+        R.id.unlock_quick to FingerprintMotion.QUICK,
+        R.id.unlock_normal to FingerprintMotion.NORMAL,
+        R.id.unlock_slow to FingerprintMotion.SLOW,
+    )
     private var actions: View? = null
     private var player: UnlockPreview? = null
     private var pending = true
@@ -49,6 +62,8 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
         styles = requireNotNull(findPreference<PreferenceCategory>("unlock_styles"))
         pending = savedInstanceState?.getBoolean("pending", true) ?: true
         val resolver = requireContext().contentResolver
+        shuffled = FingerprintMotion.shuffle(requireContext())
+        speed = FingerprintMotion.speed(requireContext())
         val legacy = Settings.System.getIntForUser(resolver,
             Settings.System.LOCKSCREEN_WATER_RIPPLE_ENABLED, 0, UserHandle.USER_CURRENT)
         val names = resources.getTextArray(R.array.lockscreen_unlock_animation_entries)
@@ -61,9 +76,10 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
                 isPersistent = false
                 widgetLayoutResource = R.layout.unlock_radio
                 setOnPreferenceChangeListener { _, _ ->
-                    if (selected != index && Settings.System.putIntForUser(resolver,
+                    if ((selected != index || shuffled) && Settings.System.putIntForUser(resolver,
                             Settings.System.LOCKSCREEN_UNLOCK_ANIMATION, index, UserHandle.USER_CURRENT)) {
                         selected = index
+                        if (shuffled && save(FingerprintMotion.SHUFFLE, 0)) shuffled = false
                         updateControls()
                         replay()
                     }
@@ -83,14 +99,37 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
         updateControls()
     }
 
+    private fun save(key: String, value: Int) =
+        Settings.Secure.putIntForUser(requireContext().contentResolver, key, value, UserHandle.USER_CURRENT)
+
+    private fun styleButton(button: MaterialButton, active: Boolean, action: Boolean = false) {
+        val bg = when {
+            active -> MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary)
+            action -> MaterialColors.getColor(button, com.google.android.material.R.attr.colorSecondaryContainer)
+            else -> Color.TRANSPARENT
+        }
+        val fg = when {
+            active -> com.google.android.material.R.attr.colorOnPrimary
+            action -> com.google.android.material.R.attr.colorOnSecondaryContainer
+            else -> com.google.android.material.R.attr.colorOnSurface
+        }
+        button.backgroundTintList = ColorStateList.valueOf(bg)
+        button.setTextColor(MaterialColors.getColor(button, fg))
+        button.isChecked = active
+    }
+
     private fun updateControls() {
         val enabled = ripple.isChecked
         actions?.visibility = if (enabled) View.VISIBLE else View.GONE
+        actions?.let { row ->
+            styleButton(row.requireViewById(R.id.unlock_shuffle), shuffled, true)
+            rates.forEach { (id, rate) -> styleButton(row.requireViewById(id), speed == rate) }
+        }
         highRate.isVisible = enabled
-        fullscreen.isVisible = enabled && selected == WaterRippleView.EFFECT_WATER
+        fullscreen.isVisible = enabled && (shuffled || selected == WaterRippleView.EFFECT_WATER)
         styles.isVisible = enabled
         for (i in 0 until styles.preferenceCount) {
-            (styles.getPreference(i) as CheckBoxPreference).isChecked = i == selected
+            (styles.getPreference(i) as CheckBoxPreference).isChecked = !shuffled && i == selected
         }
     }
 
@@ -120,7 +159,23 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
         }
         val scene = view.requireViewById<FrameLayout>(R.id.unlock_scene)
         val full = view.requireViewById<View>(R.id.unlock_full)
-        actions = full.parent as View
+        actions = view.requireViewById<View>(R.id.unlock_actions_panel)
+        view.requireViewById<View>(R.id.unlock_shuffle).setOnClickListener {
+            if (save(FingerprintMotion.SHUFFLE, if (shuffled) 0 else 1)) {
+                shuffled = !shuffled
+                updateControls()
+                replay()
+            }
+        }
+        rates.forEach { (id, rate) ->
+            view.requireViewById<View>(id).setOnClickListener {
+                if (speed != rate && save(FingerprintMotion.SPEED, rate)) {
+                    speed = rate
+                    updateControls()
+                    replay()
+                }
+            }
+        }
         player = UnlockPreview(requireActivity(), viewLifecycleOwner, scene)
         full.setOnClickListener { play(true) }
         view.requireViewById<View>(R.id.unlock_replay).setOnClickListener { replay() }
@@ -164,7 +219,8 @@ class UnlockAnimationSettings : SettingsPreferenceFragment() {
     private fun play(full: Boolean) {
         if (!ripple.isChecked || !isResumed) return
         pending = false
-        player?.play(full, selected, highRate.isChecked, fullscreen.isChecked)
+        previewStyle = if (shuffled) FingerprintMotion.nextStyle(previewStyle) else selected
+        player?.play(full, previewStyle, highRate.isChecked, fullscreen.isChecked)
     }
 
     override fun onResume() {

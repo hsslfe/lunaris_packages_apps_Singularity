@@ -1,30 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/unlock_actions_panel"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center"
+    android:orientation="vertical"
     android:paddingHorizontal="24dp"
     android:paddingBottom="@dimen/preview_controls_padding_bottom"
     android:theme="@style/Theme.Material3.DynamicColors.DayNight">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/unlock_full"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:paddingHorizontal="8dp"
-        android:text="@string/unlock_try_full_screen"
-        android:textAllCaps="false" />
+        android:gravity="center">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/unlock_replay"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="0dp"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unlock_shuffle"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:minHeight="48dp"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="10dp"
+            android:insetTop="5dp"
+            android:insetBottom="5dp"
+            android:text="@string/lunaris_off_shuffle"
+            android:textAllCaps="false"
+            android:checkable="true"
+            app:toggleCheckedStateOnClick="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unlock_full"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.55"
+            android:minWidth="0dp"
+            android:minHeight="48dp"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="10dp"
+            android:insetTop="5dp"
+            android:insetBottom="5dp"
+            android:text="@string/unlock_try_full_screen"
+            android:textAllCaps="false"
+            android:layout_marginStart="6dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unlock_replay"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:minHeight="48dp"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="10dp"
+            android:insetTop="5dp"
+            android:insetBottom="5dp"
+            android:text="@string/unlock_replay"
+            android:textAllCaps="false"
+            android:layout_marginStart="6dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_weight="1"
-        android:paddingHorizontal="8dp"
-        android:text="@string/unlock_replay"
-        android:textAllCaps="false" />
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:padding="2dp"
+        android:background="@drawable/unlock_speed_track">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unlock_quick"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="2dp"
+            android:checkable="true"
+            app:toggleCheckedStateOnClick="false"
+            android:text="@string/lunaris_off_quick"
+            android:textAllCaps="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unlock_normal"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="2dp"
+            android:checkable="true"
+            app:toggleCheckedStateOnClick="false"
+            android:text="@string/lunaris_off_normal"
+            android:textAllCaps="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unlock_slow"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="2dp"
+            android:checkable="true"
+            app:toggleCheckedStateOnClick="false"
+            android:text="@string/lunaris_off_slow"
+            android:textAllCaps="false" />
+    </LinearLayout>
 </LinearLayout>

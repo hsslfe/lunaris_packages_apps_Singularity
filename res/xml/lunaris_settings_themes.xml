@@ -268,6 +268,12 @@
             android:title="@string/lockscreen_unlock_animation_title"
             android:fragment="org.lunaris.settings.unlock.UnlockAnimationSettings" />
 
+        <Preference
+            android:key="lunaris_back_arrow_picker"
+            android:title="@string/lba_title"
+            android:summary="@string/lba_summary"
+            android:fragment="org.lunaris.settings.backarrow.BackArrowSettingsFragment" />
+
         <!-- Screen Off animation -->
         <Preference
             android:key="screen_off_animation"

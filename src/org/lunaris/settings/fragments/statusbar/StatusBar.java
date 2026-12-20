@@ -62,6 +62,7 @@ import org.lunaris.settings.utils.StatusBarLogoImageUtils;
 import lineageos.preference.LineageSystemSettingListPreference;
 import lineageos.providers.LineageSettings;
 
+import com.android.internal.util.lunaris.OmniJawsClient;
 import com.android.internal.util.lunaris.VibrationUtils;
 
 import java.util.List;
@@ -112,12 +113,25 @@ public class StatusBar extends SettingsPreferenceFragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        migrateWeatherPosition(requireContext().getContentResolver());
         addPreferencesFromResource(R.xml.lunaris_settings_status_bar);
 
         ContentResolver resolver = getActivity().getContentResolver();
         Context mContext = getActivity().getApplicationContext();
 
         final PreferenceScreen prefScreen = getPreferenceScreen();
+
+        ListPreference weather = findPreference("status_bar_weather");
+        ListPreference screens = findPreference("status_bar_weather_screens");
+        updateWeatherVisibility(weather.getValue(), screens.getValue());
+        screens.setOnPreferenceChangeListener((preference, value) -> {
+            updateWeatherVisibility(weather.getValue(), String.valueOf(value));
+            return true;
+        });
+        weather.setOnPreferenceChangeListener((preference, value) -> {
+            updateWeatherVisibility(String.valueOf(value), screens.getValue());
+            return true;
+        });
 
         mBatteryStyle = findPreference(LineageSettings.System.STATUS_BAR_BATTERY_STYLE);
         mBatteryStyle.setOnPreferenceChangeListener(this);
@@ -199,6 +213,28 @@ public class StatusBar extends SettingsPreferenceFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        Preference service = findPreference("sb_weather_service");
+        final android.content.pm.PackageManager pm = requireContext().getPackageManager();
+        Intent settings = new Intent(Intent.ACTION_MAIN).setClassName(
+                OmniJawsClient.SERVICE_PACKAGE, "org.omnirom.omnijaws.ui.WeatherSettingsActivity");
+        if (settings.resolveActivityInfo(pm, 0) == null) {
+            settings = OmniJawsClient.get().getSettingsIntent();
+        }
+        boolean available = settings.resolveActivityInfo(pm, 0) != null;
+        service.setEnabled(available);
+        service.setIntent(available ? settings : null);
+        service.setSummary(available ? R.string.sb_weather_service_summary
+                : R.string.sb_weather_service_missing);
+        findPreference("status_bar_weather").setEnabled(available);
+        findPreference("status_bar_weather_position").setEnabled(available);
+        findPreference("status_bar_weather_screens").setEnabled(available);
+        findPreference("status_bar_weather_horizontal_offset").setEnabled(available);
+        findPreference("status_bar_weather_lock_horizontal_offset").setEnabled(available);
+        findPreference("status_bar_weather_lock_vertical_offset").setEnabled(available);
+        findPreference("status_bar_weather_vertical_offset").setEnabled(available);
+        findPreference("status_bar_weather_text_size").setEnabled(available);
+        findPreference("status_bar_weather_icon_size").setEnabled(available);
+
         final ContentResolver resolver = requireContext().getContentResolver();
         final int style = Settings.System.getIntForUser(resolver, NEON_RING_ENABLED,
                 0, UserHandle.USER_CURRENT) != 0 ? STYLE_NEON_RING :
@@ -448,9 +484,35 @@ public class StatusBar extends SettingsPreferenceFragment implements
         return MetricsProto.MetricsEvent.LUNARIS;
     }
 
-    /**
-     * For search
-     */
+    // The old order applied only on the start side. Migrate before inflating the list
+    // so its summary and checked entry agree with SystemUI on the first visit.
+    private static void migrateWeatherPosition(ContentResolver resolver) {
+        final int user = UserHandle.USER_CURRENT;
+        final String legacyKey = "status_bar_weather_order";
+        final String positionKey = "status_bar_weather_position";
+        int order = Settings.System.getIntForUser(resolver, legacyKey, 0, user);
+        if (order != 1 && order != 2) return;
+        if (Settings.System.getIntForUser(resolver, positionKey, 0, user) == 0) {
+            int position = order == 1 ? 3 : 2;
+            if (!Settings.System.putIntForUser(resolver, positionKey, position, user)) return;
+        }
+        Settings.System.putIntForUser(resolver, legacyKey, 0, user);
+    }
+
+    private void updateWeatherVisibility(String mode, String screens) {
+        boolean enabled = !"0".equals(mode);
+        boolean home = enabled && !"1".equals(screens);
+        boolean lock = enabled && !"0".equals(screens);
+        findPreference("status_bar_weather_position").setVisible(enabled);
+        findPreference("status_bar_weather_screens").setVisible(enabled);
+        findPreference("status_bar_weather_horizontal_offset").setVisible(home);
+        findPreference("status_bar_weather_vertical_offset").setVisible(home);
+        findPreference("status_bar_weather_lock_horizontal_offset").setVisible(lock);
+        findPreference("status_bar_weather_lock_vertical_offset").setVisible(lock);
+        findPreference("status_bar_weather_text_size").setVisible("1".equals(mode) || "2".equals(mode));
+        findPreference("status_bar_weather_icon_size").setVisible("1".equals(mode) || "3".equals(mode));
+    }
+
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new BaseSearchIndexProvider(R.xml.lunaris_settings_status_bar) {
 
@@ -458,6 +520,22 @@ public class StatusBar extends SettingsPreferenceFragment implements
                 public List<String> getNonIndexableKeys(Context context) {
                     List<String> keys = super.getNonIndexableKeys(context);
 
+                    int mode = Settings.System.getIntForUser(context.getContentResolver(),
+                            "status_bar_weather", 0, UserHandle.USER_CURRENT);
+                    if (mode == 0) keys.add("status_bar_weather_position");
+                    int screens = Settings.System.getIntForUser(context.getContentResolver(),
+                            "status_bar_weather_screens", 0, UserHandle.USER_CURRENT);
+                    if (mode == 0) keys.add("status_bar_weather_screens");
+                    if (mode == 0 || screens == 1) {
+                        keys.add("status_bar_weather_horizontal_offset");
+                        keys.add("status_bar_weather_vertical_offset");
+                    }
+                    if (mode == 0 || screens == 0) {
+                        keys.add("status_bar_weather_lock_horizontal_offset");
+                        keys.add("status_bar_weather_lock_vertical_offset");
+                    }
+                    if (mode == 0 || mode == 3) keys.add("status_bar_weather_text_size");
+                    if (mode == 0 || mode == 2) keys.add("status_bar_weather_icon_size");
                     if (!TelephonyUtils.isVoiceCapable(context)) {
                         keys.add(COLOROS_IMS_ICONS);
                         keys.add(CARRIER_NAME);

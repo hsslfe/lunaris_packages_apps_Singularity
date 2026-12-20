@@ -224,6 +224,9 @@ public class ClockChipSettings extends SettingsPreferenceFragment
     }
 
     private void updateGradientPrefsVisibility(int chipStyle) {
+        setVisible("statusbar_clock_chip_logo", chipStyle > 0);
+        setVisible("statusbar_clock_chip_weather", chipStyle > 0);
+        setVisible("statusbar_clock_chip_layout", chipStyle > 0);
         boolean isGradient = (chipStyle == CHIP_STYLE_CUSTOM_GRADIENT);
         if (mGradientStartColor != null) mGradientStartColor.setVisible(isGradient);
         if (mGradientEndColor != null) mGradientEndColor.setVisible(isGradient);

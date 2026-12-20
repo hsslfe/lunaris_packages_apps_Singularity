@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sb_weather_category">Weather</string>
+    <string name="sb_weather_title">Weather in the status bar</string>
+    <string name="sb_weather_position_title">Weather position</string>
+    <string name="sb_weather_screens">Show weather on</string>
+    <string-array name="sb_weather_screen_entries">
+        <item>Home screen</item>
+        <item>Lock screen</item>
+        <item>Both</item>
+    </string-array>
+    <string-array name="sb_weather_screen_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="sb_weather_horizontal_offset">Home screen horizontal offset</string>
+    <string name="sb_weather_vertical_offset">Home screen vertical offset</string>
+    <string name="sb_weather_lock_horizontal_offset">Lock screen horizontal offset</string>
+    <string name="sb_weather_lock_vertical_offset">Lock screen vertical offset</string>
+    <string-array name="sb_weather_entries">
+        <item>Off</item>
+        <item>Icon and temperature</item>
+        <item>Temperature only</item>
+        <item>Icon only</item>
+    </string-array>
+    <string-array name="sb_weather_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="sb_weather_position_entries">
+        <item>Start of status bar</item>
+        <item>Before clock</item>
+        <item>Beside clock</item>
+        <item>Before status icons</item>
+        <item>After status icons</item>
+        <item>Center below notch</item>
+    </string-array>
+    <!-- Keep the original default beside the clock and value 1 before status icons. -->
+    <string-array name="sb_weather_position_values" translatable="false">
+        <item>2</item>
+        <item>3</item>
+        <item>0</item>
+        <item>1</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+
+    <string name="sb_weather_service">Weather service</string>
+    <string name="sb_weather_service_summary">Set up OmniJaws, location, units and icons</string>
+    <string name="sb_weather_service_missing">OmniJaws is unavailable on this device</string>
+</resources>

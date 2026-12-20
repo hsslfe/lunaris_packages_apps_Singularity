@@ -210,6 +210,7 @@ class ClockBackgroundChipPreference @JvmOverloads constructor(
             holder.itemView.isActivated = (styleIndex == selectedIndex)
 
             holder.itemView.setOnClickListener {
+                if (!callChangeListener(styleIndex)) return@setOnClickListener
                 val old = selectedIndex
                 selectedIndex = styleIndex
 

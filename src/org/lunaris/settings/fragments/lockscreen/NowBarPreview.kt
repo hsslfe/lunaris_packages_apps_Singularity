@@ -32,11 +32,13 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
     private val resolver = context.contentResolver
     private val values = mutableMapOf<String, Int>()
     private val keys = mutableSetOf<String>()
+    private var configured = false
     private var active = false
     private var previewVisible = false
     private var playing = true
     private var positionMs = 84000
     private var lastTick = 0L
+    private var renderTimeMs = SystemClock.uptimeMillis()
     private var expanded: PlayerCard? = null
     private var notifications = false
     private val accent = context.getColor(android.R.color.system_accent1_200)
@@ -56,6 +58,9 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
     private val waveEase = android.view.animation.PathInterpolator(.4f, 0f, .2f, 1f)
     private var animate = false
     private var transitionStart = 0L
+    private val frame = Runnable {
+        if (active && previewVisible) invalidate()
+    }
     private val update = Runnable {
         if (active) {
             refreshExpanded()
@@ -93,6 +98,10 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
                 }
             }
         }
+        // The first frame must be complete even before the fragment reaches onResume.
+        keys.forEach(::read)
+        configured = true
+        invalidate()
         contentDescription = if (hotspot) hotspotLabel else context.getString(R.string.now_bar_demo_toggle)
         if (!hotspot) setOnClickListener {
             when {
@@ -136,6 +145,7 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         active = false
         resolver.unregisterContentObserver(observer)
         removeCallbacks(update)
+        removeCallbacks(frame)
         expanded?.player?.let {
             positionMs = it.position
             playing = it.playing
@@ -152,7 +162,7 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         super.onVisibilityAggregated(isVisible)
         previewVisible = isVisible
         lastTick = SystemClock.uptimeMillis()
-        if (previewVisible) invalidate()
+        if (previewVisible) invalidate() else removeCallbacks(frame)
     }
 
     private fun expand() {
@@ -231,7 +241,7 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
 
     private fun skip(delta: Int) {
         positionMs = (positionMs + delta + 216000) % 216000
-        transitionStart = SystemClock.uptimeMillis()
+        transitionStart = renderTimeMs
     }
 
     private fun ink(color: Int, stroke: Float = 0f, shader: Shader? = null): Paint {
@@ -254,14 +264,21 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
 
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
-        if (!active || expanded != null || width == 0 || height == 0) return
-        val now = SystemClock.uptimeMillis()
-        if (playing && previewVisible) {
-            val elapsed = (now - lastTick).coerceAtLeast(0L)
-            positionMs = ((positionMs + elapsed) % 216000).toInt()
-            if (ValueAnimator.areAnimatorsEnabled()) motionMs += elapsed
+        // Pausing stops live work, not drawing: the outgoing fragment may still
+        // be visible during Settings' transition, including after onDestroyView.
+        removeCallbacks(frame)
+        if (!configured || expanded != null || width == 0 || height == 0) return
+        val uptime = SystemClock.uptimeMillis()
+        if (active && previewVisible) {
+            val elapsed = (uptime - lastTick).coerceAtLeast(0L)
+            renderTimeMs += elapsed
+            if (playing) {
+                positionMs = ((positionMs + elapsed) % 216000).toInt()
+                if (ValueAnimator.areAnimatorsEnabled()) motionMs += elapsed
+            }
         }
-        lastTick = now
+        lastTick = uptime
+        val now = renderTimeMs
         phase = now % 60000 / 1000f
         animate = false
         val w = setting("width", 180).coerceIn(120, 420).toFloat()
@@ -307,7 +324,13 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
             c.restore()
         }
         c.restore()
-        if (previewVisible && animate && ValueAnimator.areAnimatorsEnabled()) postInvalidateDelayed(33L)
+        if (animate && ValueAnimator.areAnimatorsEnabled()) scheduleFrame(33L)
+    }
+
+    private fun scheduleFrame(delay: Long) {
+        if (!active || !previewVisible) return
+        removeCallbacks(frame)
+        postDelayed(frame, delay)
     }
 
     private val shaders = mutableMapOf<String, Shader>()
@@ -418,7 +441,7 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
             val custom = fx("edge_custom") == 1
             val a = if (custom) fx("edge_start", tint) else 0xffffae89.toInt()
             val b = if (custom) fx("edge_end", accent) else 0xff7db5ff.toInt()
-            val elapsed = SystemClock.uptimeMillis() - transitionStart
+            val elapsed = renderTimeMs - transitionStart
             val transition = if (!custom && fx("edge_transition", 1) != 0 && elapsed < 600) {
                 animate = true
                 180f * (1 - elapsed / 600f)
@@ -451,8 +474,8 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         val moving = playing && fx("progress_animate", 1) != 0 && mode in 2..5 && mode != 3 &&
             ValueAnimator.areAnimatorsEnabled()
         animate = animate || moving
-        if (playing && previewVisible && (!animate || !ValueAnimator.areAnimatorsEnabled())) {
-            postInvalidateDelayed(250L)
+        if (playing && (!animate || !ValueAnimator.areAnimatorsEnabled())) {
+            scheduleFrame(250L)
         }
         val tau = (2 * PI).toFloat()
         val t = if (moving) (motionMs % 2200L) * tau / 1100f else 0f

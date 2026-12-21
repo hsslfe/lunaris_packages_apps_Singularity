@@ -98,8 +98,13 @@ private class ArrowPicker(root: View, state: Bundle?) {
     private val stroke = column()
     private val more = column()
     private var dialog: Dialog? = null
-    private var saved = Settings.Secure.getString(resolver, BackArrowSettings.KEY)
-    private var draft = ArrowOptions.parse(state?.getString("draft") ?: saved)
+    private var savedStyle = Settings.Secure.getString(resolver, BackArrowSettings.KEY)
+    private var saved = ArrowOptions.parse(savedStyle)
+    private var savedOpacity = Settings.Secure.getString(resolver, BackArrowSettings.BACKGROUND_OPACITY)
+        ?.toIntOrNull()?.coerceIn(0, 100)
+    private var opacity = state?.getInt("opacity", -1)?.takeIf { it in 0..100 } ?: savedOpacity
+    private val opacityBar: SeekBar
+    private var draft = ArrowOptions.parse(state?.getString("draft") ?: savedStyle)
     private var tileDirection: Boolean? = null
     private var fromLeft = state?.getBoolean("left") ?: false
     private var slow = state?.getBoolean("slow") ?: false
@@ -223,6 +228,10 @@ private class ArrowPicker(root: View, state: Bundle?) {
         hint.pad(10)
         section.addView(hint)
         section.addView(outline)
+        opacityBar = outline.slider(R.string.lba_opacity, 0, 100, displayedOpacity(), { "$it%" }) {
+            opacity = it
+            preview.setBackgroundOpacity(it)
+        }
         outline.choice(R.string.lba_rim, rim) {
             select(R.string.lba_rim, rims, draft.rim.ordinal) {
                 draft = draft.copy(rim = Rim.entries[it])
@@ -240,16 +249,35 @@ private class ArrowPicker(root: View, state: Bundle?) {
         }
         list.addView(applyButton, params(16))
         applyButton.setOnClickListener {
-            val value = draft.encode()
-            if (Settings.Secure.putString(resolver, BackArrowSettings.KEY, value)) {
-                saved = value
-                updateAction()
-            } else {
-                Toast.makeText(ctx, R.string.lba_error, Toast.LENGTH_SHORT).show()
+            // An opacity-only edit must leave the original, unconfigured gesture intact.
+            val percent = opacity
+            if (percent != null && percent != savedOpacity) {
+                if (!Settings.Secure.putInt(resolver, BackArrowSettings.BACKGROUND_OPACITY, percent)) {
+                    Toast.makeText(ctx, R.string.lba_error, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                savedOpacity = percent
             }
+            if (draft != saved) {
+                val value = draft.encode()
+                if (!Settings.Secure.putString(resolver, BackArrowSettings.KEY, value)) {
+                    Toast.makeText(ctx, R.string.lba_error, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                savedStyle = value
+                saved = draft
+            }
+            updateAction()
         }
         render(state == null)
     }
+
+    private fun displayedOpacity(): Int =
+        opacity ?: if (savedStyle.isNullOrBlank() && draft == saved) {
+            BackArrowSettings.ORIGINAL_OPACITY
+        } else {
+            BackArrowSettings.defaultOpacity(draft)
+        }
 
     private fun render(play: Boolean = true) {
         title.text = names[draft.style.ordinal]
@@ -286,13 +314,20 @@ private class ArrowPicker(root: View, state: Bundle?) {
         hint.visibility = if (canOutline) View.GONE else View.VISIBLE
         outline.visibility = if (canOutline) View.VISIBLE else View.GONE
         stroke.visibility = if (draft.rim == Rim.OFF) View.GONE else View.VISIBLE
-        preview.show(draft, fromLeft, backgrounds)
+        updatePreview()
         if (play) preview.play(slow)
         updateAction()
     }
 
+    private fun updatePreview() {
+        opacityBar.progress = displayedOpacity()
+        val original = savedStyle.isNullOrBlank() && draft == saved
+        preview.setBackgroundOpacity(if (original) opacityBar.progress else opacity)
+        preview.show(draft, fromLeft, backgrounds)
+    }
+
     private fun updateAction() {
-        val changed = saved != draft.encode()
+        val changed = saved != draft || opacity != savedOpacity
         applyButton.isEnabled = changed
         applyButton.setText(if (changed) R.string.charging_apply else R.string.charging_applied)
     }
@@ -357,13 +392,13 @@ private class ArrowPicker(root: View, state: Bundle?) {
     }
 
     private fun LinearLayout.slider(name: Int, low: Int, high: Int, initial: Int,
-            format: (Int) -> String, change: (Int) -> Unit) {
+            format: (Int) -> String, change: (Int) -> Unit): SeekBar {
         val row = column()
         row.setPadding(dp(10), dp(6), dp(10), dp(6))
         row.addView(label(16).apply { setText(name) })
         val value = label(14, accent).apply { text = format(initial) }
         row.addView(value, params(3))
-        row.addView(SeekBar(ctx).apply {
+        val slider = SeekBar(ctx).apply {
             min = low
             max = high
             progress = initial
@@ -374,16 +409,19 @@ private class ArrowPicker(root: View, state: Bundle?) {
                 override fun onStartTrackingTouch(bar: SeekBar) = preview.stop()
                 override fun onStopTrackingTouch(bar: SeekBar) = preview.play(slow)
                 override fun onProgressChanged(bar: SeekBar, pos: Int, fromUser: Boolean) {
-                    if (!fromUser) return
                     value.text = format(pos)
                     bar.stateDescription = value.text
+                    if (!fromUser) return
                     change(pos)
-                    preview.show(draft, fromLeft, backgrounds)
+                    // Opacity updates the existing frame directly while dragging.
+                    if (bar !== opacityBar) updatePreview()
                     updateAction()
                 }
             })
-        }, params())
+        }
+        row.addView(slider, params())
         addView(row, params())
+        return slider
     }
 
     private fun dp(n: Int) = (n * res.displayMetrics.density).roundToInt()
@@ -412,6 +450,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
 
     fun save(state: Bundle) {
         state.putString("draft", draft.encode())
+        state.putInt("opacity", opacity ?: -1)
         state.putBoolean("left", fromLeft)
         state.putBoolean("slow", slow)
     }

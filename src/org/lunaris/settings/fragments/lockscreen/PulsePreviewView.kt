@@ -15,6 +15,7 @@ import android.widget.TextView
 import com.android.settings.R
 import com.android.settingslib.pulse.PulseRenderSettings
 import com.android.settingslib.pulse.PulseRenderer
+import kotlin.math.cos
 import kotlin.math.sin
 
 /** Feed a synthetic beat to SystemUI's renderer without starting audio capture or haptics. */
@@ -29,9 +30,18 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
     private val handle = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
-            if (observing) refresh()
+            if (observing && !refreshPending) {
+                refreshPending = true
+                postOnAnimation(refreshSettings)
+            }
         }
     }
+    private var refreshPending = false
+    private val refreshSettings = Runnable {
+        refreshPending = false
+        if (observing) refresh()
+    }
+    private val nextFrame = Runnable { if (observing && renderer != null) invalidate() }
     private var renderer: PulseRenderer? = null
     private var observing = false
     private var resumed = false
@@ -40,7 +50,9 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
     private var palette = "lavalamp"
     private var tint = Color.WHITE
     private var rounded = false
-    private var bars = FloatArray(32)
+    private var bars = FloatArray(0)
+    private var waves = DoubleArray(0)
+    private var pulseEnabled = false
     private var scale = 1f
     private var amplitude = false
     private var player = false
@@ -74,6 +86,9 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
             }
             refresh()
         } else {
+            removeCallbacks(refreshSettings)
+            removeCallbacks(nextFrame)
+            refreshPending = false
             context.contentResolver.unregisterContentObserver(observer)
             renderer?.cleanup()
             renderer = null
@@ -90,11 +105,26 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
         tint = value("pulse_custom_color", Color.WHITE)
         rounded = value("pulse_rounded_bars") != 0
         val count = value("pulse_bar_count", 32).coerceIn(8, 64)
-        if (bars.size != count) bars = FloatArray(count)
+        pulseEnabled = value("lockscreen_pulse_enabled") != 0
+        val useAmplitude = value("pulse_capture_mode") == 1
+        if (bars.size != count || useAmplitude != amplitude) {
+            amplitude = useAmplitude
+            bars = FloatArray(count)
+            // Each component has a fixed spatial phase. Only its time phase changes.
+            waves = DoubleArray(count * 4)
+            for (i in bars.indices) {
+                val x = i.toDouble() / count
+                val first = if (amplitude) 17 * x else 23 * x
+                val second = if (amplitude) 34 * x else 2.3 * i
+                waves[4 * i] = sin(first)
+                waves[4 * i + 1] = cos(first)
+                waves[4 * i + 2] = sin(second)
+                waves[4 * i + 3] = cos(second)
+            }
+        }
         player = value("media_player_pulse_enabled") != 0
         navigation = !player && value("pulse_show_when_unlocked") != 0
         overNavigation = navigation && value("pulse_above_navigation_bar") != 0
-        amplitude = value("pulse_capture_mode") == 1
         scale = if (player) 1f else value("pulse_height_multiplier", 100).coerceIn(0, 200) / 100f
         val label = when {
             player -> R.string.pulse_preview_player
@@ -112,6 +142,7 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
     }
 
     override fun onDraw(canvas: Canvas) {
+        removeCallbacks(nextFrame)
         val pulse = renderer ?: return
         val h = height
         if (h <= 0 || width <= 0) return
@@ -131,13 +162,20 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
         // 12 complete cycles per 50 seconds, at the original redraw cadence.
         val t = (SystemClock.uptimeMillis() % 50000L) * (24.0 * Math.PI / 50000.0)
         val beat = (1 + sin(4 * t)) * 0.5
+        val a = if (amplitude) -3 * t else 3 * t
+        val b = if (amplitude) 5 * t else -7 * t
+        val sinA = sin(a)
+        val cosA = cos(a)
+        val sinB = sin(b)
+        val cosB = cos(b)
         for (i in bars.indices) {
-            val x = i.toDouble() / bars.size
+            val j = i * 4
+            val first = waves[j] * cosA + waves[j + 1] * sinA
+            val second = waves[j + 2] * cosB + waves[j + 3] * sinB
             val wave = if (amplitude) {
-                0.36 + 0.21 * sin(17 * x - 3 * t) + 0.13 * sin(34 * x + 5 * t)
+                0.36 + 0.21 * first + 0.13 * second
             } else {
-                0.32 + 0.15 * sin(23 * x + 3 * t) + 0.12 * sin(2.3 * i - 7 * t) +
-                    0.22 * beat * (1 - x)
+                0.32 + 0.15 * first + 0.12 * second + 0.22 * beat * (1 - i.toDouble() / bars.size)
             }
             bars[i] = (sampleHeight * wave * (0.65 + beat * 0.35)).toFloat()
                 .coerceIn(0f, limit)
@@ -151,7 +189,7 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
         pulse.onDraw(canvas, width, h)
         canvas.restoreToCount(checkpoint)
         if (!player && !overNavigation) drawHandle(canvas)
-        postInvalidateDelayed(33L)
+        postDelayed(nextFrame, 33L)
     }
 
     private fun drawHandle(canvas: Canvas) {
@@ -162,7 +200,7 @@ class PulsePreviewView(context: Context, attrs: AttributeSet) : View(context, at
             2 * dp, 2 * dp, handle)
     }
 
-    override fun isPulseEnabled() = Secure.getInt(context.contentResolver, "lockscreen_pulse_enabled", 0) != 0
+    override fun isPulseEnabled() = pulseEnabled
     override fun getStyleMode() = mode
     override fun getColorMode() = palette
     override fun getCustomColor() = tint

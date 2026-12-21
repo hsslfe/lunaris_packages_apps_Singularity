@@ -71,6 +71,8 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
     private View mColors;
     private View mImages;
     private LinearLayout mSliders;
+    private int mSliderStyle;
+    private final Runnable mRefreshPreview = this::play;
     private MaterialButton mApply;
     private Drawable[] mFlowImages;
     private ChargingAnimationView mPreview;
@@ -125,6 +127,7 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         mColors = requireView().findViewById(R.id.effects_colors_scroll);
         mImages = requireView().findViewById(R.id.effects_images_scroll);
         mSliders = requireView().findViewById(R.id.effects_sliders);
+        mSliderStyle = -1;
         mSurface = mUi.controlFill;
         stepButton(R.id.effects_prev, -1);
         stepButton(R.id.effects_next, 1);
@@ -206,6 +209,7 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
     @Override
     public void onPause() {
         super.onPause();
+        mStage.removeCallbacks(mRefreshPreview);
         mStage.setEffect(null);
         mPreview = null;
     }
@@ -294,6 +298,14 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         mColorTitle.setVisibility(images ? View.GONE : View.VISIBLE);
         mColors.setVisibility(images ? View.GONE : View.VISIBLE);
         mImages.setVisibility(images ? View.VISIBLE : View.GONE);
+        if (style != mSliderStyle) {
+            mSliderStyle = style;
+            bindSliders(style, images);
+        }
+        updateApplyButton();
+    }
+
+    private void bindSliders(int style, boolean images) {
         mSliders.removeAllViews();
         if (images) {
             slider(R.string.charging_effects_image_opacity, KEY_IMAGE_OPACITY, 10, 100, 10);
@@ -304,6 +316,9 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
                 || style == ChargingAnimationView.STYLE_NEBULA) {
             slider(R.string.charging_effects_glow, KEY_GLOW, 0, 100, 10);
         }
+    }
+
+    private void updateApplyButton() {
         boolean pending = !Arrays.equals(mValues, mApplied);
         mApply.setEnabled(pending);
         mApply.setText(pending ? R.string.charging_apply : R.string.charging_applied);
@@ -330,9 +345,9 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
         slider.addOnChangeListener((s, v, fromUser) -> {
             if (fromUser) {
                 mValues[index(key)] = Math.round(v);
-                mApply.setEnabled(!Arrays.equals(mValues, mApplied));
-                mApply.setText(mApply.isEnabled() ? R.string.charging_apply : R.string.charging_applied);
-                play();
+                updateApplyButton();
+                mStage.removeCallbacks(mRefreshPreview);
+                mStage.postOnAnimation(mRefreshPreview);
             }
         });
         row.addView(slider, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -347,12 +362,14 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
             }
         }
         System.arraycopy(mValues, 0, mApplied, 0, mValues.length);
-        update();
+        updateApplyButton();
     }
 
     private void play() {
         if (!isResumed()) return;
-        mStage.setStatus(getString(R.string.charging_effects_status, ChargingUi.batteryLevel(requireContext())));
+        mStage.removeCallbacks(mRefreshPreview);
+        int level = ChargingUi.batteryLevel(requireContext());
+        mStage.setStatus(getString(R.string.charging_effects_status, level));
         boolean attach = mPreview == null;
         if (attach) mPreview = new ChargingAnimationView(requireContext());
         ChargingAnimationView view = mPreview;
@@ -370,7 +387,7 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
                 view.setImageFlowDrawables(mFlowImages);
             }
         }
-        view.setBatteryLevel(ChargingUi.batteryLevel(requireContext()));
+        view.setBatteryLevel(level);
         view.setAnimationStyle(value(KEY_STYLE));
         if (attach) {
             mStage.setEffect(view);

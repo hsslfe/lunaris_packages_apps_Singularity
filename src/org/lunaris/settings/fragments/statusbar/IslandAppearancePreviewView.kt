@@ -97,8 +97,12 @@ class IslandAppearancePreviewView @JvmOverloads constructor(
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             addUpdateListener {
-                degrees = it.animatedValue as Float
-                invalidate()
+                // The sample draws whole degrees, even on high-refresh displays.
+                val next = (it.animatedValue as Float).toInt().toFloat()
+                if (degrees != next) {
+                    degrees = next
+                    invalidate()
+                }
             }
             start()
         }

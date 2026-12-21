@@ -18,6 +18,7 @@ public final class InstallerPreview extends View {
     private static final int PREPARE = 0, CONFIRM = 1, INSTALL = 2, DONE = 3;
     private static final int ENTER = 240, ASK = 1140, ACCEPT = 2460, FINISH = 4260;
     private static final int DISMISS = 5460, RETURN = 5900, END = 6220;
+    private static final int SELECT = 100, BLEND = 220, PRESS = ACCEPT - 130, EXIT = 260;
     private static final int[][] HEIGHTS = {
         {160, 230, 174, 184},
         {236, 482, 384, 406},
@@ -77,10 +78,26 @@ public final class InstallerPreview extends View {
         clock.setDuration(END);
         clock.setInterpolator(new LinearInterpolator());
         clock.addUpdateListener(a -> {
-            elapsed = (int) a.getAnimatedValue();
-            invalidate();
+            int next = frameTime((int) a.getAnimatedValue());
+            if (next != elapsed) {
+                elapsed = next;
+                invalidate();
+            }
         });
         clock.start();
+    }
+
+    // Map each stationary interval to its first frame. The animator still owns the
+    // timeline, including the system duration scale and both progress animations.
+    private static int frameTime(int time) {
+        if (time < SELECT) return 0;
+        if (time < ENTER) return SELECT;
+        if (time >= ASK + BLEND && time < ACCEPT) {
+            return time > PRESS ? PRESS + 1 : ASK + BLEND;
+        }
+        if (time >= FINISH + BLEND && time < DISMISS) return FINISH + BLEND;
+        if (time >= DISMISS + EXIT && time < RETURN) return DISMISS + EXIT;
+        return time;
     }
 
     public void stop() {
@@ -106,13 +123,13 @@ public final class InstallerPreview extends View {
         int save = c.save();
         c.scale(getWidth() / 360f, getHeight() / 720f);
         files(c);
-        float visible = step(ENTER, 270) - step(DISMISS, 260) + step(RETURN, END - RETURN);
+        float visible = step(ENTER, 270) - step(DISMISS, EXIT) + step(RETURN, END - RETURN);
         if (visible > 0f) {
             c.drawColor(Math.round(visible * 110) << 24);
             int stage = elapsed >= RETURN ? CONFIRM : elapsed >= FINISH ? DONE
                     : elapsed >= ACCEPT ? INSTALL : elapsed >= ASK ? CONFIRM : PREPARE;
             int change = stage == DONE ? FINISH : stage == INSTALL ? ACCEPT : ASK;
-            float blend = stage == PREPARE || elapsed >= RETURN ? 1f : step(change, 220);
+            float blend = stage == PREPARE || elapsed >= RETURN ? 1f : step(change, BLEND);
             int[] heights = HEIGHTS[style];
             float h = heights[stage];
             if (blend < 1f) h += (heights[stage - 1] - h) * (1f - blend);
@@ -144,7 +161,7 @@ public final class InstallerPreview extends View {
         c.drawColor(background);
         for (int i = 0; i < 6; i++) {
             int y = 86 + 92 * i;
-            boolean selected = i == 1 && elapsed >= 100 && elapsed < ENTER + 100;
+            boolean selected = i == 1 && elapsed >= SELECT && elapsed < ENTER + 100;
             box(c, 14, y, 332, 86, 17, selected ? tonal : card);
             box(c, 32, y + 23, 40, 40, 20, surface);
             box(c, 44, y + 32, 16, 22, 3, muted);
@@ -288,7 +305,7 @@ public final class InstallerPreview extends View {
     }
 
     private void button(Canvas c, String text, int x, int y, int width, boolean primary) {
-        boolean pressed = primary && elapsed > ACCEPT - 130 && elapsed < ACCEPT;
+        boolean pressed = primary && elapsed > PRESS && elapsed < ACCEPT;
         box(c, x, y, width, 44, 22, primary ? accent : tonal);
         if (pressed) box(c, x, y, width, 44, 22, 0x25000000);
         label(c, text, x + width / 2f, y + 28, 16, primary ? onAccent : onTonal, width - 14, true);

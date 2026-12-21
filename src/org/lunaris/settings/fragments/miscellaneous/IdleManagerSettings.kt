@@ -117,10 +117,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.android.settings.R
 import com.android.settings.custom.utils.AppPickerFilter
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -405,6 +408,7 @@ class IdleManagerSettings : Fragment() {
             SettingsTheme {
                 IdleManagerRoot(
                     ctx = requireContext(),
+                    lifecycle = viewLifecycleOwner.lifecycle,
                     showExportDialog = triggerExport.value,
                     onExportDismiss = { triggerExport.value = false },
                     onExportConfirmed = { jsonStr ->
@@ -424,6 +428,7 @@ class IdleManagerSettings : Fragment() {
 @Composable
 private fun IdleManagerRoot(
     ctx: Context,
+    lifecycle: Lifecycle,
     showExportDialog: Boolean,
     onExportDismiss: () -> Unit,
     onExportConfirmed: (String) -> Unit,
@@ -461,9 +466,38 @@ private fun IdleManagerRoot(
         return out
     }
 
+    val refreshRequests = remember { Channel<Unit>(Channel.CONFLATED) }
     fun refreshRecords() {
-        scope.launch {
-            records = withContext(Dispatchers.IO) { readEnforcementRecords(ctx, allApps) }
+        refreshRequests.trySend(Unit)
+    }
+
+    // The apps tab also uses the latest records. Read once on entry, then observe
+    // writes only while the dashboard is open, including changes from system_server.
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (selectedTab == 0 && allApps.isNotEmpty()) refreshRecords()
+            for (request in refreshRequests) {
+                val apps = allApps
+                records = withContext(Dispatchers.IO) { readEnforcementRecords(ctx, apps) }
+            }
+        }
+    }
+    LaunchedEffect(lifecycle, selectedTab) {
+        if (selectedTab != 1) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val resolver = ctx.contentResolver
+            val observer = object : android.database.ContentObserver(null) {
+                override fun onChange(selfChange: Boolean) = refreshRecords()
+            }
+            resolver.registerContentObserver(
+                Settings.Secure.getUriFor(Settings.Secure.IDLE_MANAGER_KILL_STATS), false, observer
+            )
+            try {
+                refreshRecords()
+                kotlinx.coroutines.awaitCancellation()
+            } finally {
+                resolver.unregisterContentObserver(observer)
+            }
         }
     }
 
@@ -606,17 +640,17 @@ private fun IdleManagerRoot(
     LaunchedEffect(Unit) {
         allApps = withContext(Dispatchers.IO) {
             pm.getInstalledPackages(PackageManager.MATCH_ANY_USER)
-                .mapNotNull { pkg ->
-                    val ai = pkg.applicationInfo ?: return@mapNotNull null
+                .mapNotNull { pkg -> pkg.applicationInfo }
+                .distinctBy { it.packageName }
+                .map { ai ->
                     IdleAppItem(
-                        packageName = pkg.packageName,
+                        packageName = ai.packageName,
                         label = ai.loadLabel(pm).toString(),
                         icon = ai.loadIcon(pm),
                         isSystem = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0
                                    || (ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
                     )
                 }
-                .distinctBy { it.packageName }
                 .sortedBy { it.label.lowercase(Locale.getDefault()) }
         }
         loadAll()
@@ -742,7 +776,7 @@ private fun IdleManagerRoot(
                         )
                         Tab(
                             selected = selectedTab == 1,
-                            onClick = { selectedTab = 1; refreshRecords() },
+                            onClick = { if (selectedTab == 1) refreshRecords() else selectedTab = 1 },
                             text = { Text(stringResource(R.string.idle_manager_tab_dashboard)) },
                             icon = { Icon(Icons.Default.Dashboard, null) }
                         )
@@ -756,7 +790,6 @@ private fun IdleManagerRoot(
                             .weight(1f)
                             .fillMaxWidth()
                     ) { tab ->
-                        LaunchedEffect(tab) { if (tab == 1) refreshRecords() }
                         when (tab) {
                             0 -> AppsTab(
                                 configuredApps = configuredApps,
@@ -923,13 +956,6 @@ private fun DashboardTab(
     onClearStats: () -> Unit
 ) {
     var showClearStatsConfirm by remember { mutableStateOf(false) }
-
-    LaunchedEffect(records.size) {
-        while (true) {
-            kotlinx.coroutines.delay(10_000L)
-            onRefresh()
-        }
-    }
 
     if (showClearStatsConfirm) {
         AlertDialog(

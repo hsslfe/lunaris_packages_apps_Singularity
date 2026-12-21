@@ -112,7 +112,7 @@ final class EdgeGoGuidePreference extends LayoutPreference {
         private float phase = .65f, level = .5f, x, y, startX, startY, lastX, lastY, maxDistance;
         private float pointerX = .5f, pointerY = .35f, sign = 1;
         private long downTime, lastFrame, lastMovement;
-        private boolean touching, held, playing;
+        private boolean touching, held, playing, tickPending;
 
         GuideView(Context context, TextView status) {
             super(context);
@@ -130,6 +130,7 @@ final class EdgeGoGuidePreference extends LayoutPreference {
 
         private void holdReady() {
             if (!touching) return;
+            cancelTick();
             held = true;
             phase = 1;
             status.setText(R.string.edgego_guide_hold_ready);
@@ -141,7 +142,13 @@ final class EdgeGoGuidePreference extends LayoutPreference {
             phase = 0;
             trial.reset();
             playing = true;
-            if (!ValueAnimator.areAnimatorsEnabled()) { phase = 1; invalidate(); return; }
+            // These scenes only change in response to input, never animation phase.
+            if (scene == ZONES || scene == MEDIA || scene == PANEL || scene == PIE
+                    || scene == CURSOR || scene == PAUSE || !ValueAnimator.areAnimatorsEnabled()) {
+                phase = 1;
+                invalidate();
+                return;
+            }
             animation = ValueAnimator.ofFloat(0, 1);
             animation.setDuration(scene == HOLD || scene == SLIDER || scene == MACRO ? 2800 : 1800);
             animation.setInterpolator(new android.view.animation.LinearInterpolator());
@@ -157,24 +164,43 @@ final class EdgeGoGuidePreference extends LayoutPreference {
             if (animation != null) { animation.cancel(); animation = null; }
             removeCallbacks(holdReady);
             removeCallbacks(finishTaps);
-            removeCallbacks(tick);
+            cancelTick();
             touching = held = false;
             taps = 0;
             setPressed(false);
             if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
         }
 
+        private void cancelTick() {
+            removeCallbacks(tick);
+            tickPending = false;
+        }
+
+        private void requestTick() {
+            if (tickPending || !touching) return;
+            if (scene == SLIDER) {
+                if (level == (sign > 0 ? 1f : 0f) || config.integer("brightness_step") == 0) return;
+            } else if (scene != HOLD || held || !ValueAnimator.areAnimatorsEnabled()) {
+                return;
+            }
+            tickPending = true;
+            postOnAnimation(tick);
+        }
+
         private void tick() {
+            tickPending = false;
             if (!touching) return;
             long now = SystemClock.uptimeMillis();
-            if (scene == SLIDER) level = clamp(level + sign * Math.min(100, now - lastFrame)
-                    / (float) config.integer("continuous_adjustment_interval_ms") * config.integer("brightness_step") / 100f);
-            if (ValueAnimator.areAnimatorsEnabled()) phase = scene == HOLD
-                    ? Math.min(1, (now - lastMovement) / (float) config.integer("hold_timeout_ms"))
-                    : (now - downTime) % 1600 / 1600f;
+            if (scene == SLIDER) {
+                level = clamp(level + sign * Math.min(100, now - lastFrame)
+                        / (float) config.integer("continuous_adjustment_interval_ms")
+                        * config.integer("brightness_step") / 100f);
+            } else if (!held && ValueAnimator.areAnimatorsEnabled()) {
+                phase = Math.min(1, (now - lastMovement) / (float) config.integer("hold_timeout_ms"));
+            }
             lastFrame = now;
             invalidate();
-            if (scene == SLIDER || ValueAnimator.areAnimatorsEnabled()) postOnAnimation(tick);
+            requestTick();
         }
 
         @Override protected void onDetachedFromWindow() { stop(); super.onDetachedFromWindow(); }
@@ -408,9 +434,8 @@ final class EdgeGoGuidePreference extends LayoutPreference {
                 if (scene == HOLD) {
                     phase = 0;
                     postDelayed(holdReady, config.integer("hold_timeout_ms"));
-                    if (ValueAnimator.areAnimatorsEnabled()) postOnAnimation(tick);
                 }
-                if (scene == SLIDER) postOnAnimation(tick);
+                requestTick();
                 setPressed(true);
             }
             if (!touching) return super.onTouchEvent(event);
@@ -426,6 +451,10 @@ final class EdgeGoGuidePreference extends LayoutPreference {
                 if (scene == SLIDER) {
                     if (Math.abs(y - lastY) > dp) sign = y < lastY ? 1 : -1;
                     level = clamp(level - (y - lastY) / Math.max(1, phone.height()));
+                    if (!tickPending) {
+                        lastFrame = SystemClock.uptimeMillis();
+                        requestTick();
+                    }
                 } else if (scene == CURSOR) {
                     pointerX = Math.max(.1f, Math.min(.8f, pointerX + (x - lastX) / Math.max(1, phone.width())));
                     pointerY = Math.max(.15f, Math.min(.8f, pointerY + (y - lastY) / Math.max(1, phone.height())));
@@ -438,13 +467,14 @@ final class EdgeGoGuidePreference extends LayoutPreference {
                     lastMovement = SystemClock.uptimeMillis();
                     removeCallbacks(holdReady);
                     postDelayed(holdReady, config.integer("hold_timeout_ms"));
+                    requestTick();
                 }
                 lastX = x; lastY = y;
             }
             if (action == MotionEvent.ACTION_UP) {
                 touching = false;
                 removeCallbacks(holdReady);
-                removeCallbacks(tick);
+                cancelTick();
                 if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
                 if (scene == TAPS) {
                     if (maxDistance < 12 * dp

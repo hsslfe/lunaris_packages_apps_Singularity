@@ -72,6 +72,17 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
     )
     private val colors = mapOf("custom" to 0xff65daca.toInt(), "night" to 0xff65daca.toInt(),
         "end" to 0xff7faaff.toInt())
+    private var previewPending = false
+    private val previewFrame = Runnable {
+        previewPending = false
+        dock.refresh()
+    }
+
+    private fun refreshPreview() {
+        if (previewPending) view?.removeCallbacks(previewFrame)
+        previewFrame.run()
+    }
+
     private val save = Runnable {
         Settings.Secure.putString(requireContext().contentResolver, NotchStyleView.KEY,
             settings.toString())
@@ -106,7 +117,7 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
             bindProfile()
             main.removeCallbacks(save)
             save.run()
-            dock.refresh()
+            refreshPreview()
             true
         }
         switches.keys.forEach { listen(row(it), it) }
@@ -168,9 +179,18 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
 
     private fun changed(dragging: Boolean = false) {
         main.removeCallbacks(save)
-        if (dragging) main.postDelayed(save, 90) else save.run()
-        if (!dragging) refresh()
-        dock.refresh()
+        if (dragging) {
+            main.postDelayed(save, 90)
+            val root = view ?: return
+            if (!previewPending) {
+                previewPending = true
+                root.postOnAnimation(previewFrame)
+            }
+        } else {
+            save.run()
+            refresh()
+            refreshPreview()
+        }
     }
 
     private fun refresh() {
@@ -260,7 +280,7 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
                 bindProfile()
                 rows.adapter?.notifyDataSetChanged()
                 rows.scrollToPosition(0)
-                dock.refresh()
+                refreshPreview()
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab) {}
@@ -338,6 +358,8 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
         val d = resources.displayMetrics.density
         val gap = (8 * d).toInt()
         val showCameraRing = enabled("camera_ring")
+        val selectedId = selected()
+        val outline = ctx.getColor(android.R.color.system_accent1_200)
         val list = GridView(ctx).apply {
             numColumns = 3
             horizontalSpacing = gap
@@ -351,19 +373,20 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
             override fun getItem(position: Int) = designs[position]
             override fun getItemId(position: Int) = (position + NotchStyleView.FIRST).toLong()
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val item = convertView as? NotchStyleView ?: NotchStyleView(ctx)
-                val id = getItemId(position).toInt()
-                item.layoutParams = android.widget.AbsListView.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, (64*d).toInt())
-                item.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                item.contentDescription = getItem(position)
-                item.isActivated = id == selected()
-                item.background = GradientDrawable().apply {
-                    cornerRadius = 14*d
-                    setColor(0xff15171a.toInt())
-                    if (id == selected()) setStroke((2*d).toInt(),
-                        ctx.getColor(android.R.color.system_accent1_200))
+                val item = convertView as? NotchStyleView ?: NotchStyleView(ctx).apply {
+                    layoutParams = android.widget.AbsListView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, (64*d).toInt())
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                    background = GradientDrawable().apply {
+                        cornerRadius = 14*d
+                        setColor(0xff15171a.toInt())
+                    }
                 }
+                val id = getItemId(position).toInt()
+                item.contentDescription = getItem(position)
+                item.isActivated = id == selectedId
+                (item.background as GradientDrawable).setStroke(
+                    if (item.isActivated) (2*d).toInt() else 0, outline)
                 item.thumbnail(id, showCameraRing)
                 return item
             }
@@ -382,6 +405,7 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
     }
 
     override fun onPause() {
+        if (previewPending) refreshPreview()
         if (main.hasCallbacks(save)) {
             main.removeCallbacks(save)
             save.run()
@@ -392,6 +416,8 @@ class NotchStyleSettings : SettingsPreferenceFragment() {
     override fun onDestroyView() {
         picker?.dismiss()
         picker = null
+        view?.removeCallbacks(previewFrame)
+        previewPending = false
         dock.detach()
         super.onDestroyView()
     }

@@ -420,8 +420,6 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val opacity = if (outline == 0) 1f else number("fx_outline_opacity", 100) / 100f
         val angle = number("fx_outline_angle", 135)
         val type = if (outline == 3) number("fx_outline_gradient_type", 0) else 0
-        val period = if (outline in 3..4 && width > 0f && flag("outline_animated"))
-            number("fx_outline_speed", 5) * 1000L else 0L
         val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.style = Paint.Style.STROKE
             // SystemUI clips the outer half of the centered stroke.
@@ -474,6 +472,12 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val outerGlow = if (flag("outer_glow") &&
             (!mini || (number("fx_outer_glow_target", 3) and 1) != 0)) glowLayer(false) else null
         val innerGlow = if (flag("inner_glow")) glowLayer(true) else null
+        val visibleBrush = opacity > 0f ||
+            (outerGlow != null && flag("outer_glow_follows_outline")) ||
+            (innerGlow != null && flag("inner_glow_follows_outline"))
+        val period = if (outline in 3..4 && width > 0f && visibleBrush &&
+            flag("outline_animated") && outlineColors.any { it != outlineColors.first() })
+            number("fx_outline_speed", 5) * 1000L else 0L
         val strength = number("fx_gradient_strength", 65).coerceIn(0, 100) / 100f
         fun mix(from: Int, to: Int) = androidx.core.graphics.ColorUtils.blendARGB(from, to, strength)
         val colors = when (style) {
@@ -524,8 +528,9 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             iconY + if (mini) 25f else 34f, false, 180)
         paint.color = foreground
         if (mini) {
-            for (i in 0..3) {
-                val h = floatArrayOf(9f, 18f, 13f, 7f)[i]
+            val heights = floatArrayOf(9f, 18f, 13f, 7f)
+            for (i in heights.indices) {
+                val h = heights[i]
                 val x = bounds.right - 28f + i * 4f
                 canvas.drawRoundRect(RectF(x, cy - h / 2, x + 2.5f, cy + h / 2), 1.25f, 1.25f, paint)
             }
@@ -560,13 +565,32 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             skip(cx + 58f, 1f)
         }
         picture.endRecording()
-        var lastAngle = angle
-        var brush = shader(outlineColors, angle, type)
+        // Keep the brush and both glow layers in sync without allocating a shader per frame.
+        val transform = android.graphics.Matrix()
+        val brush = shader(outlineColors, if (period > 0L) 0 else angle, type)
+        var lastAngle = -1
         return IslandAppearancePreviewView.Sample(picture, bounds, radius, elevation, period) { target, rotation ->
             val currentAngle = (angle + rotation.toInt()) % 360
-            if (currentAngle != lastAngle) {
+            if (period > 0L && currentAngle != lastAngle) {
                 lastAngle = currentAngle
-                brush = shader(outlineColors, currentAngle, type)
+                if (type == 2) {
+                    transform.setRotate(currentAngle.toFloat(), cx, cy)
+                } else {
+                    val radians = Math.toRadians(currentAngle.toDouble())
+                    val dx = kotlin.math.cos(radians).toFloat()
+                    val dy = kotlin.math.sin(radians).toFloat()
+                    if (type == 1) {
+                        // The radial brush starts one fifth of the width to the right.
+                        transform.setTranslate((dx - 1f) * bounds.width() * 0.2f,
+                            dy * bounds.height() * 0.2f)
+                    } else {
+                        val scale = kotlin.math.abs(dx) +
+                            kotlin.math.abs(dy) * bounds.height() / bounds.width()
+                        transform.setScale(scale, 1f, cx, cy)
+                        transform.postRotate(currentAngle.toFloat(), cx, cy)
+                    }
+                }
+                brush.setLocalMatrix(transform)
             }
             outerGlow?.invoke(target, brush)
             target.drawPicture(picture)

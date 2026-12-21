@@ -170,11 +170,16 @@ final class HeadsUpDropPreview extends FrameLayout {
     private final Runnable mDismiss = () -> play(false);
     private ValueAnimator mAnimator;
     private boolean mObserving;
+    private final Runnable mRefreshSettings = () -> {
+        if (mObserving) refresh(120);
+    };
     private final ContentObserver mSettingsObserver = new ContentObserver(
             new Handler(Looper.getMainLooper())) {
         @Override
         public void onChange(boolean selfChange) {
-            if (mObserving) refresh(120);
+            if (!mObserving) return;
+            removeCallbacks(mRefreshSettings);
+            postOnAnimation(mRefreshSettings);
         }
     };
 
@@ -272,6 +277,7 @@ final class HeadsUpDropPreview extends FrameLayout {
     }
 
     private void reset() {
+        removeCallbacks(mRefreshSettings);
         removeCallbacks(mStart);
         removeCallbacks(mDismiss);
         if (mAnimator != null) {
@@ -300,24 +306,24 @@ final class HeadsUpDropPreview extends FrameLayout {
             mRow.setAlpha(1f);
             return;
         }
-        Run run = new Run(appear);
-        boolean fade = !appear && !mExitEnabled;
-        long duration = fade ? 180 : Math.round((appear ? APPEAR_TOTAL : DISAPPEAR_TOTAL) / mSpeed);
+        // A plain fade needs no cutout lookup, paths, blur paints or drop geometry.
+        Run run = !appear && !mExitEnabled ? null : new Run(appear);
+        long duration = run == null ? 180 : Math.round((appear ? APPEAR_TOTAL : DISAPPEAR_TOTAL) / mSpeed);
         mAnimator = ValueAnimator.ofFloat(0f, 1f);
         mAnimator.setDuration(duration);
         mAnimator.setInterpolator(Interpolators.LINEAR);
-        if (!fade) {
+        if (run != null) {
             run.drawable.setBounds(0, 0, getWidth(), getHeight());
             getOverlay().add(run.drawable);
         }
         mAnimator.addUpdateListener(a -> {
-            if (fade) mRow.setAlpha(1f - a.getAnimatedFraction());
+            if (run == null) mRow.setAlpha(1f - a.getAnimatedFraction());
             else run.applyFrame(a.getAnimatedFraction());
         });
         mAnimator.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
-                getOverlay().remove(run.drawable);
+                if (run != null) getOverlay().remove(run.drawable);
                 mAnimator = null;
                 mRow.setAnimationMatrix(null);
                 mRow.setRenderEffect(null);
@@ -755,10 +761,17 @@ final class HeadsUpDropPreview extends FrameLayout {
         }
 
         private void hideRow() {
-            transformRow(rowBounds, 0f, 0f);
+            if (view.getAlpha() == 0f) return;
+            view.setAlpha(0f);
+            view.setRenderEffect(null);
+            view.setAnimationMatrix(null);
         }
 
         private void transformRow(RectF target, float alpha, float blur) {
+            if (alpha <= 0f) {
+                hideRow();
+                return;
+            }
             RectF r = rowBounds;
             if (r.width() <= 0f || r.height() <= 0f) return;
             matrix.reset();

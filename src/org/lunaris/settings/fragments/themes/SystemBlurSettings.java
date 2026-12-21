@@ -66,11 +66,12 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
     };
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
-    private final Runnable mCustomizationListener = this::refreshPreview;
+    private final Runnable mCustomizationListener = this::schedulePreview;
+    private final Runnable mPreviewFrame = this::refreshPreview;
     private final ContentObserver mExtraSettingsObserver = new ContentObserver(mHandler) {
         @Override
         public void onChange(boolean selfChange) {
-            refreshPreview();
+            schedulePreview();
         }
     };
 
@@ -170,11 +171,12 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
                     Settings.System.getUriFor(Settings.System.DIALOG_BLUR_ENABLED),
                     false, mExtraSettingsObserver);
         }
-        refreshPreview();
+        schedulePreview();
     }
 
     @Override
     public void onStop() {
+        if (mPreviewView != null) mPreviewView.removeCallbacks(mPreviewFrame);
         if (mObserving) {
             mObserving = false;
             mCustomization.removeListener(mCustomizationListener);
@@ -189,9 +191,7 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
         final ContentResolver resolver = requireContext().getContentResolver();
         updateCustomColor(Settings.Global.getInt(resolver,
                 AxBlurCustomization.TINT_MODE, AxBlurCustomization.TINT_ACCENT));
-        updateRimStyleVisibility(Settings.Global.getInt(resolver,
-                AxBlurCustomization.RIM_STYLE, AxBlurCustomization.DEFAULT_RIM_STYLE));
-        refreshPreview();
+        schedulePreview();
     }
 
     @Override
@@ -231,6 +231,12 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
         mBackdropToggle.setText(mLightBackdrop
                 ? R.string.system_blur_preview_use_dark_backdrop
                 : R.string.system_blur_preview_use_light_backdrop);
+    }
+
+    private void schedulePreview() {
+        if (!mObserving || mPreviewView == null) return;
+        mPreviewView.removeCallbacks(mPreviewFrame);
+        mPreviewView.postOnAnimation(mPreviewFrame);
     }
 
     private void refreshPreview() {
@@ -476,7 +482,7 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
         resetSeekBar(resolver, AxBlurCustomization.RIM_GLASS_EDGE_POW,
                 AxBlurCustomization.DEFAULT_RIM_GLASS_EDGE_POW_TENTHS);
 
-        refreshPreview();
+        schedulePreview();
         Toast.makeText(context, R.string.system_blur_preview_rim_reset_done,
                 Toast.LENGTH_SHORT).show();
     }

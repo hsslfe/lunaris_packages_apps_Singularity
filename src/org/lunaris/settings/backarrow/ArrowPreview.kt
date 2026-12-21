@@ -34,6 +34,11 @@ internal class ArrowPreview(context: Context, private val tile: Boolean = false)
         invalidate()
     }
 
+    fun setBackgroundOpacity(percent: Int?) {
+        renderer.setBackgroundOpacity(percent)
+        invalidate()
+    }
+
     fun play(slow: Boolean) {
         stop()
         if (!ValueAnimator.areAnimatorsEnabled() || options.style == BackArrowStyle.NONE) return

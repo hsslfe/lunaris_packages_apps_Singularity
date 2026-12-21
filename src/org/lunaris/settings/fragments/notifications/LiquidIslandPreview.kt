@@ -43,7 +43,8 @@ class LiquidIslandPreview(context: Context, private val replay: View) : FrameLay
     private fun dp(n: Int) = (density * n).roundToInt()
     private val shape = LiquidShape()
     private val renderer = LiquidDropRenderer(3f * density)
-    private val glass = IslandGlassMode(context) { if (style == 0) invalidate() }
+    private val glass = IslandGlassMode(context) { if (style == 0 && progress > 0f) invalidate() }
+    private var watchingGlass = false
     private val wallpaper = PreviewBackdrop.forLiquidIsland(context)
     private val blurred = RenderNode("Island preview wallpaper")
     private val clip = Path()
@@ -69,9 +70,12 @@ class LiquidIslandPreview(context: Context, private val replay: View) : FrameLay
     }
     private val start = Runnable { animateDrop(true) }
     private val dismiss = Runnable { animateDrop(false) }
+    private val reload = Runnable { if (active) refresh(110) }
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
-            if (active) refresh(110)
+            if (!active) return
+            removeCallbacks(reload)
+            postOnAnimation(reload)
         }
     }
 
@@ -130,7 +134,6 @@ class LiquidIslandPreview(context: Context, private val replay: View) : FrameLay
     fun resumePreview() {
         if (active) return
         active = true
-        glass.start()
         for (key in arrayOf(Settings.System.HEADS_UP_LIQUID_ISLAND,
                 Settings.System.HEADS_UP_LIQUID_ISLAND_STYLE,
                 Settings.System.HEADS_UP_LIQUID_ISLAND_TIMEOUT, Settings.System.HEADS_UP_TIMEOUT,
@@ -145,12 +148,23 @@ class LiquidIslandPreview(context: Context, private val replay: View) : FrameLay
         if (!active) return
         active = false
         context.contentResolver.unregisterContentObserver(observer)
-        glass.stop()
+        observeGlass(false)
         reset()
-        blurred.discardDisplayList()
+    }
+
+    private fun observeGlass(enabled: Boolean) {
+        if (watchingGlass == enabled) return
+        watchingGlass = enabled
+        if (enabled) {
+            glass.start()
+        } else {
+            glass.stop()
+            blurred.discardDisplayList()
+        }
     }
 
     private fun reset() {
+        removeCallbacks(reload)
         removeCallbacks(start)
         removeCallbacks(dismiss)
         animator?.run {
@@ -174,8 +188,12 @@ class LiquidIslandPreview(context: Context, private val replay: View) : FrameLay
         val enabled = read(Settings.System.HEADS_UP_LIQUID_ISLAND) != 0
         replay.isEnabled = enabled
         replay.alpha = if (enabled) 1f else .45f
-        if (!enabled || !active) return
+        if (!enabled || !active) {
+            observeGlass(false)
+            return
+        }
         style = read(Settings.System.HEADS_UP_LIQUID_ISLAND_STYLE).coerceIn(0, 2)
+        observeGlass(style == 0)
         offset = read(OFFSET).coerceIn(0, 96)
         val seconds = read(Settings.System.HEADS_UP_LIQUID_ISLAND_TIMEOUT)
         val duration = if (seconds > 0) seconds else read(Settings.System.HEADS_UP_TIMEOUT, 5)

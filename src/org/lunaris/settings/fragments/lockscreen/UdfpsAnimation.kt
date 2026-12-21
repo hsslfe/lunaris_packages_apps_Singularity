@@ -180,6 +180,11 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
             if (animation is AnimationDrawable) holder.play(animation)
         }
 
+        override fun onViewDetachedFromWindow(holder: VH) {
+            holder.clearAnimation()
+            super.onViewDetachedFromWindow(holder)
+        }
+
         override fun onViewRecycled(holder: VH) {
             holder.clearAnimation()
             super.onViewRecycled(holder)
@@ -196,6 +201,15 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
             return VH(v)
         }
 
+        override fun onBindViewHolder(holder: VH, position: Int, payloads: MutableList<Any>) {
+            if (payloads.isNotEmpty() && payloads.all { it === SELECTION }) {
+                holder.itemView.isActivated = position == selectedPos
+                if (position != selectedPos) holder.clearAnimation()
+                return
+            }
+            onBindViewHolder(holder, position)
+        }
+
         override fun onBindViewHolder(holder: VH, position: Int) {
             val item = getItem(position)
 
@@ -208,11 +222,17 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
             holder.itemView.setOnClickListener {
                 val old = selectedPos
                 selectedPos = position
-                if (old != -1) notifyItemChanged(old)
-                notifyItemChanged(selectedPos)
+                if (old != selectedPos) {
+                    if (old in currentList.indices) notifyItemChanged(old, SELECTION)
+                    notifyItemChanged(selectedPos, SELECTION)
+                }
 
                 holder.play(drawableLoader(item.animDrawableName))
-
+                // Replaying the saved effect does not need another settings write.
+                if (old == position && Settings.System.getIntForUser(contentResolver,
+                        Settings.System.UDFPS_ANIM_STYLE, 0, UserHandle.USER_CURRENT) == position) {
+                    return@setOnClickListener
+                }
                 Settings.System.putIntForUser(
                     contentResolver,
                     Settings.System.UDFPS_ANIM_STYLE,
@@ -243,6 +263,7 @@ class UdfpsAnimation : SettingsPreferenceFragment() {
         }
 
         private companion object {
+            val SELECTION = Any()
             val DIFF = object : DiffUtil.ItemCallback<AnimItem>() {
                 override fun areItemsTheSame(oldItem: AnimItem, newItem: AnimItem): Boolean {
                     return oldItem.index == newItem.index

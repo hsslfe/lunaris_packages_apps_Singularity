@@ -39,6 +39,7 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
     private var visible = false
     private var dragging = false
     private var lastTick = 0L
+    private var showingPause = true
     private var lastSecond = -1
     var position = 84_000
         private set
@@ -159,9 +160,12 @@ internal class MediaPlayerPreview(context: Context) : LinearLayout(context),
 
     private fun sync() {
         removeCallbacks(tick)
-        toggle.setImageResource(if (playing) R.drawable.seek_preview_pause else R.drawable.seek_preview_play)
-        toggle.contentDescription = context.getString(
-            if (playing) R.string.seek_preview_pause else R.string.seek_preview_play)
+        if (showingPause != playing) {
+            showingPause = playing
+            toggle.setImageResource(if (playing) R.drawable.seek_preview_pause else R.drawable.seek_preview_play)
+            toggle.contentDescription = context.getString(
+                if (playing) R.string.seek_preview_pause else R.string.seek_preview_play)
+        }
         animateTrack(running && android.animation.ValueAnimator.areAnimatorsEnabled())
         if (running) {
             lastTick = SystemClock.uptimeMillis()

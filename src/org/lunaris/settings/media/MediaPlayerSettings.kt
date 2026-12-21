@@ -30,9 +30,10 @@ class MediaPlayerSettings : SettingsPreferenceFragment() {
     private var card: PlayerCard? = null
     private var position = 84_000
     private var playing = true
+    private val refreshCard = Runnable { if (isResumed) refresh() }
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
-            if (isResumed) refresh()
+            scheduleRefresh()
         }
     }
 
@@ -59,13 +60,21 @@ class MediaPlayerSettings : SettingsPreferenceFragment() {
                 widgetLayoutResource = R.layout.unlock_radio
                 setOnPreferenceChangeListener { _, _ ->
                     if (!isChecked && Settings.System.putIntForUser(context.contentResolver,
-                            setting, value, UserHandle.USER_CURRENT)) refresh()
+                            setting, value, UserHandle.USER_CURRENT)) scheduleRefresh()
                     false
                 }
             }
             options[value] = row
             category.addPreference(row)
         }
+    }
+
+    // Local choices and provider notifications often describe the same update.
+    private fun scheduleRefresh() {
+        val root = view ?: return
+        if (!isResumed) return
+        root.removeCallbacks(refreshCard)
+        root.postOnAnimation(refreshCard)
     }
 
     private fun refresh() {
@@ -133,6 +142,7 @@ class MediaPlayerSettings : SettingsPreferenceFragment() {
     }
 
     override fun onPause() {
+        view?.removeCallbacks(refreshCard)
         requireContext().contentResolver.unregisterContentObserver(observer)
         card?.player?.let {
             it.suspendPlayback()

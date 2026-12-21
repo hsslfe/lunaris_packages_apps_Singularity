@@ -159,23 +159,19 @@ private fun BootAnimationScreen(context: android.content.Context, lifecycle: Lif
     var isLoadingPreview by remember { mutableStateOf(true) }
     var lastClickTime by remember { mutableStateOf(0L) }    
     // Bounded by BOOT_ANIMATION_FILES.size (currently 14) — no eviction needed
-    val thumbnails = remember { mutableStateMapOf<Int, Drawable?>() }
+    val thumbnailSize = (44 * context.resources.displayMetrics.density).toInt()
+    val thumbnails = remember(styleNames, thumbnailSize) { mutableStateMapOf<Int, Drawable?>() }
 
     var customRevision by remember { mutableIntStateOf(0) }
     var previewSize by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(lifecycle, styleNames) {
+    LaunchedEffect(lifecycle, styleNames, thumbnailSize) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            try {
-                val size = (44 * context.resources.displayMetrics.density).toInt()
-                for (index in styleNames.indices) {
-                    if (index == BootAnimationUtils.STYLE_CUSTOM) continue
-                    val path = BootAnimationUtils.BOOT_ANIMATION_FILES.getOrNull(index) ?: continue
-                    thumbnails[index] = BootPreview.thumbnail(context.resources, File(path), size)
-                }
-                awaitCancellation()
-            } finally {
-                thumbnails.clear()
+            // Built-in ZIPs are read-only. Resume interrupted loads and retry missing previews.
+            for (index in styleNames.indices) {
+                if (index == BootAnimationUtils.STYLE_CUSTOM || thumbnails[index] != null) continue
+                val path = BootAnimationUtils.BOOT_ANIMATION_FILES.getOrNull(index) ?: continue
+                thumbnails[index] = BootPreview.thumbnail(context.resources, File(path), thumbnailSize)
             }
         }
     }

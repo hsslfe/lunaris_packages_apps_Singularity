@@ -109,6 +109,10 @@ internal class ScreenOffPreview(
         private var nextThumbnail = 0
         private val thumbnail = Runnable { renderThumbnail() }
         private val tick = Runnable { guarded { frame() } }
+        private val finish = Runnable { if (running == generation) complete() }
+        private var readback: java.nio.ByteBuffer? = null
+        private var scratch: Bitmap? = null
+        private val flip = android.graphics.Matrix().apply { setScale(1f, -1f) }
 
         fun play(selection: Int, speed: Int, shuffle: Boolean) {
             val token = ++generation
@@ -116,6 +120,7 @@ internal class ScreenOffPreview(
             handler.post {
                 if (token != generation) return@post
                 handler.removeCallbacks(tick)
+                handler.removeCallbacks(finish)
                 running = token
                 guarded {
                     if (texture[0] == 0) setup()
@@ -137,6 +142,7 @@ internal class ScreenOffPreview(
             generation++
             handler.removeCallbacks(thumbnail)
             handler.removeCallbacks(tick)
+            handler.removeCallbacks(finish)
         }
 
         fun resize(w: Int, h: Int) {
@@ -181,7 +187,7 @@ internal class ScreenOffPreview(
             report(false)
             if (!ValueAnimator.areAnimatorsEnabled()) {
                 draw(0.55f)
-                if (onComplete != null) handler.postDelayed({ complete() }, 500)
+                if (onComplete != null && running == generation) handler.postDelayed(finish, 500)
                 return
             }
             draw(1f)
@@ -209,7 +215,8 @@ internal class ScreenOffPreview(
                 return
             }
             val t = (elapsed.toFloat() / duration).coerceIn(0f, 1f)
-            draw(1f - curve.getInterpolation(t))
+            // begin() already submitted the first frame before the hold.
+            if (t > 0f) draw(1f - curve.getInterpolation(t))
             if (running == generation) handler.postDelayed(tick, if (t >= 1f) 250 else 16)
         }
 
@@ -225,13 +232,18 @@ internal class ScreenOffPreview(
                 if (still.prepare(context, ScreenOffRenderer.modeForStyle(id), w, h,
                         Surface.ROTATION_0, texture[0], TOP_DOWN, h * (1f - button), accent) &&
                     still.draw(.58f)) {
-                    val pixels = java.nio.ByteBuffer.allocateDirect(w * h * 4)
+                    val raw = scratch?.takeIf { it.width == w && it.height == h } ?: run {
+                        releaseReadback()
+                        readback = java.nio.ByteBuffer.allocateDirect(w * h * 4)
+                        Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { scratch = it }
+                    }
+                    val pixels = checkNotNull(readback)
+                    pixels.clear()
                     GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels)
-                    val raw = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    pixels.rewind()
                     raw.copyPixelsFromBuffer(pixels)
-                    val flip = android.graphics.Matrix().apply { setScale(1f, -1f) }
+                    // Only the flipped copy crosses the worker boundary.
                     val result = Bitmap.createBitmap(raw, 0, 0, w, h, flip, false)
-                    raw.recycle()
                     view.post { if (worker === this) onThumbnail(id, result) }
                 }
             } catch (e: RuntimeException) {
@@ -242,7 +254,15 @@ internal class ScreenOffPreview(
             }
             if (running == generation && nextThumbnail < styles.size) {
                 handler.postDelayed(thumbnail, 24L)
+            } else {
+                releaseReadback()
             }
+        }
+
+        private fun releaseReadback() {
+            scratch?.recycle()
+            scratch = null
+            readback = null
         }
 
         private fun draw(level: Float) {
@@ -283,6 +303,7 @@ internal class ScreenOffPreview(
         }
 
         private fun teardown() {
+            releaseReadback()
             renderer?.release()
             renderer = null
             showing = -1

@@ -25,8 +25,10 @@ public class ChargingStageView extends FrameLayout {
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mRing = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Drawable mWallpaper;
+    private final Shader mFallback;
     private float mScale = 1f;
     private String mStatus;
+    private long mDrawnMinute = -1;
 
     public ChargingStageView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -41,6 +43,10 @@ public class ChargingStageView extends FrameLayout {
         } catch (RuntimeException e) {
             mWallpaper = null;
         }
+        mFallback = mWallpaper == null
+                ? new LinearGradient(0, 0, mScreenW * 0.2f, mScreenH,
+                        new int[] {0xFF4A3A44, 0xFF241A22, 0xFF0D0A0E}, null, Shader.TileMode.CLAMP)
+                : null;
         mRing.setStyle(Paint.Style.STROKE);
         mRing.setStrokeWidth(mDensity);
         mRing.setColor(0x24FFFFFF);
@@ -55,6 +61,7 @@ public class ChargingStageView extends FrameLayout {
     }
 
     public void setEffect(View view) {
+        if (view == null && getChildCount() == 0) return;
         removeAllViews();
         if (view != null) {
             addView(view);
@@ -62,6 +69,10 @@ public class ChargingStageView extends FrameLayout {
     }
 
     public void setStatus(String status) {
+        if (java.util.Objects.equals(mStatus, status)
+                && mDrawnMinute == System.currentTimeMillis() / 60000L) {
+            return;
+        }
         mStatus = status;
         invalidate();
     }
@@ -110,12 +121,12 @@ public class ChargingStageView extends FrameLayout {
             mWallpaper.draw(canvas);
             canvas.drawColor(0x59000000);
         } else {
-            mPaint.setShader(new LinearGradient(0, 0, mScreenW * 0.2f, mScreenH,
-                    new int[] {0xFF4A3A44, 0xFF241A22, 0xFF0D0A0E}, null, Shader.TileMode.CLAMP));
+            mPaint.setShader(mFallback);
             canvas.drawRect(0, 0, mScreenW, mScreenH, mPaint);
             mPaint.setShader(null);
         }
         Date now = new Date();
+        mDrawnMinute = now.getTime() / 60000L;
         mPaint.setColor(0xE6FFFFFF);
         mPaint.setTextAlign(Paint.Align.LEFT);
         mPaint.setTextSize(72 * mDensity);

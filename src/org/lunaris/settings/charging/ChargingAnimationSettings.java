@@ -378,14 +378,15 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     }
 
     private void play() {
+        if (!isResumed()) return;
         int generation = ++mGeneration;
         mHandler.removeCallbacksAndMessages(null);
-        mStage.setStatus(null);
         if (find(mStyle) == null) {
             mStage.setEffect(null);
             mStage.setStatus(getString(R.string.charging_off_source));
             return;
         }
+        mStage.setStatus(null);
         Runnable again = () -> {
             if (generation == mGeneration) {
                 mHandler.postDelayed(this::play, REPLAY_MS);

@@ -31,6 +31,8 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
     private var profile = "music"
     private val resolver = context.contentResolver
     private val values = mutableMapOf<String, Int>()
+    private val effects = mutableMapOf<String, Int>()
+    private val contours = mutableMapOf<String, Int>()
     private val keys = mutableSetOf<String>()
     private var configured = false
     private var active = false
@@ -44,6 +46,8 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
     private val accent = context.getColor(android.R.color.system_accent1_200)
     private val title = context.getString(R.string.now_bar_demo_title)
     private val artist = context.getString(R.string.now_bar_demo_artist)
+    private val artistLine = "$title · $artist"
+    private val notificationLabel = context.getString(R.string.now_bar_demo_notifications)
     private val hotspotLabel = context.getString(R.string.now_bar_demo_hotspot)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pill = RectF()
@@ -118,12 +122,31 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
     private fun read(key: String) {
         val raw = Settings.System.getStringForUser(resolver, key, UserHandle.USER_CURRENT)
         val value = raw?.toIntOrNull()
-        if (value == null) values.remove(key) else values[key] = value
+        // Split the observer keys once, instead of constructing prefixed strings while drawing.
+        val name = key.removePrefix("now_bar_")
+        val prefix = "fx_" + profile + "_"
+        val map: MutableMap<String, Int>
+        val local: String
+        when {
+            name.startsWith(prefix) -> {
+                map = contours
+                local = name.removePrefix(prefix)
+            }
+            name.startsWith("fx_") -> {
+                map = effects
+                local = name.removePrefix("fx_")
+            }
+            else -> {
+                map = values
+                local = name
+            }
+        }
+        if (value == null) map.remove(local) else map[local] = value
     }
 
-    private fun setting(key: String, default: Int = 0) = values["now_bar_$key"] ?: default
-    private fun fx(key: String, default: Int = 0) = setting("fx_$key", default)
-    private fun contour(key: String, default: Int = 0) = fx("${profile}_$key", default)
+    private fun setting(key: String, default: Int = 0) = values[key] ?: default
+    private fun fx(key: String, default: Int = 0) = effects[key] ?: default
+    private fun contour(key: String, default: Int = 0) = contours[key] ?: default
     private fun enabledDemo() = !mainPage || values["now_bar"] == 1
 
     fun startPreview() {
@@ -302,7 +325,7 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
             c.clipPath(path)
             controls.fill(Float.NaN)
             when {
-                notifications -> label(c, context.getString(R.string.now_bar_demo_notifications),
+                notifications -> label(c, notificationLabel,
                     -39f, center, 12f, Color.WHITE)
                 hotspot -> {
                     paint.textSize = 13f
@@ -334,9 +357,13 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
     }
 
     private val shaders = mutableMapOf<String, Shader>()
+    private val waveBottom = FloatArray(421) // Maximum pill width plus the end point.
+    private val waveEnvelope = FloatArray(421)
     private fun gradient(id: String, first: Int, end: Int, angle: Float,
         type: Int = 0, titanium: Boolean = false): Shader {
         val cy = pill.centerY()
+        val cached = shaders[id]
+        if (cached != null && id == "progress") return cached
         val shader = shaders.getOrPut(id) {
             when {
                 titanium -> LinearGradient(pill.left, cy, pill.right, cy,
@@ -380,14 +407,16 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
             if (style == 4) tint else Color.WHITE
         } else contour("outline_end").takeUnless { it == 0 } ?: Color.WHITE
         var angle = contour("outline_angle", 135).toFloat()
-        if (style in 3..4 && contour("outline_animated") == 1) {
+        val rotating = style in 3..4 && contour("outline_animated") == 1 &&
+            contour("outline_speed", 5) != 0 && (style == 4 || start != end)
+        if (rotating) {
             angle += phase * contour("outline_speed", 5) * 12
-            animate = true
         }
         val outline = if (style in 3..4) gradient("rim", start, end, angle,
             contour("outline_gradient_type"), style == 4) else null
         fun glow(inner: Boolean, size: Float, strength: Float, color: Int, shader: Shader?) {
             if (size <= 0 || strength <= 0) return
+            if (rotating && shader != null && shader === outline) animate = true
             for (i in 1..10) {
                 val d = (if (inner) 1 else -1) * i * size / 20
                 val p = ink(color, size / 10 + .5f, shader)
@@ -434,7 +463,10 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         if (stroke > 0) {
             val color = if (style != 0) alpha(start, contour("outline_opacity", 100) / 100f)
                 else if (inherited == 1) 0x66ffffff else tint
-            c.drawRoundRect(pill, r, r, ink(color, stroke, outline))
+            if (Color.alpha(color) != 0) {
+                if (rotating) animate = true
+                c.drawRoundRect(pill, r, r, ink(color, stroke, outline))
+            }
         }
         if (hotspot || notifications) return
         if (fx("edge_gradient") != 0) {
@@ -542,24 +574,30 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
                     val height = min(5.5f, pill.height() * .1f)
                     val phase = if (moving) (motionMs % 46542L) * 10 * tau / 46542f else 0f
                     val taper = min(19.2f, played / 2)
+                    // The three layers share the same rounded baseline and taper.
+                    for (i in 0..steps) {
+                        val d = played * i / steps
+                        val edge = (min(d, played - d) / taper).coerceIn(0f, 1f)
+                        waveEnvelope[i] = edge * edge * (3 - 2 * edge)
+                        waveBottom[i] = bottom(d - half) - thickness / 2
+                    }
                     for (layer in 0..2) {
                         path.rewind()
                         for (i in 0..steps) {
                             val d = played * i / steps
                             val x = d - half
-                            val edge = (min(d, played - d) / taper).coerceIn(0f, 1f)
-                            val envelope = edge * edge * (3 - 2 * edge)
+                            val envelope = waveEnvelope[i]
                             val pos = d * tau / ((128 + layer * 26) * .48f)
                             val crest = (cos(pos - phase + layer * 1.9f) + 1) / 2
                             val variation = .88f + .12f * sin(pos * .47f + layer + phase * .3f)
                             val lift = (.55f + .45f * crest) * variation * envelope *
                                 height * (1 - layer * .22f)
-                            val y = bottom(x) - thickness / 2 - lift
+                            val y = waveBottom[i] - lift
                             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                         }
                         for (i in steps downTo 0) {
                             val x = played * i / steps - half
-                            path.lineTo(x, bottom(x) - thickness / 2)
+                            path.lineTo(x, waveBottom[i])
                         }
                         path.close()
                         c.drawPath(path, ink(alpha(color, opacity * (.80f + layer * .08f)), shader = brush))
@@ -681,7 +719,7 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
         if (lines == 1) {
             line(title, y - size * .52f, size, Color.WHITE)
             line(artist, y + size * .55f, size * .88f, 0xffc1c7d4.toInt())
-        } else line(if (lines == 0) "$title · $artist" else title, y, size, Color.WHITE)
+        } else line(if (lines == 0) artistLine else title, y, size, Color.WHITE)
         c.restore()
     }
 

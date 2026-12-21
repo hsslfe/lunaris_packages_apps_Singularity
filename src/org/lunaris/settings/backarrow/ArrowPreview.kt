@@ -39,11 +39,14 @@ internal class ArrowPreview(context: Context, private val tile: Boolean = false)
         if (!ValueAnimator.areAnimatorsEnabled() || options.style == BackArrowStyle.NONE) return
         demo.restart()
         var steps = 0
+        var lastRendered = -1
         animator = ValueAnimator.ofInt(0, 156).apply {
             duration = (if (slow) 2100L else 950L) * 100 / options.speed
             interpolator = LinearInterpolator()
             addUpdateListener {
                 val target = it.animatedValue as Int
+                if (target == lastRendered) return@addUpdateListener
+                lastRendered = target
                 while (steps < target) {
                     demo.step(1f / 120f)
                     steps++

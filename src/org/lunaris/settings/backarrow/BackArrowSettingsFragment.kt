@@ -100,6 +100,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
     private var dialog: Dialog? = null
     private var saved = Settings.Secure.getString(resolver, BackArrowSettings.KEY)
     private var draft = ArrowOptions.parse(state?.getString("draft") ?: saved)
+    private var tileDirection: Boolean? = null
     private var fromLeft = state?.getBoolean("left") ?: false
     private var slow = state?.getBoolean("slow") ?: false
     val preview = ArrowPreview(ctx)
@@ -265,12 +266,14 @@ private class ArrowPicker(root: View, state: Bundle?) {
         tiles.forEachIndexed { index, (tile, icon, caption) ->
             val style = styles[index]
             val selected = draft.style == style
+            if (tileDirection == fromLeft && tile.isSelected == selected) return@forEachIndexed
             tile.isSelected = selected
             tile.background = shape(if (selected) accent else tileColor, 18)
             caption.setTextColor(if (selected) onAccent else ink)
             icon.show(ArrowOptions(style, if (selected) BackArrowTint.MONO else BackArrowTint.AUTO),
                 fromLeft, backgrounds, if (selected) !night else night)
         }
+        tileDirection = fromLeft
         speedLabel.text = speeds[(draft.speed - 80) / 20]
         tint.text = colors[draft.tint.ordinal]
         indicator.text = draft.indicatorColor?.let { "#%06X".format(it and 0xffffff) }

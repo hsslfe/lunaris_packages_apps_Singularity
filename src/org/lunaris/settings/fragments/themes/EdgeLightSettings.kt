@@ -118,6 +118,7 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
 
     override fun onResume() {
         super.onResume()
+        view?.findViewById<EdgeLightPreviewView>(R.id.edge_light_preview)?.setPreviewActive(true)
         WATCHED_KEYS.forEach {
             requireContext().contentResolver.registerContentObserver(
                 Settings.System.getUriFor(it), false, observer, UserHandle.USER_ALL,
@@ -127,6 +128,7 @@ class EdgeLightSettings : SettingsPreferenceFragment() {
     }
 
     override fun onPause() {
+        view?.findViewById<EdgeLightPreviewView>(R.id.edge_light_preview)?.setPreviewActive(false)
         requireContext().contentResolver.unregisterContentObserver(observer)
         super.onPause()
     }

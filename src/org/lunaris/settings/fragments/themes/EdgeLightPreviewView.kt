@@ -38,11 +38,15 @@ class EdgeLightPreviewView @JvmOverloads constructor(
             onChange(selfChange)
         }
         override fun onChange(selfChange: Boolean) {
-            mainHandler.removeCallbacks(refresh)
-            mainHandler.post(refresh)
+            if (registered && !mainHandler.hasCallbacks(refresh)) mainHandler.post(refresh)
         }
     }
     private var registered = false
+    private var resumed = false
+    private var visible = false
+    private var rendererDirty = true
+    private var hole = 0f
+    private var holeTop = 0f
     private var pulseAnimator: ValueAnimator? = null
     private var motionAnimator: ValueAnimator? = null
     private var progress = 0f
@@ -70,44 +74,45 @@ class EdgeLightPreviewView @JvmOverloads constructor(
         setWillNotDraw(false)
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        if (!registered) {
+    fun setPreviewActive(active: Boolean) {
+        resumed = active
+        updatePlayback()
+    }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        visible = isVisible
+        updatePlayback()
+    }
+
+    override fun onDetachedFromWindow() {
+        visible = false
+        updatePlayback()
+        super.onDetachedFromWindow()
+    }
+
+    private fun updatePlayback() {
+        val active = resumed && visible && isAttachedToWindow
+        if (registered == active) return
+        registered = active
+        if (active) {
             WATCHED_KEYS.forEach {
                 context.contentResolver.registerContentObserver(
                     Settings.System.getUriFor(it), false, observer, UserHandle.USER_ALL,
                 )
             }
-            registered = true
+            mainHandler.post(refresh)
+        } else {
+            mainHandler.removeCallbacks(refresh)
+            context.contentResolver.unregisterContentObserver(observer)
+            stopAnimations()
         }
-        mainHandler.post(refresh)
-    }
-
-    override fun onDetachedFromWindow() {
-        mainHandler.removeCallbacks(refresh)
-        if (registered) context.contentResolver.unregisterContentObserver(observer)
-        registered = false
-        stopAnimations()
-        super.onDetachedFromWindow()
-    }
-
-    override fun onVisibilityAggregated(isVisible: Boolean) {
-        super.onVisibilityAggregated(isVisible)
-        mainHandler.removeCallbacks(refresh)
-        if (isVisible && isAttachedToWindow) mainHandler.post(refresh)
-        else stopAnimations()
-    }
-
-    override fun onWindowVisibilityChanged(visibility: Int) {
-        super.onWindowVisibilityChanged(visibility)
-        mainHandler.removeCallbacks(refresh)
-        if (visibility == View.VISIBLE && isAttachedToWindow) mainHandler.post(refresh)
-        else stopAnimations()
     }
 
     private fun readSettingsAndStart() {
         stopAnimations()
-        if (!isAttachedToWindow || !isShown || windowVisibility != View.VISIBLE) return
+        if (!registered || !isAttachedToWindow || !isShown || windowVisibility != View.VISIBLE) return
+        rendererDirty = true
         val resolver = context.contentResolver
         fun int(key: String, default: Int) =
             Settings.System.getIntForUser(resolver, key, default, UserHandle.USER_CURRENT)
@@ -160,8 +165,18 @@ class EdgeLightPreviewView @JvmOverloads constructor(
         invalidate()
     }
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        rendererDirty = true
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        rendererDirty = true
+        invalidate()
+    }
+
+    private fun configureRenderer() {
         val scale = width.toFloat() / resources.displayMetrics.widthPixels.coerceAtLeast(1)
         renderer.configure(
             style, effect, strokeWidth * resources.displayMetrics.density * scale,
@@ -169,10 +184,16 @@ class EdgeLightPreviewView @JvmOverloads constructor(
         )
         renderer.setColor(color, rainbow)
         renderer.setBounds(width.toFloat(), height.toFloat(), cornerRadii)
+        hole = resources.getDimension(R.dimen.edge_light_preview_punchhole_size)
+        holeTop = resources.getDimension(R.dimen.edge_light_preview_punchhole_margin_top)
+        rendererDirty = false
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (rendererDirty) configureRenderer()
         val save = canvas.save()
-        val hole = resources.getDimension(R.dimen.edge_light_preview_punchhole_size)
-        val top = resources.getDimension(R.dimen.edge_light_preview_punchhole_margin_top)
-        canvas.clipOutRect((width - hole) / 2, top, (width + hole) / 2, top + hole)
+        canvas.clipOutRect((width - hole) / 2, holeTop, (width + hole) / 2, holeTop + hole)
         renderer.draw(canvas, progress)
         canvas.restoreToCount(save)
     }

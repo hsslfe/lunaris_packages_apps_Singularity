@@ -46,6 +46,9 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 import kotlin.math.roundToInt
 
@@ -68,7 +71,18 @@ class WallpaperSubjectExtractorService : Service() {
     }
 
     private val handler = Handler(Looper.getMainLooper())
+    // A full-resolution decode and segmentation can outlive the debounce interval.
+    // Serialize them and let the worker retire between wallpaper changes.
+    private val worker = ThreadPoolExecutor(
+        0, 1, 10L, TimeUnit.SECONDS, LinkedBlockingQueue<Runnable>()
+    )
     @Volatile private var currentGeneration = 0
+    @Volatile private var watching = false
+    private var destroyed = false
+    private data class Source(val which: Int, val id: Int, val width: Int, val height: Int)
+    // Only the worker accesses the last successful static extraction.
+    private var lastSource: Source? = null
+    private var lastPath: String? = null
     private var pendingExtraction: Runnable? = null
     private var lastScreenW = 0
     private var lastScreenH = 0
@@ -77,26 +91,36 @@ class WallpaperSubjectExtractorService : Service() {
 
     private val wallpaperChangedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (isAutoSubjectEnabled() && isDepthEnabled()) scheduleExtraction()
+            if (watching) scheduleExtraction()
         }
     }
 
     private val colorsListener =
         WallpaperManager.OnColorsChangedListener { _, which ->
             if (which and (WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK) != 0) {
-                if (isAutoSubjectEnabled()) scheduleExtraction()
+                if (watching) scheduleExtraction()
             }
         }
 
-    private val depthEnabledObserver = object : ContentObserver(handler) {
-        override fun onChange(selfChange: Boolean, uri: Uri?) {
-            if (isAutoSubjectEnabled() && isDepthEnabled()) scheduleExtraction()
+    private val settingsObserver = object : ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) {
+            if (destroyed) return
+            watchWallpaper(isAutoSubjectEnabled() && isDepthEnabled())
+            if (watching) scheduleExtraction()
         }
     }
 
-    private val autoSubjectObserver = object : ContentObserver(handler) {
-        override fun onChange(selfChange: Boolean, uri: Uri?) {
-            if (isAutoSubjectEnabled() && isDepthEnabled()) scheduleExtraction()
+    private fun watchWallpaper(enabled: Boolean) {
+        if (watching == enabled) return
+        watching = enabled
+        val manager = WallpaperManager.getInstance(this)
+        if (enabled) {
+            manager.addOnColorsChangedListener(colorsListener, handler)
+            registerReceiver(wallpaperChangedReceiver,
+                IntentFilter(Intent.ACTION_WALLPAPER_CHANGED), Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            manager.removeOnColorsChangedListener(colorsListener)
+            unregisterReceiver(wallpaperChangedReceiver)
         }
     }
 
@@ -104,15 +128,11 @@ class WallpaperSubjectExtractorService : Service() {
         super.onCreate()
         lastScreenW = resources.displayMetrics.widthPixels
         lastScreenH = resources.displayMetrics.heightPixels
-        WallpaperManager.getInstance(this).addOnColorsChangedListener(colorsListener, handler)
-        registerReceiver(
-            wallpaperChangedReceiver,
-            IntentFilter(Intent.ACTION_WALLPAPER_CHANGED),
-            Context.RECEIVER_NOT_EXPORTED)
         contentResolver.registerContentObserver(
-            Settings.System.getUriFor(SETTING_DEPTH_ENABLED), false, depthEnabledObserver)
+            Settings.System.getUriFor(SETTING_DEPTH_ENABLED), false, settingsObserver)
         contentResolver.registerContentObserver(
-            Settings.System.getUriFor(SETTING_AUTO_SUBJECT), false, autoSubjectObserver)
+            Settings.System.getUriFor(SETTING_AUTO_SUBJECT), false, settingsObserver)
+        watchWallpaper(isAutoSubjectEnabled() && isDepthEnabled())
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -121,7 +141,7 @@ class WallpaperSubjectExtractorService : Service() {
         val h = resources.displayMetrics.heightPixels
         if (w != lastScreenW || h != lastScreenH) {
             lastScreenW = w; lastScreenH = h
-            if (isAutoSubjectEnabled() && isDepthEnabled()) scheduleExtraction()
+            if (watching) scheduleExtraction()
         }
     }
 
@@ -135,12 +155,12 @@ class WallpaperSubjectExtractorService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
-        WallpaperManager.getInstance(this).removeOnColorsChangedListener(colorsListener)
-        unregisterReceiver(wallpaperChangedReceiver)
-        contentResolver.unregisterContentObserver(depthEnabledObserver)
-        contentResolver.unregisterContentObserver(autoSubjectObserver)
+        destroyed = true
+        watchWallpaper(false)
+        contentResolver.unregisterContentObserver(settingsObserver)
         pendingExtraction?.let { handler.removeCallbacks(it) }
         currentGeneration++
+        worker.shutdownNow()
         super.onDestroy()
     }
 
@@ -154,13 +174,15 @@ class WallpaperSubjectExtractorService : Service() {
         pendingExtraction?.let { handler.removeCallbacks(it) }
         val gen = ++currentGeneration
         val runnable = Runnable {
-            Thread {
+            if (destroyed || (!force && !watching)) return@Runnable
+            worker.queue.clear()
+            worker.execute {
                 try {
                     runExtraction(force, gen)
                 } catch (e: Exception) {
                     Log.e(TAG, "Extraction threw unexpected exception", e)
                 }
-            }.start()
+            }
         }
         pendingExtraction = runnable
         handler.postDelayed(runnable, if (force) 0L else DEBOUNCE_DELAY_MS)
@@ -179,9 +201,21 @@ class WallpaperSubjectExtractorService : Service() {
         }
 
         val wm = WallpaperManager.getInstance(this)
-        val which = if (wm.getWallpaperId(WallpaperManager.FLAG_LOCK) > 0)
+        val lockId = wm.getWallpaperId(WallpaperManager.FLAG_LOCK)
+        val which = if (lockId > 0)
             WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM
         val isLive = wm.getWallpaperInfo(which) != null
+
+        // Live wallpapers can change pixels without changing their wallpaper ID.
+        val id = if (isLive) -1 else if (lockId > 0) lockId else wm.getWallpaperId(which)
+        val metrics = resources.displayMetrics
+        val bounds = getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds
+        val source = Source(which, id, bounds?.width() ?: metrics.widthPixels,
+            bounds?.height() ?: metrics.heightPixels)
+        val path = lastPath
+        if (!force && id > 0 && source == lastSource && path != null &&
+            Settings.System.getString(contentResolver, SETTING_SUBJECT_URI) == path &&
+            File(path).isFile) return
 
         val wallpaperBitmap = loadWallpaperBitmap(wm, which, isLive)
         if (wallpaperBitmap == null) {
@@ -193,7 +227,7 @@ class WallpaperSubjectExtractorService : Service() {
             return
         }
 
-        val (cropped, _) = centerCropToDisplay(wallpaperBitmap)
+        val (cropped, _) = centerCropToDisplay(wallpaperBitmap, source.width, source.height)
         if (cropped !== wallpaperBitmap && !wallpaperBitmap.isRecycled) wallpaperBitmap.recycle()
         if (gen != currentGeneration) {
             if (!cropped.isRecycled) cropped.recycle()
@@ -201,25 +235,24 @@ class WallpaperSubjectExtractorService : Service() {
         }
 
         val segmenter = PortraitSegmenter(this)
-        segmenter.init()
-
-        if (!segmenter.isReady()) {
-            Log.e(TAG, "Shared subject extraction model unavailable")
-            if (force) handler.post {
-                android.widget.Toast.makeText(this, R.string.depth_wallpaper_models_required,
-                    android.widget.Toast.LENGTH_LONG).show()
-            }
-            if (!cropped.isRecycled) cropped.recycle()
-            return
-        }
-
         try {
+            if (gen != currentGeneration || (!force && !watching)) return
+            segmenter.init()
+            if (!segmenter.isReady()) {
+                Log.e(TAG, "Shared subject extraction model unavailable")
+                if (force) handler.post {
+                    android.widget.Toast.makeText(this, R.string.depth_wallpaper_models_required,
+                        android.widget.Toast.LENGTH_LONG).show()
+                }
+                return
+            }
+            if (gen != currentGeneration || (!force && !watching)) return
             val foreground = segmenter.segment(cropped)
             if (foreground == null) {
                 Log.e(TAG, "segment() returned null — segmentation failed")
                 return
             }
-            if (gen != currentGeneration) {
+            if (gen != currentGeneration || (!force && !watching)) {
                 foreground.recycle()
                 return
             }
@@ -243,6 +276,8 @@ class WallpaperSubjectExtractorService : Service() {
                 return
             }
             deleteSubjectsExcept(saved)
+            lastSource = source
+            lastPath = saved.absolutePath
         } finally {
             segmenter.release()
             if (!cropped.isRecycled) cropped.recycle()
@@ -363,13 +398,7 @@ class WallpaperSubjectExtractorService : Service() {
         }
     }
 
-    private fun centerCropToDisplay(bitmap: Bitmap): Pair<Bitmap, Rect> {
-        val wm = getSystemService(WindowManager::class.java)
-        val maxBounds = wm?.maximumWindowMetrics?.bounds
-        val dm = resources.displayMetrics
-        val dstW = maxBounds?.width() ?: dm.widthPixels
-        val dstH = maxBounds?.height() ?: dm.heightPixels
-
+    private fun centerCropToDisplay(bitmap: Bitmap, dstW: Int, dstH: Int): Pair<Bitmap, Rect> {
         val srcW = bitmap.width; val srcH = bitmap.height
         val fullRect = Rect(0, 0, srcW, srcH)
 

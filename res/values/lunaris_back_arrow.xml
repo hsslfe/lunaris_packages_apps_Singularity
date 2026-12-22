@@ -17,6 +17,8 @@
     <string name="lba_scheme">Color scheme</string>
     <string name="lba_color">Arrow color</string>
     <string name="lba_size">Arrow size</string>
+    <string name="lba_wave_height">Wave height</string>
+    <string name="lba_wave_width">Wave width</string>
     <string name="lba_outline">Background and outline</string>
     <string name="lba_opacity">Background opacity</string>
     <string name="lba_rim">Outline style</string>

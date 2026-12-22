@@ -34,6 +34,11 @@ internal class ArrowPreview(context: Context, private val tile: Boolean = false)
         invalidate()
     }
 
+    fun updateGeometry(value: ArrowOptions) {
+        renderer.setGeometry(value)
+        invalidate()
+    }
+
     fun setBackgroundOpacity(percent: Int?) {
         renderer.setBackgroundOpacity(percent)
         invalidate()
@@ -93,8 +98,12 @@ internal class ArrowPreview(context: Context, private val tile: Boolean = false)
             }
         }
         if (options.style == BackArrowStyle.NONE || width == 0 || height == 0) return
-        val unit = if (tile) minOf(.67f * dp, width / 105f)
-            else minOf(dp * options.size / 100f, width / 100f, height / 64f)
+        // Use a fixed zoom for the full Wave range so one axis never rescales the other.
+        val unit = when {
+            options.style == BackArrowStyle.WAVE -> minOf(dp, width / 190f, height / 304f)
+            tile -> minOf(.67f * dp, width / 105f)
+            else -> minOf(dp, width / 100f, height / 64f)
+        }
         frame.room = width / unit
         val center = frame.translation + frame.width / 2f
         val inset = if (tile && options.style != BackArrowStyle.WAVE) width / 2f - unit *

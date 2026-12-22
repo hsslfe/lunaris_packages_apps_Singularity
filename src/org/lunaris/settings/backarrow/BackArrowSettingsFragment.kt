@@ -97,6 +97,8 @@ private class ArrowPicker(root: View, state: Bundle?) {
     private val outline = column()
     private val stroke = column()
     private val more = column()
+    private val waveControls = column()
+    private lateinit var waveTile: ArrowPreview
     private var dialog: Dialog? = null
     private var savedStyle = Settings.Secure.getString(resolver, BackArrowSettings.KEY)
     private var saved = ArrowOptions.parse(savedStyle)
@@ -176,6 +178,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
                 val row = LinearLayout(ctx)
                 rowStyles.forEach { style ->
                     val icon = ArrowPreview(ctx, true)
+                    if (style == BackArrowStyle.WAVE) waveTile = icon
                     val caption = label(14).apply {
                         text = names[style.ordinal]
                         gravity = Gravity.CENTER
@@ -216,6 +219,15 @@ private class ArrowPicker(root: View, state: Bundle?) {
         }
         more.slider(R.string.lba_size, 80, 130, draft.size, { "$it%" }) {
             draft = draft.copy(size = it)
+        }
+        more.addView(waveControls)
+        waveControls.slider(R.string.lba_wave_height, BackArrowSettings.MIN_WAVE,
+                BackArrowSettings.MAX_WAVE, draft.waveHeight, { "$it%" }) {
+            draft = draft.copy(waveHeight = it)
+        }
+        waveControls.slider(R.string.lba_wave_width, BackArrowSettings.MIN_WAVE,
+                BackArrowSettings.MAX_WAVE, draft.waveWidth, { "$it%" }) {
+            draft = draft.copy(waveWidth = it)
         }
         more.choice(R.string.lba_speed, speedLabel) {
             select(R.string.lba_speed, speeds, (draft.speed - 80) / 20) {
@@ -301,6 +313,8 @@ private class ArrowPicker(root: View, state: Bundle?) {
             icon.show(ArrowOptions(style, if (selected) BackArrowTint.MONO else BackArrowTint.AUTO),
                 fromLeft, backgrounds, if (selected) !night else night)
         }
+        waveControls.visibility = if (draft.style == BackArrowStyle.WAVE) View.VISIBLE else View.GONE
+        waveTile.updateGeometry(draft)
         tileDirection = fromLeft
         speedLabel.text = speeds[(draft.speed - 80) / 20]
         tint.text = colors[draft.tint.ordinal]
@@ -413,8 +427,15 @@ private class ArrowPicker(root: View, state: Bundle?) {
                     bar.stateDescription = value.text
                     if (!fromUser) return
                     change(pos)
-                    // Opacity updates the existing frame directly while dragging.
-                    if (bar !== opacityBar) updatePreview()
+                    // Geometry changes reuse the current pose, palette and rim effect.
+                    when (name) {
+                        R.string.lba_size, R.string.lba_wave_height, R.string.lba_wave_width -> {
+                            preview.updateGeometry(draft)
+                            waveTile.updateGeometry(draft)
+                        }
+                        R.string.lba_opacity -> Unit
+                        else -> updatePreview()
+                    }
                     updateAction()
                 }
             })

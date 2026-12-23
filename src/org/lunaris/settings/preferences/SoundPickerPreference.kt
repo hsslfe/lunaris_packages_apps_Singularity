@@ -8,9 +8,8 @@ package org.lunaris.settings.preferences
 import android.content.Context
 import android.content.res.Configuration
 import android.media.MediaPlayer
-import android.net.Uri
-import android.os.Handler
-import android.os.Looper
+import android.media.AudioAttributes
+import android.util.Log
 import android.provider.Settings
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -22,11 +21,9 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.android.settings.R
-import org.lunaris.settings.utils.SystemUtils
 import java.io.File
 import kotlin.math.min
 
@@ -84,6 +81,7 @@ class SoundPickerPreference @JvmOverloads constructor(
             .create()
             .also { dlg ->
                 dlg.setOnDismissListener {
+                    if (dialog !== dlg) return@setOnDismissListener
                     releasePlayer()
                     dialog = null
                     recyclerView = null
@@ -129,7 +127,8 @@ class SoundPickerPreference @JvmOverloads constructor(
     }
 
     private fun getCurrentValue(): String {
-        return Settings.Global.getString(context.contentResolver, settingKey) ?: defaultValue
+        val path = Settings.Global.getString(context.contentResolver, settingKey) ?: defaultValue
+        return if (path == ASUS_LEGACY) ASUS_LOCK else path
     }
 
     private fun updateSummary() {
@@ -139,53 +138,73 @@ class SoundPickerPreference @JvmOverloads constructor(
     }
 
     private fun releasePlayer() {
-        mediaPlayer?.apply {
-            if (isPlaying) stop()
-            release()
-        }
+        val player = mediaPlayer ?: return
         mediaPlayer = null
         playingPath = null
+        player.setOnPreparedListener(null)
+        player.setOnCompletionListener(null)
+        player.setOnErrorListener(null)
+        player.release()
     }
 
-    private fun togglePreview(path: String, playButton: ImageButton, adapter: SoundAdapter) {
-        if (playingPath == path && mediaPlayer?.isPlaying == true) {
-            // Stop current
-            releasePlayer()
+    private fun togglePreview(path: String, adapter: SoundAdapter) {
+        val cancel = playingPath == path
+        releasePlayer()
+        if (cancel) {
             adapter.notifyPlayingChanged(null)
             return
         }
 
-        // Stop previous
-        releasePlayer()
-        adapter.notifyPlayingChanged(path)
+        // A tap can replace a player while it is preparing. Only its owner may reset the row.
+        fun finish(player: MediaPlayer) {
+            if (mediaPlayer !== player) return
+            releasePlayer()
+            adapter.notifyPlayingChanged(null)
+        }
 
         try {
-            val file = File(path)
-            if (!file.exists()) return
-
-            mediaPlayer = MediaPlayer().apply {
-                setDataSource(context, Uri.fromFile(file))
-                prepare()
-                start()
-                setOnCompletionListener {
-                    releasePlayer()
-                    adapter.notifyPlayingChanged(null)
+            val player = MediaPlayer()
+            mediaPlayer = player
+            playingPath = path
+            adapter.notifyPlayingChanged(path)
+            player.setOnCompletionListener { finish(it) }
+            player.setOnErrorListener { failed, what, extra ->
+                Log.w(TAG, "Preview failed for $path ($what, $extra)")
+                finish(failed)
+                true
+            }
+            player.setOnPreparedListener {
+                if (mediaPlayer === it) {
+                    try {
+                        it.start()
+                    } catch (e: IllegalStateException) {
+                        Log.w(TAG, "Cannot start $path", e)
+                        finish(it)
+                    }
                 }
             }
-            playingPath = path
-        } catch (_: Exception) {
+            player.setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build())
+            player.setDataSource(resolvePath(path))
+            player.prepareAsync()
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot prepare $path", e)
             releasePlayer()
             adapter.notifyPlayingChanged(null)
         }
     }
+
+    private fun resolvePath(path: String): String =
+        if (path == ASUS_LOCK && !File(path).isFile) ASUS_LEGACY else path
 
     private inner class SoundAdapter(
         private val ctx: Context
     ) : RecyclerView.Adapter<SoundAdapter.SoundViewHolder>() {
 
-        private var selectedValue: String = getCurrentValue()
+        private val selectedValue: String = getCurrentValue()
         private var currentPlayingPath: String? = null
-        private val mainHandler = Handler(Looper.getMainLooper())
 
         fun notifyPlayingChanged(path: String?) {
             val old = currentPlayingPath
@@ -206,7 +225,7 @@ class SoundPickerPreference @JvmOverloads constructor(
         override fun onBindViewHolder(holder: SoundViewHolder, position: Int) {
             val label = entries[position].toString()
             val value = entryValues[position].toString()
-            val isPlaying = currentPlayingPath == value && mediaPlayer?.isPlaying == true
+            val isPlaying = currentPlayingPath == value
 
             holder.title.text = label
             holder.title.setTextColor(resolveTextColorPrimary(ctx))
@@ -219,21 +238,18 @@ class SoundPickerPreference @JvmOverloads constructor(
             )
 
             holder.playButton.setOnClickListener {
-                togglePreview(value, holder.playButton, this)
+                togglePreview(value, this)
             }
 
             holder.itemView.setOnClickListener {
                 if (value == selectedValue) return@setOnClickListener
-                val old = selectedValue
-                selectedValue = value
-                notifyItemChanged(entryValues.indexOfFirst { it.toString() == old }.takeIf { it >= 0 } ?: 0)
-                notifyItemChanged(position)
-                dialog?.dismiss()
+                if (!Settings.Global.putString(ctx.contentResolver, settingKey, resolvePath(value))) {
+                    Log.w(TAG, "Cannot save $settingKey")
+                    return@setOnClickListener
+                }
                 releasePlayer()
-                notifyPlayingChanged(null)
-                Settings.Global.putString(ctx.contentResolver, settingKey, value)
+                dialog?.dismiss()
                 updateSummary()
-                SystemUtils.showSystemUiRestartDialog(ctx)
             }
         }
 
@@ -253,6 +269,9 @@ class SoundPickerPreference @JvmOverloads constructor(
     }
 
     companion object {
+        private const val TAG = "SoundPickerPreference"
+        private const val ASUS_LOCK = "/product/media/audio/ui/Asus_Zenfon_Max_Lock.ogg"
+        private const val ASUS_LEGACY = "/product/media/audio/ui/Asus_Zenfone_Max_Lock.ogg"
         private const val DIALOG_MAX_WIDTH_DP = 360
         private const val DIALOG_MAX_WIDTH_DP_LANDSCAPE = 640
     }

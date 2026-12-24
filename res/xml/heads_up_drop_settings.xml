@@ -71,6 +71,20 @@
             android:defaultValue="true"
             android:dependency="lunaris_heads_up_drop_enabled" />
 
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="lunaris_heads_up_drop_hide_enter"
+            android:title="@string/heads_up_hide_bar_enter"
+            android:summary="@string/heads_up_hide_bar_summary"
+            android:defaultValue="true"
+            android:dependency="lunaris_heads_up_drop_enabled" />
+
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="lunaris_heads_up_drop_hide_exit"
+            android:title="@string/heads_up_hide_bar_exit"
+            android:summary="@string/heads_up_hide_bar_summary"
+            android:defaultValue="true"
+            android:dependency="lunaris_heads_up_drop_exit" />
+
         <org.lunaris.settings.preferences.SecureSettingSeekBarPreference
             android:key="lunaris_heads_up_drop_speed"
             android:title="@string/heads_up_drop_speed_title"

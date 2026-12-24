@@ -389,16 +389,15 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val foreground = if (palette == 6) number("foreground", Color.WHITE)
             else if (style == 3 || style == 6) Color.WHITE else paletteColor(palette, true)
         val accent = paletteColor(5, false)
-        val syncMusic = mini && flag("sync_music")
-        val automaticOutline = syncMusic || flag("outline_auto") || flag("outline_activity_colors")
-        val sampleAccent = if (syncMusic || flag("outline_activity_colors")) 0xFF6AAEFF.toInt() else accent
+        val automaticOutline = flag("outline_auto") || flag("outline_activity_colors")
+        val sampleAccent = if (flag("outline_activity_colors")) 0xFF6AAEFF.toInt() else accent
         val inheritedOutline = settings.outlineColor.takeIf { it != 0 }
             ?: androidx.core.graphics.ColorUtils.setAlphaComponent(foreground, if (night) 56 else 36)
         val start = if (automaticOutline) sampleAccent else tint("outline_start", inheritedOutline)
-        val end = if (syncMusic) 0xFFE395D7.toInt() else if (automaticOutline)
+        val end = if (automaticOutline)
             androidx.core.graphics.ColorUtils.blendARGB(sampleAccent, Color.WHITE, 0.35f)
             else tint("outline_end", 0xFF8A83C7.toInt())
-        val outline = if (syncMusic) 3 else number("fx_outline_style", 0)
+        val outline = number("fx_outline_style", 0)
         val progressColor = if (automaticOutline) sampleAccent else tint("progress_color", accent)
         val outlineColors = when (outline) {
             2 -> intArrayOf(start, start)
@@ -445,7 +444,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                 flag("${layer}_glow_auto") -> accent
                 else -> tint("${layer}_glow_color", accent)
             }
-            val follows = syncMusic || (flag("${layer}_glow_follows_outline") && outline in 2..6)
+            val follows = flag("${layer}_glow_follows_outline") && outline in 2..6
             val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.style = Paint.Style.STROKE
                 this.color = color
@@ -465,11 +464,10 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             }
         }
         // Preview the configured appearance independently of media playback exclusions.
-        val showOuter = syncMusic || (flag("outer_glow") &&
-            (!mini || (number("fx_outer_glow_target", 3) and 1) != 0))
-        val outerGlow = if (showOuter) glowLayer(false) else null
+        val outerGlow = if (flag("outer_glow") &&
+            (!mini || (number("fx_outer_glow_target", 3) and 1) != 0)) glowLayer(false) else null
         val innerGlow = if (flag("inner_glow")) glowLayer(true) else null
-        val visibleBrush = opacity > 0f || (syncMusic && (outerGlow != null || innerGlow != null)) ||
+        val visibleBrush = opacity > 0f ||
             (outerGlow != null && flag("outer_glow_follows_outline")) ||
             (innerGlow != null && flag("inner_glow_follows_outline"))
         val period = if (outline in 3..4 && width > 0f && visibleBrush &&

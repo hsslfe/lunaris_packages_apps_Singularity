@@ -206,7 +206,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                     .setMessage(label("fx_link_confirm"))
                     .setPositiveButton(android.R.string.ok) { _, _ ->
                         val values = profileValues(part, suffix)
-                        changed(editor.put(linkKey to true, *values.filterKeys { !isExpandedMusicGlowKey(it) }.map {
+                        changed(editor.put(linkKey to true, *values.filterKeys { barEffectOwner(it) == null }.map {
                             "${other}_${it.key}_$suffix" to it.value
                         }.toTypedArray()))
                     }.setNegativeButton(R.string.lunaris_bar_cancel, null))
@@ -289,11 +289,8 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         ) }
     }
 
-    private fun isExpandedMusicGlowKey(key: String): Boolean =
-        key == "fx_inner_glow_disable_music" || key == "fx_outer_glow_disable_music"
-
     private fun applyProfile(part: String, suffix: String, values: Map<String, Any>): Boolean =
-        editor.put(*values.filterKeys { part == "capsule" || !isExpandedMusicGlowKey(it) }
+        editor.put(*values.filterKeys { (barEffectOwner(it) ?: part) == part }
             .map { "${part}_${it.key}_$suffix" to it.value }.toTypedArray())
 
     private fun confirmImport(part: String, suffix: String, raw: String) {
@@ -392,15 +389,16 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         val foreground = if (palette == 6) number("foreground", Color.WHITE)
             else if (style == 3 || style == 6) Color.WHITE else paletteColor(palette, true)
         val accent = paletteColor(5, false)
-        val automaticOutline = flag("outline_auto") || flag("outline_activity_colors")
-        val sampleAccent = if (flag("outline_activity_colors")) 0xFF6AAEFF.toInt() else accent
+        val syncMusic = mini && flag("sync_music")
+        val automaticOutline = syncMusic || flag("outline_auto") || flag("outline_activity_colors")
+        val sampleAccent = if (syncMusic || flag("outline_activity_colors")) 0xFF6AAEFF.toInt() else accent
         val inheritedOutline = settings.outlineColor.takeIf { it != 0 }
             ?: androidx.core.graphics.ColorUtils.setAlphaComponent(foreground, if (night) 56 else 36)
         val start = if (automaticOutline) sampleAccent else tint("outline_start", inheritedOutline)
-        val end = if (automaticOutline)
+        val end = if (syncMusic) 0xFFE395D7.toInt() else if (automaticOutline)
             androidx.core.graphics.ColorUtils.blendARGB(sampleAccent, Color.WHITE, 0.35f)
             else tint("outline_end", 0xFF8A83C7.toInt())
-        val outline = number("fx_outline_style", 0)
+        val outline = if (syncMusic) 3 else number("fx_outline_style", 0)
         val progressColor = if (automaticOutline) sampleAccent else tint("progress_color", accent)
         val outlineColors = when (outline) {
             2 -> intArrayOf(start, start)
@@ -447,7 +445,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
                 flag("${layer}_glow_auto") -> accent
                 else -> tint("${layer}_glow_color", accent)
             }
-            val follows = flag("${layer}_glow_follows_outline") && outline in 2..6
+            val follows = syncMusic || (flag("${layer}_glow_follows_outline") && outline in 2..6)
             val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.style = Paint.Style.STROKE
                 this.color = color
@@ -467,10 +465,11 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             }
         }
         // Preview the configured appearance independently of media playback exclusions.
-        val outerGlow = if (flag("outer_glow") &&
-            (!mini || (number("fx_outer_glow_target", 3) and 1) != 0)) glowLayer(false) else null
+        val showOuter = syncMusic || (flag("outer_glow") &&
+            (!mini || (number("fx_outer_glow_target", 3) and 1) != 0))
+        val outerGlow = if (showOuter) glowLayer(false) else null
         val innerGlow = if (flag("inner_glow")) glowLayer(true) else null
-        val visibleBrush = opacity > 0f ||
+        val visibleBrush = opacity > 0f || (syncMusic && (outerGlow != null || innerGlow != null)) ||
             (outerGlow != null && flag("outer_glow_follows_outline")) ||
             (innerGlow != null && flag("inner_glow_follows_outline"))
         val period = if (outline in 3..4 && width > 0f && visibleBrush &&
@@ -658,6 +657,12 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         if (background in 3..4) slider("gradient_strength", 65, 100)
 
         parent = outlineGroup
+        if (part == "mini") {
+            option(parent, LunarisBarOption(key("sync_music"), default = 0)).apply {
+                title = label("fx_sync_music")
+                summary = label("fx_sync_music_description")
+            }
+        }
         choice("outline_style", listOf(
             "fx_inherit", "fx_none", "fx_solid", "fx_gradient", "fx_titanium",
             "fx_activity_progress",
@@ -773,6 +778,7 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
         "outer_glow_follows_outline" to false, "outer_glow_color" to 0,
         "outer_glow_strength" to 45, "outer_glow_radius" to 8,
     ).apply {
+        if (part == "mini") put("sync_music", false)
         if (part == "capsule") {
             put("inner_glow_disable_music", false)
             put("outer_glow_disable_music", false)

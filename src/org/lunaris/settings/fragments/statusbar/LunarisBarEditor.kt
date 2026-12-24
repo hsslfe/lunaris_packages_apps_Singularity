@@ -10,6 +10,13 @@ import android.app.ActivityManager
 import android.provider.Settings
 import com.android.internal.util.lunaris.LunarisBarSettings
 
+// Only shared fields should cross between collapsed and expanded profiles.
+internal fun barEffectOwner(field: String): String? = when (field) {
+    "fx_sync_music" -> "mini"
+    "fx_inner_glow_disable_music", "fx_outer_glow_disable_music" -> "capsule"
+    else -> null
+}
+
 internal class LunarisBarEditor(val context: Context) {
     val userId = ActivityManager.getCurrentUser()
 
@@ -163,8 +170,7 @@ internal class LunarisBarEditor(val context: Context) {
             next = next.withScreenValue(width, height, key, value)
             val match = profileKey.matchEntire(key) ?: continue
             val (part, field, suffix) = match.destructured
-            // Expanded-media exclusions are not shared with collapsed profiles.
-            if (field == "fx_inner_glow_disable_music" || field == "fx_outer_glow_disable_music") continue
+            if (barEffectOwner(field) != null) continue
             if (next.enabled("fx_link_$suffix", false)) {
                 val other = if (part == "mini") "capsule" else "mini"
                 next = next.withScreenValue(width, height, "${other}_${field}_$suffix", value)

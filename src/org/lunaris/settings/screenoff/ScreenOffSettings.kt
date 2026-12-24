@@ -6,6 +6,7 @@ import org.lunaris.settings.utils.PreviewBackdrop
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.os.UserHandle
 import android.provider.Settings
@@ -184,12 +185,17 @@ class ScreenOffSettings : InstrumentedFragment() {
                 gravity = Gravity.CENTER
                 isFocusable = true
                 contentDescription = names[index]
-                background = ui.shape(tileColor, 0, 18f, 0f)
+                background = StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_selected),
+                        ui.shape(tileColor, accent, 18f, 2f))
+                    addState(intArrayOf(), ui.shape(tileColor, 0, 18f, 0f))
+                }
                 setPadding(0, dp(6), 0, dp(6))
             }
             val image = ImageView(context).apply {
                 scaleType = ImageView.ScaleType.FIT_XY
                 background = ui.shape(Color.BLACK, 0, 9f, 0f)
+                foreground = ui.shape(Color.TRANSPARENT, outline, 9f, 1f)
                 clipToOutline = true
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
@@ -235,8 +241,6 @@ class ScreenOffSettings : InstrumentedFragment() {
             buttons.forEachIndexed { i, button -> styleButton(button, current.speed == rates[i]) }
             cards.forEachIndexed { index, card ->
                 card.isSelected = !current.shuffle && ids[index] == current.style
-                images[ids[index]]?.foreground = ui.shape(Color.TRANSPARENT,
-                    if (card.isSelected) accent else outline, 9f, if (card.isSelected) 2f else 1f)
             }
             applyButton.isEnabled = current != saved
             applyButton.setText(if (current == saved) R.string.charging_applied else R.string.charging_apply)

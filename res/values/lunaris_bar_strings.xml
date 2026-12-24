@@ -463,6 +463,8 @@
     <string name="lunaris_bar_fx_outline_style">Outline style</string>
     <string name="lunaris_bar_fx_outline_width">Outline width</string>
     <string name="lunaris_bar_fx_outline_opacity">Outline opacity</string>
+    <string name="lunaris_bar_fx_sync_music">Sync with music pill</string>
+    <string name="lunaris_bar_fx_sync_music_description">Use the music pill’s album art for the outline gradient and glow on all collapsed pills. Without artwork, use your saved settings.</string>
     <string name="lunaris_bar_fx_outline_auto">Use album art colors</string>
     <string name="lunaris_bar_fx_outline_start">Outline start color</string>
     <string name="lunaris_bar_fx_outline_end">Outline end color</string>

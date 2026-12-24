@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="heads_up_hide_bar_enter">Hide status bar during entrance</string>
+    <string name="heads_up_hide_bar_exit">Hide status bar during exit</string>
+    <string name="heads_up_hide_bar_summary">Also hide the notch decoration and weather during the animation</string>
+</resources>

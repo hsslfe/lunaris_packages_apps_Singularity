@@ -36,6 +36,20 @@
         android:defaultValue="true"
         android:dependency="heads_up_liquid_island" />
 
+    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        android:key="heads_up_liquid_island_hide_bar_enter"
+        android:title="@string/heads_up_hide_bar_enter"
+        android:summary="@string/heads_up_hide_bar_summary"
+        android:defaultValue="false"
+        android:dependency="heads_up_liquid_island" />
+
+    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        android:key="heads_up_liquid_island_hide_bar_exit"
+        android:title="@string/heads_up_hide_bar_exit"
+        android:summary="@string/heads_up_hide_bar_summary"
+        android:defaultValue="false"
+        android:dependency="heads_up_liquid_island" />
+
     <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
         android:key="heads_up_liquid_island_vertical_offset"
         android:title="@string/heads_up_liquid_island_vertical_offset_title"

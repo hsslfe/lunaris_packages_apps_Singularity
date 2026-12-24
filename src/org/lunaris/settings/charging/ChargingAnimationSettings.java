@@ -1,7 +1,14 @@
 package org.lunaris.settings.charging;
 import org.lunaris.settings.utils.PreviewBackdrop;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.om.OverlayInfo;
+import android.content.pm.ApplicationInfo;
+import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -46,6 +53,7 @@ import java.util.concurrent.Executors;
 public class ChargingAnimationSettings extends InstrumentedFragment {
     private static final String SETTING = RrChargingStyles.SETTING;
     private static final String PREVIEW = RrChargingStyles.PREVIEW;
+    private static final String SYSTEM_UI = "com.android.systemui";
     private static final String OVERLAY_PREFIX = "com.android.systemui.charging_animation.";
     private static final String NONE = "none";
     private static final String RR = "rr";
@@ -75,6 +83,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
                 R.string.charging_source_bliss),
     };
 
+    private final Runnable mReplay = this::play;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService mLoader = Executors.newSingleThreadExecutor();
     private final List<Style> mStyles = new ArrayList<>();
@@ -97,45 +106,113 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     private int mSpeed;
     private int mGeneration;
 
+    private final BroadcastReceiver mOverlayReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            // A newly installed, disabled overlay may not change SystemUI resources.
+            if (!Intent.ACTION_OVERLAY_CHANGED.equals(intent.getAction())) {
+                if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                        && Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())) return;
+                String pkg = intent.getData().getSchemeSpecificPart();
+                if (find(overlayKey(pkg)) == null && overlays(context).stream()
+                        .noneMatch(info -> pkg.equals(info.packageName))) return;
+            }
+            refreshStyles();
+        }
+    };
+
+    private static List<OverlayInfo> overlays(Context context) {
+        return new ThemeUtils(context).getOverlayInfos(
+                ThemeUtils.OVERLAY_CATEGORY_CHARGING_ANIMATION, SYSTEM_UI);
+    }
+
+    private static String overlayKey(String pkg) {
+        if (pkg.equals(OVERLAY_PREFIX + "moto")) return "moto";
+        if (pkg.equals(OVERLAY_PREFIX + "nothing")) return "nothing";
+        // Keep the full identity so a store package cannot shadow a built-in key.
+        return pkg;
+    }
+
     public static String selected(Context context) {
+        return selected(context, overlays(context));
+    }
+
+    private static String selected(Context context, List<OverlayInfo> overlays) {
         if (Settings.System.getIntForUser(context.getContentResolver(),
                 Settings.System.CHARGING_ANIMATION, 1, UserHandle.USER_CURRENT) == 0) return NONE;
         String style = Settings.System.getStringForUser(context.getContentResolver(), SETTING,
                 UserHandle.USER_CURRENT);
-        if (find(style) != null) return style;
-        ThemeUtils themes = new ThemeUtils(context);
-        for (String key : new String[] {"moto", "nothing"}) {
-            if (themes.isOverlayEnabled(OVERLAY_PREFIX + key)) return key;
+        Style builtin = findBuiltin(style);
+        if (builtin != null && builtin.pkg == null) return style;
+        for (OverlayInfo info : overlays) {
+            if (info.isEnabled() && !info.isFabricated) return overlayKey(info.packageName);
         }
         return "pixel";
     }
 
     public static String currentName(Context context) {
-        Style style = find(selected(context));
-        return context.getString(style != null ? style.name : R.string.charging_off);
+        String key = selected(context);
+        if (NONE.equals(key)) return context.getString(R.string.charging_off);
+        Style builtin = findBuiltin(key);
+        return builtin != null ? context.getString(builtin.name) : label(context, key);
     }
 
-    private static Style find(String key) {
+    private static String label(Context context, String pkg) {
+        PackageManager pm = context.getPackageManager();
+        try {
+            String name = pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString()
+                    .replaceFirst("(?i)\\s+charging animation(?: overlay)?\\s*$", "").trim();
+            if (!name.isEmpty() && !name.equals(pkg)) return name;
+        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException ignored) {
+            // Package replacement can race a summary refresh.
+        }
+        String suffix = pkg.substring(pkg.lastIndexOf('.') + 1).replace('_', ' ');
+        return suffix.isEmpty() ? pkg : Character.toUpperCase(suffix.charAt(0)) + suffix.substring(1);
+    }
+
+    private static Style findBuiltin(String key) {
         for (Style style : STYLES) {
-            if (style.key.equals(key)) {
-                return style;
-            }
+            if (style.key.equals(key)) return style;
         }
         return null;
     }
 
-    private static boolean isAvailable(Context context, String key) {
-        switch (key) {
-            case "moto":
-            case "nothing":
-                try {
-                    context.getPackageManager().getPackageInfo(OVERLAY_PREFIX + key, 0);
-                    return true;
-                } catch (PackageManager.NameNotFoundException e) {
-                    return false;
-                }
-            default:
-                return true;
+    private Style find(String key) {
+        for (Style style : mStyles) {
+            if (style.key.equals(key)) return style;
+        }
+        return null;
+    }
+
+    private void refreshStyles() {
+        Context context = requireContext();
+        List<OverlayInfo> installed = overlays(context);
+        String previous = mApplied;
+        mApplied = selected(context, installed);
+        mStyles.clear();
+        for (Style style : STYLES) {
+            if (style.pkg == null || installed.stream().anyMatch(i -> style.pkg.equals(i.packageName))) {
+                mStyles.add(style);
+            }
+        }
+        for (OverlayInfo info : installed) {
+            if (info.isFabricated || !info.isMutable || find(overlayKey(info.packageName)) != null) {
+                continue;
+            }
+            mStyles.add(new Style(info.packageName, label(context, info.packageName)));
+        }
+        if (Objects.equals(mStyle, previous) || (!NONE.equals(mStyle) && find(mStyle) == null)) {
+            mStyle = find(mApplied) != null ? mApplied : NONE;
+        }
+        Style current = find(mStyle);
+        if (previous == null || !Objects.equals(previous, mApplied)) {
+            mGroup = current != null ? current.group : RR;
+        }
+        if (mAdapter != null) {
+            mTabs.check(tabFor(mGroup));
+            mSwitch.setChecked(current != null);
+            update();
+            play();
         }
     }
 
@@ -165,15 +242,10 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
                 PreviewBackdrop.forAnimation(root.getContext()));
         mThemed = new ContextThemeWrapper(requireContext(),
                 com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
-        for (Style style : STYLES) {
-            if (isAvailable(requireContext(), style.key)) {
-                mStyles.add(style);
-            }
-        }
-        mApplied = selected(requireContext());
-        Style current = find(mApplied);
-        mStyle = current != null ? current.key : NONE.equals(mApplied) ? NONE : mStyles.get(0).key;
-        mGroup = current != null ? current.group : RR;
+        mAdapter = null;
+        mApplied = null;
+        mStyle = null;
+        refreshStyles();
 
         mStage = requireView().findViewById(R.id.charging_phone);
         mName = requireView().findViewById(R.id.charging_name);
@@ -232,7 +304,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         mApply.setOnClickListener(v -> {
             try {
                 apply();
-            } catch (SecurityException e) {
+            } catch (SecurityException | IllegalArgumentException e) {
                 android.util.Log.w("ChargingSettings", "Cannot save preferences", e);
             }
             if (mApply.isEnabled()) {
@@ -267,11 +339,20 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     public void onResume() {
         super.onResume();
         mEffectsState.setText(ChargingEffectsSettings.summary(requireContext()));
-        play();
+        IntentFilter filter = new IntentFilter(Intent.ACTION_OVERLAY_CHANGED);
+        filter.addDataScheme("package");
+        filter.addDataSchemeSpecificPart(SYSTEM_UI, android.os.PatternMatcher.PATTERN_LITERAL);
+        requireContext().registerReceiver(mOverlayReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        IntentFilter packages = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+        packages.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        packages.addDataScheme("package");
+        requireContext().registerReceiver(mOverlayReceiver, packages, Context.RECEIVER_NOT_EXPORTED);
+        refreshStyles();
     }
 
     @Override
     public void onPause() {
+        requireContext().unregisterReceiver(mOverlayReceiver);
         super.onPause();
         mGeneration++;
         mHandler.removeCallbacksAndMessages(null);
@@ -336,12 +417,12 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     private void update() {
         Style style = find(mStyle);
         boolean on = style != null;
-        mName.setText(on ? style.name : R.string.charging_off);
+        mName.setText(on ? style.title(requireContext()) : getString(R.string.charging_off));
         mSource.setText(on ? style.source : R.string.charging_off_source);
         for (int i = 0; i < mSpeedChips.size(); i++) {
             mUi.setStageChip(mSpeedChips.get(i), mSpeeds.get(i).speed == mSpeed);
         }
-        mTry.setEnabled(on);
+        mTry.setEnabled(on && (style.label == null || style.key.equals(mApplied)));
         mAdapter.notifyDataSetChanged();
         boolean pending = !Objects.equals(mStyle, mApplied);
         mApply.setEnabled(pending);
@@ -351,13 +432,16 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     private void apply() {
         boolean enabled = !NONE.equals(mStyle);
         if (enabled) {
-            boolean overlay = "moto".equals(mStyle) || "nothing".equals(mStyle);
+            Style style = find(mStyle);
+            if (style == null) return;
+            boolean overlay = style.pkg != null;
             ThemeUtils themes = new ThemeUtils(requireContext());
-            String target = "com.android.systemui";
-            String pkg = overlay ? OVERLAY_PREFIX + mStyle : target;
-            if (overlay || themes.isOverlayEnabled(OVERLAY_PREFIX + "moto")
-                    || themes.isOverlayEnabled(OVERLAY_PREFIX + "nothing")) {
-                themes.setOverlayEnabled(ThemeUtils.OVERLAY_CATEGORY_CHARGING_ANIMATION, pkg, target);
+            List<OverlayInfo> installed = overlays(requireContext());
+            if (overlay && installed.stream().noneMatch(i -> style.pkg.equals(i.packageName))) return;
+            if (overlay || installed.stream().anyMatch(OverlayInfo::isEnabled)) {
+                themes.setOverlayEnabled(ThemeUtils.OVERLAY_CATEGORY_CHARGING_ANIMATION,
+                        overlay ? style.pkg : SYSTEM_UI, SYSTEM_UI);
+                if (overlay && !themes.isOverlayEnabled(style.pkg)) return;
             }
             // Overlay selections use Lunaris' original wired path.
             if (!Settings.System.putStringForUser(requireContext().getContentResolver(), SETTING,
@@ -370,26 +454,38 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     }
 
     private void previewFullScreen() {
-        if (find(mStyle) == null) {
-            return;
-        }
+        Style style = find(mStyle);
+        if (style == null) return;
+        // An empty preview key asks SystemUI to render the currently enabled overlay.
+        if (style.label != null && !style.key.equals(selected(requireContext()))) return;
+        String key = style.label != null ? "" : style.key;
         Settings.System.putStringForUser(requireContext().getContentResolver(), PREVIEW,
-                mStyle + ":" + SystemClock.uptimeMillis(), UserHandle.USER_CURRENT);
+                key + ":" + SystemClock.uptimeMillis(), UserHandle.USER_CURRENT);
     }
 
     private void play() {
         if (!isResumed()) return;
         int generation = ++mGeneration;
-        mHandler.removeCallbacksAndMessages(null);
+        mHandler.removeCallbacks(mReplay);
         if (find(mStyle) == null) {
             mStage.setEffect(null);
             mStage.setStatus(getString(R.string.charging_off_source));
             return;
         }
         mStage.setStatus(null);
+        Style current = find(mStyle);
+        if (current.label != null) {
+            ImageView art = new ImageView(requireContext());
+            art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            bindIcon(art, current);
+            art.setScaleX(0.36f);
+            art.setScaleY(0.36f);
+            mStage.setEffect(art);
+            return;
+        }
         Runnable again = () -> {
             if (generation == mGeneration) {
-                mHandler.postDelayed(this::play, REPLAY_MS);
+                mHandler.postDelayed(mReplay, REPLAY_MS);
             }
         };
         int level = ChargingUi.batteryLevel(requireContext());
@@ -434,6 +530,29 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         }
     }
 
+    private void bindIcon(ImageView view, Style style) {
+        view.setTag(style);
+        if (style.label == null) {
+            view.setImageDrawable(new ChargingGlyph(style.key));
+            return;
+        }
+        Context context = view.getContext().getApplicationContext();
+        if (style.iconState != null) {
+            view.setImageDrawable(style.iconState.newDrawable());
+            return;
+        }
+        view.setImageDrawable(new ChargingGlyph("rr_lightning"));
+        mLoader.execute(() -> {
+            Drawable icon = style.loadIcon(context);
+            if (icon == null) return;
+            mHandler.post(() -> {
+                if (!isResumed() || view.getTag() != style) return;
+                style.iconState = icon.getConstantState();
+                view.setImageDrawable(icon);
+            });
+        });
+    }
+
     private List<Style> grid() {
         List<Style> list = new ArrayList<>();
         for (Style style : mStyles) {
@@ -449,12 +568,45 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         final String group;
         final int name;
         final int source;
+        final String pkg;
+        final String label;
+
+        Style(String pkg, String label) {
+            this.key = pkg;
+            this.pkg = pkg;
+            this.label = label;
+            group = MAKERS;
+            name = 0;
+            source = R.string.charging_source_store;
+        }
+
+        String title(Context context) {
+            return label != null ? label : context.getString(name);
+        }
+
+        private Drawable.ConstantState iconState;
+
+        Drawable loadIcon(Context context) {
+            PackageManager pm = context.getPackageManager();
+            try {
+                ApplicationInfo app = pm.getApplicationInfo(pkg, 0);
+                if (app.icon != 0) return app.loadIcon(pm);
+                Resources res = pm.getResourcesForApplication(app);
+                int id = res.getIdentifier("charging_circle_bolt", "drawable", pkg);
+                if (id != 0) return res.getDrawable(id, null);
+            } catch (PackageManager.NameNotFoundException | Resources.NotFoundException ignored) {
+                // The overlay may have been updated while the tile was bound.
+            }
+            return null;
+        }
 
         Style(String key, String group, int name, int source) {
             this.key = key;
             this.group = group;
             this.name = name;
             this.source = source;
+            pkg = "moto".equals(key) || "nothing".equals(key) ? OVERLAY_PREFIX + key : null;
+            label = null;
         }
     }
 
@@ -483,13 +635,13 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
             Style style = grid().get(position);
             boolean selected = style.key.equals(mStyle);
             MaterialCardView card = (MaterialCardView) holder.itemView;
-            holder.icon.setImageDrawable(new ChargingGlyph(style.key));
-            holder.name.setText(style.name);
+            bindIcon(holder.icon, style);
+            holder.name.setText(style.title(holder.itemView.getContext()));
             card.setStrokeColor(selected ? mUi.accent : Color.TRANSPARENT);
             card.setCardBackgroundColor(selected ? MaterialColors.getColor(card,
                     com.google.android.material.R.attr.colorSecondaryContainer) : mUi.controlFill);
             card.setSelected(selected);
-            card.setContentDescription(getString(style.name));
+            card.setContentDescription(holder.name.getText());
             card.setOnClickListener(v -> choose(style));
         }
 

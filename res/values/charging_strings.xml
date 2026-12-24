@@ -28,6 +28,7 @@
     <string name="charging_style_bliss_glow">Glow pulse</string>
     <string name="charging_style_bliss_battery">Battery fill</string>
 
+    <string name="charging_source_store">Theme Store</string>
     <string name="charging_source_rr">RR original</string>
     <string name="charging_source_android">Android</string>
     <string name="charging_source_oneplus">OnePlus-inspired ring</string>

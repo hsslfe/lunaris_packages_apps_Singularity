@@ -213,8 +213,9 @@ private class ArrowPicker(root: View, state: Bundle?) {
             }
         }
         more.choice(R.string.lba_color, indicator) {
-            chooseColor(R.string.lba_color, colors.first(), draft.indicatorColor) {
-                draft = draft.copy(indicatorColor = it)
+            chooseColor(R.string.lba_color, colors.first(), draft.indicatorColor,
+                monet = draft.monetIndicator) { color, monet ->
+                draft = draft.copy(indicatorColor = color, monetIndicator = monet)
             }
         }
         more.slider(R.string.lba_size, 80, 130, draft.size, { "$it%" }) {
@@ -252,8 +253,8 @@ private class ArrowPicker(root: View, state: Bundle?) {
         }
         outline.addView(stroke)
         stroke.choice(R.string.lba_paint, color) {
-            chooseColor(R.string.lba_paint, ctx.getString(R.string.lba_accent), draft.color) {
-                draft = draft.copy(color = it)
+            chooseColor(R.string.lba_paint, ctx.getString(R.string.lba_accent), draft.color) { selected, _ ->
+                draft = draft.copy(color = selected)
             }
         }
         stroke.slider(R.string.lba_width, 1, 8, draft.width, { "${it * .5f} dp" }) {
@@ -318,8 +319,8 @@ private class ArrowPicker(root: View, state: Bundle?) {
         tileDirection = fromLeft
         speedLabel.text = speeds[(draft.speed - 80) / 20]
         tint.text = colors[draft.tint.ordinal]
-        indicator.text = draft.indicatorColor?.let { "#%06X".format(it and 0xffffff) }
-            ?: colors.first()
+        indicator.text = if (draft.monetIndicator) colors[BackArrowTint.THEME.ordinal]
+            else draft.indicatorColor?.let { "#%06X".format(it and 0xffffff) } ?: colors.first()
         rim.text = rims[draft.rim.ordinal]
         color.text = draft.color?.let { "#%06X".format(it and 0xffffff) }
             ?: ctx.getString(R.string.lba_accent)
@@ -370,17 +371,30 @@ private class ArrowPicker(root: View, state: Bundle?) {
         addView(row, params())
     }
 
-    private fun chooseColor(name: Int, defaultLabel: String, current: Int?, update: (Int?) -> Unit) {
-        val choices = arrayOf(defaultLabel, ctx.getString(R.string.lba_custom))
-        select(name, choices, if (current == null) 0 else 1) { index ->
-            if (index == 0) {
-                update(null)
+    private fun chooseColor(
+        name: Int,
+        defaultLabel: String,
+        current: Int?,
+        monet: Boolean? = null,
+        update: (Int?, Boolean) -> Unit,
+    ) {
+        val custom = ctx.getString(R.string.lba_custom)
+        val choices = if (monet == null) arrayOf(defaultLabel, custom)
+            else arrayOf(defaultLabel, colors[BackArrowTint.THEME.ordinal], custom)
+        val selected = when {
+            monet == true -> 1
+            current != null -> choices.lastIndex
+            else -> 0
+        }
+        select(name, choices, selected) { index ->
+            if (index != choices.lastIndex) {
+                update(null, index == 1)
                 render()
             } else {
                 dialog = ColorPickerDialog(ctx, current ?: accent).apply {
                     setAlphaSliderVisible(false)
                     setOnColorChangedListener { chosen ->
-                        update(chosen or Color.BLACK)
+                        update(chosen or Color.BLACK, false)
                         render()
                     }
                     showWithTheme()

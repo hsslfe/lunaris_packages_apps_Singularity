@@ -78,7 +78,7 @@ private class ArrowPicker(root: View, state: Bundle?) {
     private val rims = res.getStringArray(R.array.lba_rims)
     private val enabled = Settings.Secure.getInt(resolver, Settings.Secure.BACK_GESTURE_ARROW, 1) != 0
     private val backgrounds = Settings.Secure.getInt(resolver,
-        Settings.Secure.SHOW_BACK_GESTURE_BACKGROUND, 1) != 0
+        Settings.Secure.BACK_GESTURE_STYLE, 1) != 0
     private val list = root.requireViewById<LinearLayout>(R.id.lba_list)
     private val applyButton = root.requireViewById<Button>(R.id.lba_apply)
     private val title = label(21, Color.WHITE)

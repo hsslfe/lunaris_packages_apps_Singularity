@@ -1958,6 +1958,10 @@
     <string name="lock_screen_notifications_bottom_anchored_summary">Position notifications near the bottom of the lock screen. Works with Compact and Full list.</string>
     <string name="lock_screen_notifications_anchor_position_title">Notification position</string>
     <string name="lock_screen_notifications_anchor_position_summary">Position of the bottom edge, measured from the top of the screen. Higher values move notifications lower.</string>
+    <string name="lock_screen_notifications_custom_top_title">Custom top position</string>
+    <string name="lock_screen_notifications_custom_top_summary">Move the default music player and notification layout down. Turns off bottom alignment.</string>
+    <string name="lock_screen_notifications_top_margin_title">Top margin</string>
+    <string name="lock_screen_notifications_top_margin_summary">Add space above the first item. Zero keeps the default position. The margin is limited by available space.</string>
     <string name="notifications_above_clock_title">Notifications above clock</string>
     <string name="notifications_above_clock_summary">Allow notifications to overlap custom or dynamic clocks. Bottom alignment still follows your chosen position.</string>
 

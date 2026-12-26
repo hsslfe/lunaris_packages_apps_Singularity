@@ -28,7 +28,10 @@ import java.util.List;
 public class LockScreenNotificationStyleController extends BasePreferenceController
         implements LifecycleEventObserver, Preference.OnPreferenceChangeListener {
 
+    private static final String CUSTOM_TOP = "lock_screen_notifications_custom_top";
+    private static final String TOP_MARGIN = "lock_screen_notifications_top_margin";
     private static final String[] OBSERVED_SETTINGS = {
+            CUSTOM_TOP,
             Settings.Secure.LOCK_SCREEN_SHOW_NOTIFICATIONS,
             Settings.Secure.LOCK_SCREEN_NOTIFICATION_MINIMALISM,
             Settings.Secure.LOCK_SCREEN_MOTO_COMPACT_NOTIFICATIONS,
@@ -42,6 +45,8 @@ public class LockScreenNotificationStyleController extends BasePreferenceControl
     private SwitchPreferenceCompat mMoto;
     private SwitchPreferenceCompat mStacked;
     private SwitchPreferenceCompat mBottomAligned;
+    private SwitchPreferenceCompat mCustomTop;
+    private Preference mTopMargin;
     private SwitchPreferenceCompat mAboveClock;
     private Preference mStyleHint;
     private Preference mPosition;
@@ -69,6 +74,8 @@ public class LockScreenNotificationStyleController extends BasePreferenceControl
     public void displayPreference(PreferenceScreen screen) {
         super.displayPreference(screen);
         mPreference = screen.findPreference(getPreferenceKey());
+        mCustomTop = screen.findPreference(CUSTOM_TOP);
+        mTopMargin = screen.findPreference(TOP_MARGIN);
         mMoto = screen.findPreference(Settings.Secure.LOCK_SCREEN_MOTO_COMPACT_NOTIFICATIONS);
         mStacked = screen.findPreference(Settings.Secure.LOCK_SCREEN_STACKED_NOTIFICATIONS);
         mBottomAligned = screen.findPreference(
@@ -77,7 +84,7 @@ public class LockScreenNotificationStyleController extends BasePreferenceControl
         mStyleHint = screen.findPreference("lock_screen_notification_style_hint");
         mPosition = screen.findPreference(Settings.System.LOCK_SCREEN_NOTIFICATIONS_ANCHOR_POSITION);
         for (SwitchPreferenceCompat preference : new SwitchPreferenceCompat[] {
-                mMoto, mStacked, mBottomAligned, mAboveClock }) {
+                mMoto, mStacked, mBottomAligned, mCustomTop, mAboveClock }) {
             preference.setOnPreferenceChangeListener(this);
         }
         updateState(mPreference);
@@ -96,6 +103,11 @@ public class LockScreenNotificationStyleController extends BasePreferenceControl
         updateSwitch(mMoto, showNotifications && compact);
         updateSwitch(mStacked, showNotifications && !compact);
         updateSwitch(mBottomAligned, showNotifications);
+        updateSwitch(mCustomTop, showNotifications);
+        final boolean customTop = !bottomAligned && getSecureInt(CUSTOM_TOP, 0) == 1;
+        mCustomTop.setChecked(customTop);
+        mTopMargin.setVisible(showNotifications && customTop);
+        mTopMargin.setEnabled(showNotifications && customTop);
         updateSwitch(mAboveClock, showNotifications);
         mPosition.setVisible(showNotifications && bottomAligned);
         mPosition.setEnabled(showNotifications && bottomAligned);
@@ -114,12 +126,20 @@ public class LockScreenNotificationStyleController extends BasePreferenceControl
             if (!isCompact()) return false;
         } else if (preference == mStacked) {
             if (isCompact()) return false;
-        } else if (preference != mBottomAligned && preference != mAboveClock) {
+        } else if (preference == mBottomAligned || preference == mCustomTop) {
+            // Keep each slider value when switching layouts.
+            final Preference other = preference == mCustomTop ? mBottomAligned : mCustomTop;
+            if ((Boolean) newValue && getSecureInt(other.getKey(), 0) != 0
+                    && !Settings.Secure.putIntForUser(mContentResolver, other.getKey(), 0,
+                            UserHandle.USER_CURRENT)) {
+                return false;
+            }
+        } else if (preference != mAboveClock) {
             return false;
         }
         final boolean saved = Settings.Secure.putIntForUser(mContentResolver,
                 preference.getKey(), (Boolean) newValue ? 1 : 0, UserHandle.USER_CURRENT);
-        if (saved) updateState(mPreference);
+        updateState(mPreference);
         return saved;
     }
 
@@ -143,10 +163,15 @@ public class LockScreenNotificationStyleController extends BasePreferenceControl
             keys.add(Settings.Secure.LOCK_SCREEN_MOTO_COMPACT_NOTIFICATIONS);
             keys.add(Settings.Secure.LOCK_SCREEN_STACKED_NOTIFICATIONS);
             keys.add(Settings.Secure.LOCK_SCREEN_NOTIFICATIONS_BOTTOM_ANCHORED);
+            keys.add(CUSTOM_TOP);
             keys.add(Settings.Secure.LOCK_SCREEN_NOTIFICATIONS_ABOVE_CLOCK);
         } else {
             keys.add(isCompact() ? Settings.Secure.LOCK_SCREEN_STACKED_NOTIFICATIONS
                     : Settings.Secure.LOCK_SCREEN_MOTO_COMPACT_NOTIFICATIONS);
+        }
+        if (!isAvailable() || getSecureInt(CUSTOM_TOP, 0) != 1
+                || getSecureInt(Settings.Secure.LOCK_SCREEN_NOTIFICATIONS_BOTTOM_ANCHORED, 0) == 1) {
+            keys.add(TOP_MARGIN);
         }
         if (!isAvailable() || getSecureInt(
                 Settings.Secure.LOCK_SCREEN_NOTIFICATIONS_BOTTOM_ANCHORED, 0) != 1) {

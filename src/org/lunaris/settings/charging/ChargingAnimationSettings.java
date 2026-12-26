@@ -536,8 +536,14 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         };
         int level = ChargingUi.batteryLevel(requireContext());
         if ("pixel".equals(mStyle)) {
-            mStage.setEffect(new ChargingRipplePreview(requireContext(), level));
-            mHandler.postDelayed(mReplay, 4200L);
+            // The production renderer starts its animators in the constructor.
+            // Wait for the phone to have a real viewport before starting its clock.
+            mStage.postOnAnimation(() -> {
+                if (generation != mGeneration || !isResumed()) return;
+                mStage.setEffect(com.android.systemui.charging.WirelessChargingLayout
+                        .createPreview(requireActivity(), level));
+                mHandler.postDelayed(mReplay, 4200L);
+            });
             return;
         }
         RrChargingView drawn = RrChargingStyles.drawn(requireContext(), mStyle);

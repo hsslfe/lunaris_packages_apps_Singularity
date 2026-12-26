@@ -441,6 +441,14 @@ class NowBarPreview(context: Context, attrs: AttributeSet) : FrameLayout(context
                 ink(if (i == 0) tint else Color.GRAY))
             2 -> c.drawRoundRect(pill.left + 9, pill.top - 5, pill.right - 9, pill.top + 13,
                 10f, 10f, ink(alpha(tint, .32f)))
+            3 -> {
+                val diameter = pill.height() + 12f
+                val arc = ink(0x6bffffff, 2f)
+                c.drawArc(pill.left - 6f, pill.top - 6f, pill.left - 6f + diameter,
+                    pill.bottom + 6f, 162f, 36f, false, arc)
+                c.drawArc(pill.right + 6f - diameter, pill.top - 6f, pill.right + 6f,
+                    pill.bottom + 6f, -18f, 36f, false, arc)
+            }
         }
         when (setting("shadow")) {
             1 -> glow(false, 12f, .65f, Color.BLACK, null)

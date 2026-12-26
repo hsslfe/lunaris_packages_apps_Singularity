@@ -130,6 +130,14 @@
             android:summary="%s"
             android:defaultValue="0" />
 
+
+    <org.lunaris.settings.preferences.SecureSettingListPreference
+        android:key="ax_qs_media_player_appearance"
+        android:title="@string/modular_media_surface"
+        android:entries="@array/modular_media_surfaces"
+        android:entryValues="@array/modular_media_values"
+        android:defaultValue="5" />
+
         <org.lunaris.settings.preferences.SecureSettingSwitchPreference
             android:key="ax_qs_media_motion_art"
             android:title="@string/modular_qs_media_motion_art"

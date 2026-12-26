@@ -7,7 +7,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingHorizontal="16dp"
-    android:paddingVertical="8dp">
+    android:paddingTop="8dp"
+    android:paddingBottom="12dp">
+
+    <FrameLayout
+        android:id="@+id/modular_preview_stage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp">
 
     <org.lunaris.settings.fragments.quicksettings.modular.ModularQsPreviewView
         android:id="@+id/modular_qs_preview_view"
@@ -15,4 +22,5 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:importantForAccessibility="yes" />
+    </FrameLayout>
 </FrameLayout>

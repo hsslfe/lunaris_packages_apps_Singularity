@@ -118,12 +118,12 @@ class ModularQsPreviewView @JvmOverloads constructor(
 
     init {
         contentDescription = context.getString(R.string.modular_qs_preview_description)
-        background = org.lunaris.settings.utils.PreviewBackdrop.forAnimation(context)
-        clipToOutline = true
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        (parent as? View)?.takeIf { it.id == R.id.modular_preview_stage }?.background =
+            org.lunaris.settings.utils.PreviewBackdrop.forAnimation(context)
         if (!observing) {
             observing = true
             val resolver = context.contentResolver

@@ -61,8 +61,30 @@ abstract class ModularQsPage(@param:XmlRes private val xml: Int) : SettingsPrefe
         super.onViewCreated(view, savedInstanceState)
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), view)
         listView.apply {
+            clipBounds = null
             clipToPadding = true
+            if (header != null) {
+                val originalTop = paddingTop
+                val list = this
+                val adjust = Runnable {
+                    if (!list.isAttachedToWindow) return@Runnable
+                    val stage = IntArray(2)
+                    val rows = IntArray(2)
+                    header.getLocationInWindow(stage)
+                    list.getLocationInWindow(rows)
+                    val inset = maxOf(originalTop, stage[1] + header.height - rows[1])
+                    if (list.paddingTop != inset) {
+                        list.setPadding(list.paddingLeft, inset, list.paddingRight, list.paddingBottom)
+                        list.invalidateOutline()
+                    }
+                }
+                header.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> list.post(adjust) }
+                list.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> list.post(adjust) }
+                post(adjust)
+            }
+            clipToOutline = false
             org.lunaris.settings.utils.PreviewPage.clip(this, 16, 28)
+            isNestedScrollingEnabled = true
             // Keep Android's spring stretch inside the clipped list viewport.
             overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         }
@@ -118,6 +140,10 @@ class ModularQsSearchIndexProvider(@XmlRes xml: Int) : BaseSearchIndexProvider(x
 
 @SearchIndexable
 class ModularQsSettings : ModularQsPage(R.xml.modular_qs_settings) {
+    override fun updateState() {
+        enabled("modular_qs_animation_target", Keys.secureInt(resolver, "modular_qs_tile_animation", 9) != 0)
+    }
+
     companion object {
         @JvmField
         val SEARCH_INDEX_DATA_PROVIDER = ModularQsSearchIndexProvider(R.xml.modular_qs_settings)
@@ -128,6 +154,10 @@ class ModularQsSettings : ModularQsPage(R.xml.modular_qs_settings) {
 class ModularQsAppearanceSettings : ModularQsPage(R.xml.modular_qs_appearance) {
 
     override fun onBeforeInflate() {
+        if (Keys.secureOptionalInt(resolver, "ax_qs_media_player_appearance") == null &&
+            Keys.secureBool(resolver, "ax_qs_media_artwork_gradient", false)) {
+            Keys.putSecureInt(resolver, "ax_qs_media_player_appearance", 2)
+        }
         for (key in arrayOf(Keys.TILE_STROKE_STYLE, Keys.SLIDER_STROKE_STYLE)) {
             val unset =
                 Settings.Secure.getStringForUser(resolver, key, UserHandle.USER_CURRENT) == null

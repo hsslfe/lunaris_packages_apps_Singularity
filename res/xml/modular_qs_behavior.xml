@@ -69,6 +69,28 @@
             android:summary="%s"
             android:defaultValue="0" />
 
+        <org.lunaris.settings.preferences.SecureSettingSeekBarPreference
+            android:key="lunaris_qs_split_page_indicator_offset"
+            android:title="@string/modular_indicator_x"
+            android:dependency="lunaris_qs_split_pages"
+            settings:min="-20"
+            android:max="32"
+            android:defaultValue="0"
+            settings:units="dp"
+            settings:showSign="true"
+            settings:continuousUpdates="true" />
+
+        <org.lunaris.settings.preferences.SecureSettingSeekBarPreference
+            android:key="lunaris_qs_split_page_indicator_vertical_offset"
+            android:title="@string/modular_indicator_y"
+            android:dependency="lunaris_qs_split_pages"
+            settings:min="-64"
+            android:max="64"
+            android:defaultValue="0"
+            settings:units="dp"
+            settings:showSign="true"
+            settings:continuousUpdates="true" />
+
         <org.lunaris.settings.preferences.SecureSettingSwitchPreference
             android:key="lunaris_qs_panel_swipe_enabled"
             android:title="@string/modular_qs_panel_swipe"

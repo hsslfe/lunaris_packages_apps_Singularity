@@ -460,10 +460,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         updateRippleOptions();
         Style style = find(mStyle);
         boolean on = style != null;
-        requireView().findViewById(R.id.charging_chips).setVisibility(
-                on && (RR.equals(style.group) || "oneui".equals(mStyle)
-                        || "hyperos".equals(mStyle) || "originos".equals(mStyle)
-                        || "supercharge".equals(mStyle)) ? View.VISIBLE : View.GONE);
+        requireView().findViewById(R.id.charging_chips).setVisibility(View.VISIBLE);
         mName.setText(on ? style.title(requireContext()) : getString(R.string.charging_off));
         mSource.setText(on ? style.source : R.string.charging_off_source);
         for (int i = 0; i < mSpeedChips.size(); i++) {
@@ -538,6 +535,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         int level = ChargingUi.batteryLevel(requireContext());
         if ("pixel".equals(mStyle)) {
             mStage.setEffect(new ChargingRipplePreview(requireContext(), level));
+            mHandler.postDelayed(mReplay, 4200L);
             return;
         }
         RrChargingView drawn = RrChargingStyles.drawn(requireContext(), mStyle);

@@ -126,7 +126,7 @@
             android:key="ax_dynamic_bar_keyguard_coloros_dim"
             android:title="@string/lockscreen_coloros_reveal_dim_title"
             android:summary="@string/lockscreen_coloros_reveal_dim_summary"
-            android:defaultValue="true" />
+            android:defaultValue="false" />
 
         <org.lunaris.settings.preferences.SecureSettingSeekBarPreference
             android:key="ax_dynamic_bar_keyguard_coloros_dim_amount"

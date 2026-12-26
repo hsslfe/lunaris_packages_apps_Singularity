@@ -140,30 +140,6 @@
                             android:text="@string/charging_try"
                             android:textSize="13sp" />
                     </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/charging_ripple_options"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="12dp"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-                    <Button
-                        android:id="@+id/charging_ripple_shape"
-                        style="?android:attr/borderlessButtonStyle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="start|center_vertical"
-                        android:minHeight="52dp"
-                        android:textAllCaps="false" />
-                    <com.android.settingslib.widget.SwitchThumbIconSwitch
-                        android:id="@+id/charging_dynamic_color"
-                        style="@style/SettingslibSwitchStyle.Expressive"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="52dp"
-                        android:saveEnabled="false"
-                        android:text="@string/wireless_charging_dynamic_color_title" />
-                </LinearLayout>
                     <com.google.android.material.button.MaterialButtonToggleGroup
                         android:id="@+id/charging_tabs"
                         android:layout_width="match_parent"
@@ -203,6 +179,33 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:overScrollMode="never" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/charging_ripple_options"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="8dp"
+                    android:background="@drawable/animation_preference_card"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <Button
+                        android:id="@+id/charging_ripple_shape"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="start|center_vertical"
+                        android:minHeight="52dp"
+                        android:textAllCaps="false" />
+                    <com.android.settingslib.widget.SwitchThumbIconSwitch
+                        android:id="@+id/charging_dynamic_color"
+                        style="@style/SettingslibSwitchStyle.Expressive"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="52dp"
+                        android:saveEnabled="false"
+                        android:text="@string/wireless_charging_dynamic_color_title" />
                 </LinearLayout>
                 <com.google.android.material.card.MaterialCardView
                     android:theme="@style/Theme.Material3.DynamicColors.DayNight"

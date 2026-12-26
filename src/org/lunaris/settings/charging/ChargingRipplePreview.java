@@ -26,6 +26,9 @@ final class ChargingRipplePreview extends SurfaceView
     ChargingRipplePreview(Context context, int level) {
         super(context);
         mLevel = level;
+        // Keep the translucent remote effect above the phone wallpaper.
+        setZOrderOnTop(true);
+        setCornerRadius(26f * context.getResources().getDisplayMetrics().density);
         getHolder().setFormat(android.graphics.PixelFormat.TRANSLUCENT);
         getHolder().addCallback(this);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);

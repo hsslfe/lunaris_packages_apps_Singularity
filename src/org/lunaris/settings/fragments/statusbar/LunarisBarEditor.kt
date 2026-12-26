@@ -102,6 +102,9 @@ internal class LunarisBarEditor(val context: Context) {
         get() = alternative(LunarisBarSettings.ALTERNATIVE_MEDIA) && !isMorph
 
     fun available(option: LunarisBarOption): Boolean {
+        if (option.key == "activity_stack_layers" || option.key == "activity_stack_glow") {
+            return config.integer("more_activities_style", if (config.isCompanionEnabled) 0 else 1, 0, 4) in 2..3
+        }
         val key = option.key
         if (
             key == "status_bar_dynamic_island_hide_notification_content_on_lockscreen" &&

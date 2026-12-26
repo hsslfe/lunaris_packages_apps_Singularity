@@ -197,6 +197,9 @@ internal val lunarisBarAppearanceOptions =
                 "activity_twin_side_curves",
             ),
         ),
+        LunarisBarOption("activity_stack_layers", "choice", default = 1, min = 1,
+            choices = listOf("one_layer", "two_layers", "three_layers"), values = listOf(1, 2, 3)),
+        LunarisBarOption("activity_stack_glow"),
         LunarisBarOption("always_visible"),
     )
 

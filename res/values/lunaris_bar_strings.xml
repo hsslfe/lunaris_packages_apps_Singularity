@@ -583,4 +583,9 @@
     <string name="lunaris_bar_fx_outer_glow_disable_music">Disable on expanded music panel</string>
     <string name="lunaris_bar_fx_inner_glow_heading">Inner glow</string>
     <string name="lunaris_bar_fx_outer_glow_heading">Outer glow</string>
+    <string name="lunaris_bar_activity_stack_layers">Stack layers</string>
+    <string name="lunaris_bar_one_layer">1 layer</string>
+    <string name="lunaris_bar_two_layers">2 layers</string>
+    <string name="lunaris_bar_three_layers">3 layers</string>
+    <string name="lunaris_bar_activity_stack_glow">Surface glow</string>
 </resources>

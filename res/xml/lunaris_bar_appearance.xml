@@ -69,6 +69,16 @@
             android:title="@string/lunaris_bar_more_activities_style"
             android:persistent="false" />
 
+        <ListPreference
+            android:key="activity_stack_layers"
+            android:title="@string/lunaris_bar_activity_stack_layers"
+            android:persistent="false" />
+
+        <SwitchPreferenceCompat
+            android:key="activity_stack_glow"
+            android:title="@string/lunaris_bar_activity_stack_glow"
+            android:persistent="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

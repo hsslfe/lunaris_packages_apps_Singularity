@@ -60,33 +60,14 @@ abstract class ModularQsPage(@param:XmlRes private val xml: Int) : SettingsPrefe
         }
         super.onViewCreated(view, savedInstanceState)
         org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), view)
+        val viewport = view.requireViewById<android.view.ViewGroup>(android.R.id.list_container)
+        viewport.clipChildren = true
+        viewport.clipToPadding = true
+        org.lunaris.settings.utils.PreviewPage.clip(viewport)
         listView.apply {
             clipBounds = null
-            clipToPadding = true
-            if (header != null) {
-                val originalTop = paddingTop
-                val list = this
-                val adjust = Runnable {
-                    if (!list.isAttachedToWindow) return@Runnable
-                    val stage = IntArray(2)
-                    val rows = IntArray(2)
-                    header.getLocationInWindow(stage)
-                    list.getLocationInWindow(rows)
-                    val inset = maxOf(originalTop, stage[1] + header.height - rows[1])
-                    if (list.paddingTop != inset) {
-                        list.setPadding(list.paddingLeft, inset, list.paddingRight, list.paddingBottom)
-                        list.invalidateOutline()
-                    }
-                }
-                header.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> list.post(adjust) }
-                list.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> list.post(adjust) }
-                post(adjust)
-            }
-            clipToOutline = false
-            org.lunaris.settings.utils.PreviewPage.clip(this, 16, 28)
-            isNestedScrollingEnabled = true
-            // Keep Android's spring stretch inside the clipped list viewport.
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            isNestedScrollingEnabled = false
+            overScrollMode = View.OVER_SCROLL_ALWAYS
         }
     }
 
@@ -140,10 +121,6 @@ class ModularQsSearchIndexProvider(@XmlRes xml: Int) : BaseSearchIndexProvider(x
 
 @SearchIndexable
 class ModularQsSettings : ModularQsPage(R.xml.modular_qs_settings) {
-    override fun updateState() {
-        enabled("modular_qs_animation_target", Keys.secureInt(resolver, "modular_qs_tile_animation", 9) != 0)
-    }
-
     companion object {
         @JvmField
         val SEARCH_INDEX_DATA_PROVIDER = ModularQsSearchIndexProvider(R.xml.modular_qs_settings)
@@ -319,6 +296,7 @@ class ModularQsRimSettings : ModularQsPage(R.xml.modular_qs_rim) {
             isEnabled = !cos
             summary = if (cos) getString(R.string.modular_qs_cos_override_summary) else null
         }
+        enabled(RimOption.SURFACE_RADIUS.key, !shown)
         visible(RimOption.NOTIFICATIONS.key, shown)
         visible(SHAPE_CATEGORY, shown)
         visible(LIGHT_CATEGORY, shown)

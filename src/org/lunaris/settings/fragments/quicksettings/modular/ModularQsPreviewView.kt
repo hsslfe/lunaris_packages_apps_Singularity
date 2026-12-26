@@ -397,8 +397,8 @@ class ModularQsPreviewView @JvmOverloads constructor(
     }
 
     private fun tileRadius(s: State, height: Float, rows: Int, active: Boolean): Float {
-        if (s.rim.enabled && !s.cos && s.rim[RimOption.RADIUS] >= 0) {
-            return min(dp(s.rim[RimOption.RADIUS]), height / 2f)
+        if (!s.cos && s.rim.surfaceRadius >= 0) {
+            return min(dp(s.rim.surfaceRadius), height / 2f)
         }
         val pill = rows == 1 && when (s.tileStyle) {
             Keys.TILE_STYLE_ROUNDED -> false
@@ -502,8 +502,8 @@ class ModularQsPreviewView @JvmOverloads constructor(
         val style = s.sliderStyle
         val pill = style == Keys.SLIDER_STYLE_EXPRESSIVE || style == Keys.SLIDER_STYLE_CLASSIC ||
             style == Keys.SLIDER_STYLE_PILL_FLAT
-        val radius = if (s.rim.enabled && !s.cos && s.rim[RimOption.RADIUS] >= 0) {
-            min(dp(s.rim[RimOption.RADIUS]), height / 2f)
+        val radius = if (!s.cos && s.rim.surfaceRadius >= 0) {
+            min(dp(s.rim.surfaceRadius), height / 2f)
         } else if (pill) {
             height / 2f
         } else {

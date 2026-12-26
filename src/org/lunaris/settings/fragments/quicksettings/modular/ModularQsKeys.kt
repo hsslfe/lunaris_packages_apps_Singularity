@@ -189,6 +189,7 @@ enum class RimOption(
     CORNER_TAPER("corner_taper_tenths", 68, 1..100),
     INSET("inset_tenths", 0, 0..240),
     RADIUS("radius", -1, -1..64),
+    SURFACE_RADIUS("surface_radius", -1, -1..64),
     INTENSITY("intensity", 75, 0..100),
     DIRECTION("direction", 0, 0..360),
     SPREAD("spread", 360, 1..360),
@@ -210,6 +211,9 @@ enum class RimOption(
 data class RimValues(private val values: Map<RimOption, Int> = emptyMap()) {
     operator fun get(option: RimOption): Int =
         (values[option] ?: option.default).coerceIn(option.range)
+
+    val surfaceRadius: Int
+        get() = this[if (enabled) RimOption.RADIUS else RimOption.SURFACE_RADIUS]
 
     val enabled: Boolean
         get() = this[RimOption.ENABLED] != 0

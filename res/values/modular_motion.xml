@@ -1,7 +1,4 @@
 <resources>
-    <string name="modular_animation_target">Animate</string>
-    <string-array name="modular_targets"><item>Icon only</item><item>Entire tile</item></string-array>
-    <string-array name="modular_target_values" translatable="false"><item>0</item><item>1</item></string-array>
     <string name="modular_media_surface">Media player appearance</string>
     <string-array name="modular_media_surfaces">
         <item>Default</item><item>Album image</item><item>Blurred album image</item>

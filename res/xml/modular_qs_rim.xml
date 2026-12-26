@@ -27,6 +27,16 @@
         android:summary="@string/modular_qs_rim_notifications_summary"
         android:defaultValue="false" />
 
+    <org.lunaris.settings.preferences.SecureSettingSeekBarPreference
+        android:key="ax_qs_tile_rim_surface_radius"
+        android:title="@string/modular_qs_rim_surface_radius"
+        settings:min="-1"
+        android:max="64"
+        android:defaultValue="-1"
+        settings:units="dp"
+        settings:defaultValueText="@string/modular_qs_rim_match_surface"
+        settings:continuousUpdates="true" />
+
     <PreferenceCategory
         android:key="modular_qs_rim_shape_category"
         android:title="@string/modular_qs_rim_shape_category">

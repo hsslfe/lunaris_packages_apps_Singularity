@@ -277,4 +277,5 @@
     <string name="modular_clear_pill">Rounded clear button</string>
     <string name="modular_clear_pill_summary">Use a wide pill at the bottom of the notification panel</string>
     <string name="modular_clear_preview">Try clear animation</string>
+    <string name="modular_qs_rim_surface_radius">Universal corner radius</string>
 </resources>

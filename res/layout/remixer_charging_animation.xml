@@ -73,6 +73,9 @@
                     android:background="@drawable/animation_preference_card"
                     android:clipToOutline="true">
                     <com.android.settingslib.widget.SwitchThumbIconSwitch
+                        app:showText="false"
+                        android:textOn=""
+                        android:textOff=""
                         style="@style/SettingslibSwitchStyle.Expressive"
                         android:clickable="true"
                         android:focusable="true"
@@ -199,6 +202,9 @@
                         android:minHeight="52dp"
                         android:textAllCaps="false" />
                     <com.android.settingslib.widget.SwitchThumbIconSwitch
+                        app:showText="false"
+                        android:textOn=""
+                        android:textOff=""
                         android:id="@+id/charging_dynamic_color"
                         style="@style/SettingslibSwitchStyle.Expressive"
                         android:layout_width="match_parent"

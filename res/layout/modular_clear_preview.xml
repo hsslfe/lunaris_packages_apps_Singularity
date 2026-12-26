@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<org.lunaris.settings.fragments.quicksettings.modular.ClearButtonPreview
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/modular_clear_demo"
+    android:layout_width="96dp"
+    android:layout_height="48dp"
+    android:contentDescription="@string/modular_clear_preview" />

@@ -84,6 +84,18 @@
             android:defaultValue="1" />
 
         <org.lunaris.settings.preferences.SecureSettingSwitchPreference
+            android:key="lunaris_modular_clear_pill"
+            android:title="@string/modular_clear_pill"
+            android:summary="@string/modular_clear_pill_summary"
+            android:defaultValue="false" />
+
+        <Preference
+            android:key="lunaris_modular_clear_preview"
+            android:title="@string/modular_clear_preview"
+            android:widgetLayout="@layout/modular_clear_preview"
+            android:persistent="false" />
+
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
             android:key="ax_qs_quick_panel_on_left"
             android:title="@string/modular_qs_left"
             android:summary="@string/modular_qs_left_summary"

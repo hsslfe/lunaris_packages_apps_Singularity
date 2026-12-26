@@ -98,7 +98,6 @@ class ModularQsPreviewView @JvmOverloads constructor(
     private var observing = false
     private var state: State? = null
     private val painters = List(PAINTER_COUNT) { ModularQsRimPainter() }
-    private var backdrop: Shader? = null
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -119,6 +118,8 @@ class ModularQsPreviewView @JvmOverloads constructor(
 
     init {
         contentDescription = context.getString(R.string.modular_qs_preview_description)
+        background = org.lunaris.settings.utils.PreviewBackdrop.forAnimation(context)
+        clipToOutline = true
     }
 
     override fun onAttachedToWindow() {
@@ -238,11 +239,6 @@ class ModularQsPreviewView @JvmOverloads constructor(
             ),
         )
         painters.forEach { it.update(rim) }
-        if (state?.palette?.backdropStart != palette.backdropStart ||
-            state?.palette?.backdropEnd != palette.backdropEnd
-        ) {
-            backdrop = null
-        }
         val heightChanged = state?.let {
             it.compact != next.compact || it.topPadding != next.topPadding ||
                 it.headerOffset != next.headerOffset || it.gap != next.gap ||
@@ -305,11 +301,6 @@ class ModularQsPreviewView @JvmOverloads constructor(
         }
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        backdrop = null
-    }
-
     override fun onDraw(canvas: Canvas) {
         val s = state ?: return
         val p = s.palette
@@ -322,12 +313,6 @@ class ModularQsPreviewView @JvmOverloads constructor(
         path.addRoundRect(rect, corner, corner, Path.Direction.CW)
         val save = canvas.save()
         canvas.clipPath(path)
-        fillPaint.shader = backdrop ?: LinearGradient(0f, 0f, w, h, p.backdropStart,
-            p.backdropEnd, Shader.TileMode.CLAMP).also { backdrop = it }
-        canvas.drawRect(rect, fillPaint)
-        fillPaint.shader = null
-        fillPaint.color = if (p.dark) 0x8C000000.toInt() else 0x66FFFFFF
-        canvas.drawRect(rect, fillPaint)
 
         drawHeader(canvas, s)
 

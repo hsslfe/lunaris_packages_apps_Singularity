@@ -54,11 +54,18 @@ abstract class ModularQsPage(@param:XmlRes private val xml: Int) : SettingsPrefe
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        pinPreview(PREVIEW_KEY, R.layout.modular_qs_preview)
-            ?.findViewById<ModularQsPreviewView>(R.id.modular_qs_preview_view)
-            ?.maxHeight =
-            (resources.displayMetrics.heightPixels * PINNED_PREVIEW_HEIGHT_FRACTION).toInt()
+        val header = pinPreview(PREVIEW_KEY, R.layout.modular_qs_preview)
+        header?.findViewById<ModularQsPreviewView>(R.id.modular_qs_preview_view)?.apply {
+            maxHeight = (resources.displayMetrics.heightPixels * PINNED_PREVIEW_HEIGHT_FRACTION).toInt()
+        }
         super.onViewCreated(view, savedInstanceState)
+        org.lunaris.settings.utils.PreviewPage.attach(requireActivity(), view)
+        listView.apply {
+            clipToPadding = true
+            org.lunaris.settings.utils.PreviewPage.clip(this, 16, 28)
+            // Keep Android's spring stretch inside the clipped list viewport.
+            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+        }
     }
 
     override fun onResume() {
@@ -323,6 +330,14 @@ class ModularQsSpacingSettings : ModularQsPage(R.xml.modular_qs_spacing) {
 class ModularQsBehaviorSettings : ModularQsPage(R.xml.modular_qs_behavior) {
 
     override fun onPreferencesCreated() {
+        findPreference<Preference>("lunaris_modular_clear_pill")?.setOnPreferenceChangeListener { _, value ->
+            view?.findViewById<ClearButtonPreview>(R.id.modular_clear_demo)?.pill = value as Boolean
+            true
+        }
+        findPreference<Preference>("lunaris_modular_clear_preview")?.setOnPreferenceClickListener {
+            view?.findViewById<ClearButtonPreview>(R.id.modular_clear_demo)?.performClick()
+            true
+        }
         findPreference<Preference>(Keys.SPLIT_QS_PAGES)?.setOnPreferenceChangeListener { _, value ->
             if (value as Boolean) {
                 Keys.putSecureInt(resolver, Keys.SIDE_PADDING, Keys.MAX_SIDE_PADDING)
@@ -343,6 +358,8 @@ class ModularQsBehaviorSettings : ModularQsPage(R.xml.modular_qs_behavior) {
         enabled(Keys.PANEL_SWIPE_ENABLED, separate)
         enabled(Keys.SHOW_NOTIFICATION_MEDIA, separate)
         enabled(Keys.QUICK_PANEL_ON_LEFT, separate)
+        enabled("lunaris_modular_clear_pill", separate)
+        enabled("lunaris_modular_clear_preview", separate)
     }
 
     companion object {

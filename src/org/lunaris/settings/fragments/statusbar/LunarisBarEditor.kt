@@ -103,7 +103,8 @@ internal class LunarisBarEditor(val context: Context) {
 
     fun available(option: LunarisBarOption): Boolean {
         if (option.key == "activity_stack_layers" || option.key == "activity_stack_glow") {
-            return config.integer("more_activities_style", if (config.isCompanionEnabled) 0 else 1, 0, 4) in 2..3
+            val style = config.integer("more_activities_style", if (config.isCompanionEnabled) 0 else 1, 0, 4)
+            return style in 2..3 || (style == 4 && option.key == "activity_stack_glow")
         }
         val key = option.key
         if (

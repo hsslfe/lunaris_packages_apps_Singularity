@@ -55,6 +55,9 @@ internal class LunarisBarEditor(val context: Context) {
                 !config.isStackedCompact
 
     fun read(option: LunarisBarOption): Int {
+        if (option.key == "more_activities_style") {
+            return config.integer(option.key, if (config.isCompanionEnabled) 0 else 1, 0, 4)
+        }
         if (option.key == "animation_style") {
             val style = config.animationStyle
             val original =

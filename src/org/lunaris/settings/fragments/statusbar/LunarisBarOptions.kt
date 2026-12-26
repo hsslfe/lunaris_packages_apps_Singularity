@@ -186,7 +186,17 @@ internal val lunarisBarAppearanceOptions =
             "choice",
             choices = listOf("filled", "one_dp", "two_dp", "three_dp"),
         ),
-        LunarisBarOption("companion", default = 1),
+        LunarisBarOption(
+            "more_activities_style",
+            "choice",
+            choices = listOf(
+                "activity_peek",
+                "activity_dot",
+                "activity_side_stack",
+                "activity_bottom_stack",
+                "activity_twin_side_curves",
+            ),
+        ),
         LunarisBarOption("always_visible"),
     )
 

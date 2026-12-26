@@ -85,7 +85,12 @@
     <string name="lunaris_bar_collapsed_opacity">Resting capsule opacity</string>
     <string name="lunaris_bar_colors">Colors</string>
     <string name="lunaris_bar_columns">Columns</string>
-    <string name="lunaris_bar_companion">Show peek chip</string>
+    <string name="lunaris_bar_more_activities_style">More activities style</string>
+    <string name="lunaris_bar_activity_peek">Peek</string>
+    <string name="lunaris_bar_activity_dot">Dot</string>
+    <string name="lunaris_bar_activity_side_stack">Side stack</string>
+    <string name="lunaris_bar_activity_bottom_stack">Bottom stack</string>
+    <string name="lunaris_bar_activity_twin_side_curves">Twin side curves</string>
     <string name="lunaris_bar_contact">Contact</string>
     <string name="lunaris_bar_content_width">Fit the content</string>
     <string name="lunaris_bar_cookie">Cookie</string>

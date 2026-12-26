@@ -64,9 +64,9 @@
             android:max="140"
             settings:interval="1" />
 
-        <SwitchPreferenceCompat
-            android:key="companion"
-            android:title="@string/lunaris_bar_companion"
+        <ListPreference
+            android:key="more_activities_style"
+            android:title="@string/lunaris_bar_more_activities_style"
             android:persistent="false" />
 
     </PreferenceCategory>

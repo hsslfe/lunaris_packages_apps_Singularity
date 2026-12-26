@@ -248,6 +248,20 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         refreshStyles();
 
         mStage = requireView().findViewById(R.id.charging_phone);
+        root.findViewById(R.id.charging_ripple_shape).setOnClickListener(v -> {
+            String[] shapes = getResources().getStringArray(R.array.ripple_shape_entries);
+            new android.app.AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.ripple_shape_title)
+                    .setSingleChoiceItems(shapes, rippleShape(), (dialog, index) -> {
+                        dialog.dismiss();
+                        if (!isResumed() || !"pixel".equals(mStyle)) return;
+                        Settings.System.putIntForUser(requireContext().getContentResolver(),
+                                Settings.System.WIRELESS_CHARGING_RIPPLE_SHAPE, index,
+                                UserHandle.USER_CURRENT);
+                        update();
+                        play();
+                    }).show();
+        });
         mName = requireView().findViewById(R.id.charging_name);
         mSource = requireView().findViewById(R.id.charging_source);
         stepButton(R.id.charging_prev, -1);
@@ -414,9 +428,42 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         return mSpeeds.get(0);
     }
 
+    private int rippleShape() {
+        int value = Settings.System.getIntForUser(requireContext().getContentResolver(),
+                Settings.System.WIRELESS_CHARGING_RIPPLE_SHAPE, 4, UserHandle.USER_CURRENT);
+        return value >= 0 && value <= 4 ? value : 4;
+    }
+
+    private void updateRippleOptions() {
+        boolean pixel = "pixel".equals(mStyle);
+        requireView().findViewById(R.id.charging_ripple_options)
+                .setVisibility(pixel ? View.VISIBLE : View.GONE);
+        if (!pixel) return;
+        int shape = rippleShape();
+        TextView selector = requireView().findViewById(R.id.charging_ripple_shape);
+        selector.setText(getString(R.string.ripple_shape_title) + "  ·  "
+                + getResources().getStringArray(R.array.ripple_shape_entries)[shape]);
+        android.widget.CompoundButton color = requireView().findViewById(R.id.charging_dynamic_color);
+        color.setVisibility(shape < 3 ? View.VISIBLE : View.GONE);
+        color.setOnCheckedChangeListener(null);
+        color.setChecked(Settings.System.getIntForUser(requireContext().getContentResolver(),
+                Settings.System.WIRELESS_CHARGING_DYNAMIC_COLOR, 1, UserHandle.USER_CURRENT) != 0);
+        color.setOnCheckedChangeListener((button, checked) -> {
+            Settings.System.putIntForUser(requireContext().getContentResolver(),
+                    Settings.System.WIRELESS_CHARGING_DYNAMIC_COLOR, checked ? 1 : 0,
+                    UserHandle.USER_CURRENT);
+            play();
+        });
+    }
+
     private void update() {
+        updateRippleOptions();
         Style style = find(mStyle);
         boolean on = style != null;
+        requireView().findViewById(R.id.charging_chips).setVisibility(
+                on && (RR.equals(style.group) || "oneui".equals(mStyle)
+                        || "hyperos".equals(mStyle) || "originos".equals(mStyle)
+                        || "supercharge".equals(mStyle)) ? View.VISIBLE : View.GONE);
         mName.setText(on ? style.title(requireContext()) : getString(R.string.charging_off));
         mSource.setText(on ? style.source : R.string.charging_off_source);
         for (int i = 0; i < mSpeedChips.size(); i++) {
@@ -489,6 +536,10 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
             }
         };
         int level = ChargingUi.batteryLevel(requireContext());
+        if ("pixel".equals(mStyle)) {
+            mStage.setEffect(new ChargingRipplePreview(requireContext(), level));
+            return;
+        }
         RrChargingView drawn = RrChargingStyles.drawn(requireContext(), mStyle);
         if (drawn != null) {
             drawn.setLevel(level);
@@ -513,9 +564,6 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
                 mHandler.post(bliss::startAnimation);
                 break;
             }
-            case "pixel":
-                mStage.setEffect(new ChargingSketchView(requireContext(), ChargingSketchView.PIXEL, level, mLoader));
-                break;
             case "oneplus":
                 mStage.setEffect(new ChargingSketchView(requireContext(), ChargingSketchView.ONEPLUS, level, mLoader));
                 break;

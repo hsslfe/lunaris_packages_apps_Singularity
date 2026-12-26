@@ -193,25 +193,59 @@
                     android:background="@drawable/animation_preference_card"
                     android:orientation="vertical"
                     android:visibility="gone">
-                    <Button
+                    <LinearLayout
                         android:id="@+id/charging_ripple_shape"
-                        style="?android:attr/borderlessButtonStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="start|center_vertical"
-                        android:minHeight="52dp"
-                        android:textAllCaps="false" />
-                    <com.android.settingslib.widget.SwitchThumbIconSwitch
-                        app:showText="false"
-                        android:textOn=""
-                        android:textOff=""
-                        android:id="@+id/charging_dynamic_color"
-                        style="@style/SettingslibSwitchStyle.Expressive"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="64dp"
+                        android:orientation="vertical"
+                        android:paddingVertical="8dp">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/charging_ripple_effect_title"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="18sp" />
+                        <TextView
+                            android:id="@+id/charging_ripple_shape_value"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/charging_dynamic_color_row"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="52dp"
-                        android:saveEnabled="false"
-                        android:text="@string/wireless_charging_dynamic_color_title" />
+                        android:background="?android:attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="56dp"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@id/charging_dynamic_color"
+                            android:paddingEnd="12dp"
+                            android:text="@string/wireless_charging_dynamic_color_title"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="18sp" />
+                        <com.android.settingslib.widget.SwitchThumbIconSwitch
+                            android:id="@+id/charging_dynamic_color"
+                            style="@style/SettingslibSwitchStyle.Expressive"
+                            android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:textOn=""
+                            android:textOff=""
+                            app:showText="false"
+                            android:saveEnabled="false" />
+                    </LinearLayout>
                 </LinearLayout>
                 <com.google.android.material.card.MaterialCardView
                     android:theme="@style/Theme.Material3.DynamicColors.DayNight"

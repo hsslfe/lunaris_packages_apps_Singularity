@@ -22,6 +22,7 @@ final class ChargingRipplePreview extends SurfaceView
     private final int mLevel;
     private boolean mBound;
     private int mGeneration;
+    private final Runnable mTimeout = this::hideSurface;
 
     ChargingRipplePreview(Context context, int level) {
         super(context);
@@ -36,6 +37,7 @@ final class ChargingRipplePreview extends SurfaceView
 
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
+        postDelayed(mTimeout, 2500);
         Intent intent = new Intent().setClassName("com.android.systemui",
                 "com.android.systemui.charging.ChargingPreviewService");
         try {
@@ -43,6 +45,12 @@ final class ChargingRipplePreview extends SurfaceView
         } catch (SecurityException e) {
             android.util.Log.w("ChargingPreview", "SystemUI preview unavailable", e);
         }
+        if (!mBound) post(mTimeout);
+    }
+
+    private void hideSurface() {
+        // Keep the local wallpaper, clock and lock screen controls visible.
+        setVisibility(GONE);
     }
 
     @Override
@@ -52,13 +60,24 @@ final class ChargingRipplePreview extends SurfaceView
         Message request = Message.obtain();
         request.arg1 = getDisplay().getDisplayId();
         request.arg2 = mLevel;
+        request.getData().putInt("width", getWidth());
+        request.getData().putInt("height", getHeight());
+        request.getData().putBoolean("waitForAttach", true);
         request.getData().putBinder("host", getHostToken());
         request.replyTo = new Messenger(new Handler(getContext().getMainLooper(), reply -> {
             SurfaceControlViewHost.SurfacePackage surface = reply.getData().getParcelable(
                     "surface", SurfaceControlViewHost.SurfacePackage.class);
             if (surface != null) {
                 if (mBound && generation == mGeneration && getHolder().getSurface().isValid()) {
+                    removeCallbacks(mTimeout);
                     setChildSurfacePackage(surface);
+                    if (reply.replyTo != null) {
+                        try {
+                            reply.replyTo.send(Message.obtain());
+                        } catch (RemoteException e) {
+                            hideSurface();
+                        }
+                    }
                 } else {
                     surface.release();
                 }
@@ -68,15 +87,31 @@ final class ChargingRipplePreview extends SurfaceView
         try {
             new Messenger(binder).send(request);
         } catch (RemoteException e) {
+            hideSurface();
             android.util.Log.w("ChargingPreview", "SystemUI disconnected", e);
         }
     }
 
-    @Override public void onServiceDisconnected(ComponentName name) { mGeneration++; }
-    @Override public void surfaceChanged(SurfaceHolder h, int format, int w, int height) {}
+    @Override public void onServiceDisconnected(ComponentName name) { hideSurface(); }
+    @Override public void onNullBinding(ComponentName name) { hideSurface(); }
+    @Override public void onBindingDied(ComponentName name) { hideSurface(); }
+    @Override
+    public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+        // The effect is a child surface. Never cover the phone with the host buffer.
+        android.graphics.Canvas canvas = holder.lockCanvas();
+        if (canvas != null) {
+            try {
+                canvas.drawColor(android.graphics.Color.TRANSPARENT,
+                        android.graphics.PorterDuff.Mode.CLEAR);
+            } finally {
+                holder.unlockCanvasAndPost(canvas);
+            }
+        }
+    }
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
+        removeCallbacks(mTimeout);
         mGeneration++;
         if (mBound) getContext().unbindService(this);
         mBound = false;

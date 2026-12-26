@@ -251,7 +251,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
         root.findViewById(R.id.charging_ripple_shape).setOnClickListener(v -> {
             String[] shapes = getResources().getStringArray(R.array.ripple_shape_entries);
             new android.app.AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.ripple_shape_title)
+                    .setTitle(R.string.charging_ripple_effect_title)
                     .setSingleChoiceItems(shapes, rippleShape(), (dialog, index) -> {
                         dialog.dismiss();
                         if (!isResumed() || !"pixel".equals(mStyle)) return;
@@ -352,6 +352,7 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
     @Override
     public void onResume() {
         super.onResume();
+        mStage.refreshWallpaper();
         mEffectsState.setText(ChargingEffectsSettings.summary(requireContext()));
         IntentFilter filter = new IntentFilter(Intent.ACTION_OVERLAY_CHANGED);
         filter.addDataScheme("package");
@@ -440,11 +441,12 @@ public class ChargingAnimationSettings extends InstrumentedFragment {
                 .setVisibility(pixel ? View.VISIBLE : View.GONE);
         if (!pixel) return;
         int shape = rippleShape();
-        TextView selector = requireView().findViewById(R.id.charging_ripple_shape);
-        selector.setText(getString(R.string.ripple_shape_title) + "  ·  "
-                + getResources().getStringArray(R.array.ripple_shape_entries)[shape]);
+        TextView selector = requireView().findViewById(R.id.charging_ripple_shape_value);
+        selector.setText(getResources().getStringArray(R.array.ripple_shape_entries)[shape]);
         android.widget.CompoundButton color = requireView().findViewById(R.id.charging_dynamic_color);
-        color.setVisibility(shape < 3 ? View.VISIBLE : View.GONE);
+        View row = requireView().findViewById(R.id.charging_dynamic_color_row);
+        row.setVisibility(shape < 3 ? View.VISIBLE : View.GONE);
+        row.setOnClickListener(v -> color.performClick());
         color.setOnCheckedChangeListener(null);
         color.setChecked(Settings.System.getIntForUser(requireContext().getContentResolver(),
                 Settings.System.WIRELESS_CHARGING_DYNAMIC_COLOR, 1, UserHandle.USER_CURRENT) != 0);

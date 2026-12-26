@@ -38,15 +38,8 @@ public class ChargingStageView extends FrameLayout {
         mScreenW = Math.min(bounds.width(), bounds.height());
         mScreenH = Math.max(bounds.width(), bounds.height());
         mDensity = getResources().getDisplayMetrics().density;
-        try {
-            mWallpaper = WallpaperManager.getInstance(context).getDrawable(WallpaperManager.FLAG_LOCK);
-        } catch (RuntimeException e) {
-            mWallpaper = null;
-        }
-        mFallback = mWallpaper == null
-                ? new LinearGradient(0, 0, mScreenW * 0.2f, mScreenH,
-                        new int[] {0xFF4A3A44, 0xFF241A22, 0xFF0D0A0E}, null, Shader.TileMode.CLAMP)
-                : null;
+        mFallback = new LinearGradient(0, 0, mScreenW * 0.2f, mScreenH,
+                new int[] {0xFF4A3A44, 0xFF241A22, 0xFF0D0A0E}, null, Shader.TileMode.CLAMP);
         mRing.setStyle(Paint.Style.STROKE);
         mRing.setStrokeWidth(mDensity);
         mRing.setColor(0x24FFFFFF);
@@ -58,6 +51,23 @@ public class ChargingStageView extends FrameLayout {
         });
         setClipToOutline(true);
         setElevation(10 * mDensity);
+    }
+
+    void refreshWallpaper() {
+        WallpaperManager manager = WallpaperManager.getInstance(getContext());
+        mWallpaper = loadWallpaper(manager, WallpaperManager.FLAG_LOCK);
+        // A shared home/lock wallpaper has no separate lock bitmap.
+        if (mWallpaper == null) mWallpaper = loadWallpaper(manager, WallpaperManager.FLAG_SYSTEM);
+        invalidate();
+    }
+
+    private static Drawable loadWallpaper(WallpaperManager manager, int which) {
+        try {
+            return manager.getDrawable(which);
+        } catch (RuntimeException e) {
+            android.util.Log.w("ChargingPreview", "Wallpaper unavailable: " + which, e);
+            return null;
+        }
     }
 
     public void setEffect(View view) {

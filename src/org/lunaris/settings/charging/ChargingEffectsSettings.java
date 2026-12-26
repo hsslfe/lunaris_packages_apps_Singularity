@@ -203,6 +203,7 @@ public class ChargingEffectsSettings extends InstrumentedFragment {
     @Override
     public void onResume() {
         super.onResume();
+        mStage.refreshWallpaper();
         play();
     }
 
